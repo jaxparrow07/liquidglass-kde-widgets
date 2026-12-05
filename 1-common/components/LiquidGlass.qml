@@ -195,7 +195,7 @@ Item {
 
             // Ensure the transition begins from a fresh capture, then let
             // live capture follow Plasma's animated wallpaper item.
-            glass.wallpaperTex.scheduleUpdate()
+            wallpaperTex.scheduleUpdate()
             glass.markDirty()
 
             // Some wallpaper implementations may replace the current item
@@ -233,6 +233,38 @@ Item {
         function onVisibleChanged() {
             if (glass.visibilitySource && glass.visibilitySource.visible)
                 glass.refreshWallpaperCapture()
+        }
+    }
+
+    // After suspend/resume the static capture can come back empty (black
+    // glass). The desktop isn't drawn under the lock screen, so wait for
+    // the first frame rendered after wake-up, then re-attach the capture
+    // source (what a Solid -> Glass switch does, which is known to fix it).
+    property bool _resumePending: false
+    property bool _detachSource: false
+    Loader {
+        id: resumeWatcher
+        source: "ResumeWatcher.qml"
+    }
+    Connections {
+        target: resumeWatcher.item
+        function onResumed() {
+            if (!glass.solidMode && !glass.realtimeRefraction)
+                glass._resumePending = true
+        }
+    }
+    Connections {
+        target: glass._resumePending ? glass.Window.window : null
+        // Detach on one rendered frame and re-attach on the next, so the
+        // scene graph really drops and rebuilds the capture.
+        function onFrameSwapped() {
+            if (glass._detachSource) {
+                glass._detachSource = false
+                glass._resumePending = false
+                glass.markDirty()
+            } else {
+                glass._detachSource = true
+            }
         }
     }
     // End of wallpaper synchronisation
@@ -316,7 +348,7 @@ Item {
         id: wallpaperTex
         anchors.fill: parent
         opacity: 0
-        sourceItem: glass.solidMode ? null : glass.wallpaperItem
+        sourceItem: glass.solidMode || glass._detachSource ? null : glass.wallpaperItem
         live: !glass.solidMode
               && (glass.realtimeRefraction || glass._wallpaperTransition)
         hideSource: false
