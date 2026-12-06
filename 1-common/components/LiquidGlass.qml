@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 
 // Reusable frosted/liquid-glass background.
@@ -234,6 +235,14 @@ Item {
             if (glass.visibilitySource && glass.visibilitySource.visible)
                 glass.refreshWallpaperCapture()
         }
+    }
+    // A global theme / color-scheme switch can change what is behind the
+    // widget (e.g. a light/dark wallpaper pair) without any geometry or
+    // StackView signal, so the static capture stays stale until the widget
+    // moves (entering edit mode, for example, happens to do that). Recapture when the
+    // system colors change. Event-driven only: no polling, so idle cost stays flat.
+    Kirigami.Theme.onColorsChanged: {
+        refreshWallpaperCapture()
     }
     // End of wallpaper synchronisation
 
