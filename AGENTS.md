@@ -119,7 +119,7 @@ Right-click entries come from `Plasmoid.contextualActions`. Every `main.qml` ins
 If the widget is meant to be contributed here, see the [contribution policy](#new-widget-contributions-policy-tell-the-user) above first, and follow `DESIGN.md`.
 
 1. Copy `packages/calendar/` as a template, rename, edit `metadata.json` (`KPlugin.Id`, `Name`, `Description`, `Version`).
-2. Symlink `LiquidGlass.qml`, `MacOSColors.qml`, and the `shaders` directory from `1-common/components/` into `contents/ui/components/` (use relative paths — check an existing package for exact depth).
+2. Symlink `LiquidGlass.qml`, `ResumeWatcher.qml`, `MacOSColors.qml`, and the `shaders` directory from `1-common/components/` into `contents/ui/components/` (use relative paths — check an existing package for exact depth).
 3. Symlink fonts from `1-common/fonts/` into `contents/fonts/` for each font you actually use.
 4. Mirror `contents/config/main.xml` and `contents/config/config.qml` from an existing package; symlink `ConfigAppearance.qml`, `GlassAppearancePage.qml` and `SliderField.qml` from `1-common/config/` into `contents/ui/config/`; drop the entries you don't need (e.g. `firstDayOfWeek` is calendar-only).
 5. `./install.sh <name>` to register with `kpackagetool6`.
