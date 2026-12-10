@@ -21,16 +21,22 @@
             <default>20</default>
         </entry>
         <entry name="refractIORx100" type="Int">
-            <default>170</default>
+            <default>150</default>
         </entry>
         <entry name="refractScale" type="Int">
-            <default>60</default>
+            <default>100</default>
         </entry>
         <entry name="chromaStrengthPct" type="Int">
-            <default>30</default>
+            <default>20</default>
         </entry>
         <entry name="specStrengthPct" type="Int">
-            <default>70</default>
+            <default>75</default>
+        </entry>
+        <entry name="rimDepthPct" type="Int">
+            <default>60</default>
+        </entry>
+        <entry name="vibrancyPct" type="Int">
+            <default>40</default>
         </entry>
         <entry name="blurRadiusPx" type="Int">
             <default>0</default>

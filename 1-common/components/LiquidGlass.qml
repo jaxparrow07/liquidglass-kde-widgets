@@ -6,16 +6,11 @@ import org.kde.plasma.plasmoid
 // Place inside a PlasmoidItem, anchors.fill: parent.
 //
 // Pipeline:
-//   wallpaperTex -> crop (extract widget region)
-//     -> Dual Kawase downsample (1-6 levels, halving resolution each)
-//     -> Dual Kawase upsample (back to full resolution)
-//     -> glassShader (refraction + chroma + tint)
+//   wallpaperTex -> BackdropBlur (padded crop + Dual Kawase or Gaussian)
+//     -> glassShader (bevel refraction + vibrancy + tint + rim)
 //
-// The crop shader maps wallpaper UV to widget-local UV so the blur
-// passes operate in widget pixel space. blurRadius controls the number
-// of downsample/upsample iterations (each level doubles the effective
-// blur reach). When blurRadius <= 0 the crop/blur chain is inert and
-// the glass shader samples wallpaperTex directly with uvOffset/uvScale.
+// BackdropBlur.qml is shared with TextGlass.qml. When blurRadius <= 0 it is
+// inert and the glass shader samples wallpaperTex directly.
 //
 // Falls back to a flat translucent rounded rect when wallpaperGraphicsObject
 // is null or zero-size (panels, plasmoidviewer).
@@ -27,27 +22,33 @@ Item {
     // Superellipse exponent: 2 = plain rounded rect, 5.5 ≈ iOS squircle
     property real roundness: 7.5
 
-    // Glass effect — Snell-on-a-dome refraction through an edge band.
-    // refractThickness is the width of that band in pixels. refractIOR is
-    // the glass index of refraction (1.0 = none, 1.4 ≈ real glass, higher
-    // exaggerates). refractScale is a user-facing strength multiplier on
-    // top of Snell — cranked up vs. the reference because our coordinates
-    // are widget pixels, not normalized units.
-    property real refractThickness: 35
-    property real refractIOR: 1.7
-    property real refractScale: 65
+    // Glass effect — refraction through a bevel along the edge.
+    // refractThickness is the bevel's width in pixels. refractIOR is the
+    // glass index of refraction (1.0 = none, 1.5 ≈ real glass, higher
+    // exaggerates). refractScale sets how deep the glass is relative to the
+    // bevel width (100 = 1.5x), and so how far the edge pulls the backdrop.
+    property real refractThickness: 24
+    property real refractIOR: 1.5
+    property real refractScale: 100
     property color tint: "#ffffff"
     property real tintAlpha: 0.10
-    property real chromaStrength: 0.30
+    property real chromaStrength: 0.20
 
     // Blur spread in widget pixels; 0 = disabled.
     property real blurRadius: 6
     // 0 = Dual Kawase (fast), 1 = Gaussian (smoother, heavier).
     property int blurAlgorithm: 0
 
-    // Border specular (free-following primary + antipodal secondary).
+    // The macOS 27 edge. specStrength drives the highlights, rimDepth the dark
+    // outline and bevel shade. Light vs dark balance follows the tint.
     property bool specEnabled: true
-    property real specStrength: 0.70
+    property real specStrength: 0.75
+    property real rimDepth: 0.60
+    // Saturation boost and contrast compression applied to the backdrop.
+    property real vibrancy: 0.40
+    // Sine of the bevel's tilt at the very edge. Closer to 1 bends light harder
+    // but compresses the outermost pixels more. Not exposed in settings.
+    property real bevelSteep: 0.92
 
     // When false, the wallpaper remains statically captured except for
     // geometry changes and Plasma wallpaper transitions. Turn on for
@@ -301,7 +302,7 @@ Item {
     // one ambiguous), so burst on its three inputs instead.
     onActiveChanged: markDirty()
 
-    // --- Mouse tracking for specular highlight ---
+    // --- Mouse tracking: the light leans toward the cursor ---
     // _mouseU/_mouseV are in widget-local UV (0..1). (-1,-1) means no hover.
     property real _mouseU: -1
     property real _mouseV: -1
@@ -324,11 +325,9 @@ Item {
             glass._mouseFade = 1
         }
         onEntered: glass._mouseFade = 1
-        onExited: {
-            glass._mouseFade = 0
-            glass._mouseU = -1
-            glass._mouseV = -1
-        }
+        // The last position is kept, so the light eases back with _mouseFade
+        // instead of snapping.
+        onExited: glass._mouseFade = 0
     }
     // A widget's position can change without any signal we can bind to (an
     // ancestor moves, the containment relayouts), so the offset has to be
@@ -382,46 +381,11 @@ Item {
         }
     }
 
-    // --- Frosted-glass blur pipeline (Dual Kawase) ---
-    //
-    // crop → downsample 1..N → upsample N..1
-    //
-    // The crop shader extracts the widget's wallpaper region into a
-    // widget-sized texture. Dual Kawase then downsamples through a
-    // resolution pyramid (each level halves dimensions, 5 taps) and
-    // upsamples back (9 taps per level). blurRadius controls the number
-    // of levels (1-6). This gives smooth, artifact-free blur at any
-    // radius up to ~128px with only 5-9 taps per pass.
-    //
-    // When blurRadius <= 0 or in solid mode, the crop/blur chain is
-    // inert and the glass shader samples wallpaperTex directly with
-    // the standard uvOffset/uvScale.
+    // --- Frosted-glass blur ---
+    // When blurRadius <= 0 or in solid mode the chain is inert and the glass
+    // shader samples wallpaperTex directly through _uvOff/_uvSc.
 
     readonly property bool _blurActive: !glass.solidMode && glass.blurRadius > 0 && glass.active
-
-    // Dual Kawase: number of downsample iterations (each doubles blur reach).
-    // radius ~2→1, ~4→2, ~8→3, ~16→4, ~32→5, ~64→6, ~100→6.
-    //
-    // The two deepest levels (widget/32, widget/64) are only a handful of
-    // texels wide. On a STATIC wallpaper the up-pass smooths them so they're
-    // invisible. But on a moving (video) wallpaper those tiny levels pump
-    // frame-to-frame and read as a blocky "mosaic" in motion. So in realtime
-    // mode we cap the pyramid at 4 levels (smallest texture = widget/16),
-    // trading a little max blur reach for motion smoothness. Static
-    // wallpapers keep the full 6-level table for maximum reach.
-    readonly property int _maxBlurIters: glass.realtimeRefraction ? 4 : 6
-    readonly property int _blurIters: {
-        if (!_blurActive) return 0;
-        var r = glass.blurRadius;
-        var iters;
-        if (r <= 2) iters = 1;
-        else if (r <= 4) iters = 2;
-        else if (r <= 8) iters = 3;
-        else if (r <= 16) iters = 4;
-        else if (r <= 32) iters = 5;
-        else iters = 6;
-        return Math.min(iters, _maxBlurIters);
-    }
 
     readonly property vector2d _uvOff: glass.active
         ? Qt.vector2d(glass._offX / glass.wallpaperItem.width,
@@ -435,277 +399,22 @@ Item {
     readonly property real _widgetW: Math.max(1, glass.width)
     readonly property real _widgetH: Math.max(1, glass.height)
 
-    ShaderEffect {
-        id: cropPass
+    BackdropBlur {
+        id: backdropBlur
         anchors.fill: parent
-        visible: false
-        fragmentShader: Qt.resolvedUrl("shaders/crop.frag.qsb")
-        property variant source: wallpaperTex
-        property vector2d uvOffset: glass._uvOff
-        property vector2d uvScale: glass._uvSc
-    }
-    ShaderEffectSource {
-        id: cropTex
-        anchors.fill: parent
-        opacity: 0
-        sourceItem: glass._blurActive ? cropPass : null
+        source: wallpaperTex
+        wallpaperSize: glass.active
+            ? Qt.size(glass.wallpaperItem.width, glass.wallpaperItem.height)
+            : Qt.size(1, 1)
+        position: Qt.point(glass._offX, glass._offY)
+        radius: glass.blurRadius
+        algorithm: glass.blurAlgorithm
+        realtime: glass.realtimeRefraction
+        running: glass._blurActive
         live: glass._chainLive
-        hideSource: true
-        smooth: true
     }
 
-    // --- Dual Kawase blur: downsample chain (up to 6 levels) ---
-
-    ShaderEffect {
-        id: down1
-        anchors.fill: parent; visible: false
-        fragmentShader: Qt.resolvedUrl("shaders/kawase_down.frag.qsb")
-        property variant source: cropTex
-        property vector2d halfpixel: Qt.vector2d(0.5 / glass._widgetW, 0.5 / glass._widgetH)
-    }
-    ShaderEffectSource {
-        id: down1Tex; anchors.fill: parent; opacity: 0
-        sourceItem: glass._blurActive && glass.blurAlgorithm === 0 && glass._blurIters >= 1 ? down1 : null
-        live: glass._chainLive; hideSource: true; smooth: true
-        textureSize: Qt.size(Math.max(1, Math.round(glass._widgetW / 2)),
-                             Math.max(1, Math.round(glass._widgetH / 2)))
-    }
-
-    ShaderEffect {
-        id: down2
-        anchors.fill: parent; visible: false
-        fragmentShader: Qt.resolvedUrl("shaders/kawase_down.frag.qsb")
-        property variant source: down1Tex
-        property vector2d halfpixel: Qt.vector2d(0.5 / Math.max(1, down1Tex.textureSize.width),
-                                                  0.5 / Math.max(1, down1Tex.textureSize.height))
-    }
-    ShaderEffectSource {
-        id: down2Tex; anchors.fill: parent; opacity: 0
-        sourceItem: glass._blurActive && glass.blurAlgorithm === 0 && glass._blurIters >= 2 ? down2 : null
-        live: glass._chainLive; hideSource: true; smooth: true
-        textureSize: Qt.size(Math.max(1, Math.round(glass._widgetW / 4)),
-                             Math.max(1, Math.round(glass._widgetH / 4)))
-    }
-
-    ShaderEffect {
-        id: down3
-        anchors.fill: parent; visible: false
-        fragmentShader: Qt.resolvedUrl("shaders/kawase_down.frag.qsb")
-        property variant source: down2Tex
-        property vector2d halfpixel: Qt.vector2d(0.5 / Math.max(1, down2Tex.textureSize.width),
-                                                  0.5 / Math.max(1, down2Tex.textureSize.height))
-    }
-    ShaderEffectSource {
-        id: down3Tex; anchors.fill: parent; opacity: 0
-        sourceItem: glass._blurActive && glass.blurAlgorithm === 0 && glass._blurIters >= 3 ? down3 : null
-        live: glass._chainLive; hideSource: true; smooth: true
-        textureSize: Qt.size(Math.max(1, Math.round(glass._widgetW / 8)),
-                             Math.max(1, Math.round(glass._widgetH / 8)))
-    }
-
-    ShaderEffect {
-        id: down4
-        anchors.fill: parent; visible: false
-        fragmentShader: Qt.resolvedUrl("shaders/kawase_down.frag.qsb")
-        property variant source: down3Tex
-        property vector2d halfpixel: Qt.vector2d(0.5 / Math.max(1, down3Tex.textureSize.width),
-                                                  0.5 / Math.max(1, down3Tex.textureSize.height))
-    }
-    ShaderEffectSource {
-        id: down4Tex; anchors.fill: parent; opacity: 0
-        sourceItem: glass._blurActive && glass.blurAlgorithm === 0 && glass._blurIters >= 4 ? down4 : null
-        live: glass._chainLive; hideSource: true; smooth: true
-        textureSize: Qt.size(Math.max(1, Math.round(glass._widgetW / 16)),
-                             Math.max(1, Math.round(glass._widgetH / 16)))
-    }
-
-    ShaderEffect {
-        id: down5
-        anchors.fill: parent; visible: false
-        fragmentShader: Qt.resolvedUrl("shaders/kawase_down.frag.qsb")
-        property variant source: down4Tex
-        property vector2d halfpixel: Qt.vector2d(0.5 / Math.max(1, down4Tex.textureSize.width),
-                                                  0.5 / Math.max(1, down4Tex.textureSize.height))
-    }
-    ShaderEffectSource {
-        id: down5Tex; anchors.fill: parent; opacity: 0
-        sourceItem: glass._blurActive && glass.blurAlgorithm === 0 && glass._blurIters >= 5 ? down5 : null
-        live: glass._chainLive; hideSource: true; smooth: true
-        textureSize: Qt.size(Math.max(1, Math.round(glass._widgetW / 32)),
-                             Math.max(1, Math.round(glass._widgetH / 32)))
-    }
-
-    ShaderEffect {
-        id: down6
-        anchors.fill: parent; visible: false
-        fragmentShader: Qt.resolvedUrl("shaders/kawase_down.frag.qsb")
-        property variant source: down5Tex
-        property vector2d halfpixel: Qt.vector2d(0.5 / Math.max(1, down5Tex.textureSize.width),
-                                                  0.5 / Math.max(1, down5Tex.textureSize.height))
-    }
-    ShaderEffectSource {
-        id: down6Tex; anchors.fill: parent; opacity: 0
-        sourceItem: glass._blurActive && glass.blurAlgorithm === 0 && glass._blurIters >= 6 ? down6 : null
-        live: glass._chainLive; hideSource: true; smooth: true
-        textureSize: Qt.size(Math.max(1, Math.round(glass._widgetW / 64)),
-                             Math.max(1, Math.round(glass._widgetH / 64)))
-    }
-
-    // --- Dual Kawase blur: upsample chain (mirrors downsample) ---
-
-    // Bottom of the pyramid — picks the deepest downsample level reached.
-    readonly property var _bottomTex: _blurIters >= 6 ? down6Tex :
-                                      _blurIters >= 5 ? down5Tex :
-                                      _blurIters >= 4 ? down4Tex :
-                                      _blurIters >= 3 ? down3Tex :
-                                      _blurIters >= 2 ? down2Tex : down1Tex
-
-    ShaderEffect {
-        id: up6
-        anchors.fill: parent; visible: false
-        fragmentShader: Qt.resolvedUrl("shaders/kawase_up.frag.qsb")
-        property variant source: down6Tex
-        property vector2d halfpixel: Qt.vector2d(0.5 / Math.max(1, down5Tex.textureSize.width),
-                                                  0.5 / Math.max(1, down5Tex.textureSize.height))
-    }
-    ShaderEffectSource {
-        id: up6Tex; anchors.fill: parent; opacity: 0
-        sourceItem: glass._blurActive && glass.blurAlgorithm === 0 && glass._blurIters >= 6 ? up6 : null
-        live: glass._chainLive; hideSource: true; smooth: true
-        textureSize: down5Tex.textureSize
-    }
-
-    ShaderEffect {
-        id: up5
-        anchors.fill: parent; visible: false
-        fragmentShader: Qt.resolvedUrl("shaders/kawase_up.frag.qsb")
-        property variant source: glass._blurIters >= 6 ? up6Tex : down5Tex
-        property vector2d halfpixel: Qt.vector2d(0.5 / Math.max(1, down4Tex.textureSize.width),
-                                                  0.5 / Math.max(1, down4Tex.textureSize.height))
-    }
-    ShaderEffectSource {
-        id: up5Tex; anchors.fill: parent; opacity: 0
-        sourceItem: glass._blurActive && glass.blurAlgorithm === 0 && glass._blurIters >= 5 ? up5 : null
-        live: glass._chainLive; hideSource: true; smooth: true
-        textureSize: down4Tex.textureSize
-    }
-
-    ShaderEffect {
-        id: up4
-        anchors.fill: parent; visible: false
-        fragmentShader: Qt.resolvedUrl("shaders/kawase_up.frag.qsb")
-        property variant source: glass._blurIters >= 5 ? up5Tex : down4Tex
-        property vector2d halfpixel: Qt.vector2d(0.5 / Math.max(1, down3Tex.textureSize.width),
-                                                  0.5 / Math.max(1, down3Tex.textureSize.height))
-    }
-    ShaderEffectSource {
-        id: up4Tex; anchors.fill: parent; opacity: 0
-        sourceItem: glass._blurActive && glass.blurAlgorithm === 0 && glass._blurIters >= 4 ? up4 : null
-        live: glass._chainLive; hideSource: true; smooth: true
-        textureSize: down3Tex.textureSize
-    }
-
-    ShaderEffect {
-        id: up3
-        anchors.fill: parent; visible: false
-        fragmentShader: Qt.resolvedUrl("shaders/kawase_up.frag.qsb")
-        property variant source: glass._blurIters >= 4 ? up4Tex : down3Tex
-        property vector2d halfpixel: Qt.vector2d(0.5 / Math.max(1, down2Tex.textureSize.width),
-                                                  0.5 / Math.max(1, down2Tex.textureSize.height))
-    }
-    ShaderEffectSource {
-        id: up3Tex; anchors.fill: parent; opacity: 0
-        sourceItem: glass._blurActive && glass.blurAlgorithm === 0 && glass._blurIters >= 3 ? up3 : null
-        live: glass._chainLive; hideSource: true; smooth: true
-        textureSize: down2Tex.textureSize
-    }
-
-    ShaderEffect {
-        id: up2
-        anchors.fill: parent; visible: false
-        fragmentShader: Qt.resolvedUrl("shaders/kawase_up.frag.qsb")
-        property variant source: glass._blurIters >= 3 ? up3Tex : down2Tex
-        property vector2d halfpixel: Qt.vector2d(0.5 / Math.max(1, down1Tex.textureSize.width),
-                                                  0.5 / Math.max(1, down1Tex.textureSize.height))
-    }
-    ShaderEffectSource {
-        id: up2Tex; anchors.fill: parent; opacity: 0
-        sourceItem: glass._blurActive && glass.blurAlgorithm === 0 && glass._blurIters >= 2 ? up2 : null
-        live: glass._chainLive; hideSource: true; smooth: true
-        textureSize: down1Tex.textureSize
-    }
-
-    ShaderEffect {
-        id: up1
-        anchors.fill: parent; visible: false
-        fragmentShader: Qt.resolvedUrl("shaders/kawase_up.frag.qsb")
-        property variant source: glass._blurIters >= 2 ? up2Tex : down1Tex
-        property vector2d halfpixel: Qt.vector2d(0.5 / glass._widgetW, 0.5 / glass._widgetH)
-    }
-    ShaderEffectSource {
-        id: up1Tex; anchors.fill: parent; opacity: 0
-        sourceItem: glass._blurActive && glass.blurAlgorithm === 0 ? up1 : null
-        live: glass._chainLive; hideSource: true; smooth: true
-        textureSize: Qt.size(Math.round(glass._widgetW), Math.round(glass._widgetH))
-    }
-
-    // --- Gaussian quality blur: half-res downsample -> wide separable
-    // Gaussian -> bilinear upsample (free, via glassShader's own sampling).
-    //
-    // A 13-tap Gaussian running at full resolution can't cover a large
-    // blur radius without spacing its taps past the Nyquist limit, which
-    // reads as banding/ghosting instead of a smooth macOS-style falloff.
-    // Pre-downsampling to half res (reusing the Dual Kawase down shader,
-    // which is itself a small box filter) halves the working radius and
-    // lets the same dense 13-tap kernel cover it cleanly — this is the
-    // same "blur at reduced resolution" trick macOS's own materials use.
-    readonly property size _gaussHalfSize: Qt.size(
-        Math.max(1, Math.round(glass._widgetW / 2)),
-        Math.max(1, Math.round(glass._widgetH / 2)))
-
-    ShaderEffect {
-        id: gaussianDown
-        anchors.fill: parent; visible: false
-        fragmentShader: Qt.resolvedUrl("shaders/kawase_down.frag.qsb")
-        property variant source: cropTex
-        property vector2d halfpixel: Qt.vector2d(0.5 / glass._widgetW, 0.5 / glass._widgetH)
-    }
-    ShaderEffectSource {
-        id: gaussianDownTex; anchors.fill: parent; opacity: 0
-        sourceItem: glass._blurActive && glass.blurAlgorithm === 1 ? gaussianDown : null
-        live: glass._chainLive; hideSource: true; smooth: true
-        textureSize: glass._gaussHalfSize
-    }
-    ShaderEffect {
-        id: gaussianH
-        anchors.fill: parent; visible: false
-        fragmentShader: Qt.resolvedUrl("shaders/blur_h.frag.qsb")
-        property variant source: gaussianDownTex
-        property real radiusPx: glass.blurRadius * 0.5
-        property vector2d sourceSizePx: Qt.vector2d(glass._gaussHalfSize.width, glass._gaussHalfSize.height)
-    }
-    ShaderEffectSource {
-        id: gaussianHTex; anchors.fill: parent; opacity: 0
-        sourceItem: glass._blurActive && glass.blurAlgorithm === 1 ? gaussianH : null
-        live: glass._chainLive; hideSource: true; smooth: true
-        textureSize: glass._gaussHalfSize
-    }
-    ShaderEffect {
-        id: gaussianV
-        anchors.fill: parent; visible: false
-        fragmentShader: Qt.resolvedUrl("shaders/blur_v.frag.qsb")
-        property variant source: gaussianHTex
-        property real radiusPx: glass.blurRadius * 0.5
-        property vector2d sourceSizePx: Qt.vector2d(glass._gaussHalfSize.width, glass._gaussHalfSize.height)
-    }
-    ShaderEffectSource {
-        id: gaussianVTex; anchors.fill: parent; opacity: 0
-        sourceItem: glass._blurActive && glass.blurAlgorithm === 1 ? gaussianV : null
-        live: glass._chainLive; hideSource: true; smooth: true
-        textureSize: glass._gaussHalfSize
-    }
-
-    // --- Glass shader (refraction + chroma + tint + specular + mask) ---
+    // --- Glass shader (bevel refraction + vibrancy + tint + rim + mask) ---
     //
     // When blur is active, backdrop is the blurred crop in widget-local
     // UV (uvOffset=0, uvScale=1). Refraction displaces into the blurred
@@ -719,8 +428,7 @@ Item {
         fragmentShader: Qt.resolvedUrl("shaders/liquidglass.frag.qsb")
 
         property variant backdrop: glass._blurActive
-            ? (glass.blurAlgorithm === 1 ? gaussianVTex : up1Tex)
-            : wallpaperTex
+            ? backdropBlur.texture : wallpaperTex
         property size size: Qt.size(glass._widgetW, glass._widgetH)
         property real radius: glass.radius
         property real roundness: glass.roundness
@@ -739,11 +447,14 @@ Item {
         property real mouseFade: glass._mouseFade
         property real specStrength: glass.specEnabled ? glass.specStrength : 0.0
         property vector4d overlayDarken: glass.overlayDarken
+        property real rimDepth: glass.rimDepth
+        property real vibrancy: glass.solidMode ? 0.0 : glass.vibrancy
+        property real bevelSteep: glass.bevelSteep
 
         property vector2d uvOffset: glass._blurActive
-            ? Qt.vector2d(0, 0) : glass._uvOff
+            ? backdropBlur.uvOffset : glass._uvOff
         property vector2d uvScale: glass._blurActive
-            ? Qt.vector2d(1, 1) : glass._uvSc
+            ? backdropBlur.uvScale : glass._uvSc
     }
 
     // --- Fallback ---

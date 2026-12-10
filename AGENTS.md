@@ -8,12 +8,12 @@ Requires Plasma 6.x and Qt 6.x. Shader rebuilds need `qsb` from `qt6-base-dev-to
 
 ## Repo layout & sharing model
 
-- `1-common/components/` — canonical `LiquidGlass.qml`, `MacOSColors.qml`, and `shaders/` directory. **Every package symlinks these in from its own `contents/ui/components/`** (relative paths like `../../../../../1-common/components/LiquidGlass.qml`). Don't copy — always symlink.
+- `1-common/components/` — canonical `LiquidGlass.qml`, `BackdropBlur.qml`, `MacOSColors.qml`, and `shaders/` directory. **Every package symlinks these in from its own `contents/ui/components/`** (relative paths like `../../../../../1-common/components/LiquidGlass.qml`). Don't copy — always symlink.
 - `1-common/fonts/` — shared font files; packages symlink the individual `.ttf`/`.otf` files they need into `contents/fonts/`.
 - `packages/<name>/contents/` — the actual plasmoid. Real files here: `main.qml`, `config/`, `widget/` (package-specific QML components), `metadata.json`, `icon.png`. Shared stuff (components, fonts, shaders) is symlinked in.
 - `2-packaged/` — `.plasmoid` ZIP outputs (symlinks dereferenced during packaging).
 
-The symlink pattern matters: when you edit `1-common/components/LiquidGlass.qml` or `1-common/components/shaders/liquidglass.frag`, every installed package sees the change after its next reload. Do NOT create per-package copies of these files. Shader `.qsb` files happen to be **hardlinks** to the canonical ones, so `./build-shaders.sh` updates all packages at once.
+The symlink pattern matters: when you edit `1-common/components/LiquidGlass.qml` or `1-common/components/shaders/liquidglass.frag`, every installed package sees the change after its next reload. Do NOT create per-package copies of these files. Packages symlink the whole `shaders/` directory, so `./build-shaders.sh` updates all of them at once.
 
 ## Common commands
 
@@ -33,24 +33,36 @@ Notes:
 
 ## LiquidGlass architecture (the key component)
 
-`1-common/components/LiquidGlass.qml` + `1-common/components/shaders/liquidglass.frag` form the backdrop used by every widget. Reading both is essential before touching either.
+`1-common/components/LiquidGlass.qml` + `BackdropBlur.qml` + `shaders/liquidglass.frag` form the backdrop used by every widget. Read all three before touching any of them. The look targets macOS 27; the visual rules are in [`DESIGN.md`](DESIGN.md#glass-material).
 
 Pipeline:
 1. `ShaderEffectSource { id: wallpaperTex; sourceItem: glass.wallpaperItem }` captures the Plasma wallpaper behind the widget. `wallpaperItem` is discovered by walking `Plasmoid.containment.wallpaperGraphicsObject` via `findRenderableSource()` (follows Loaders and nested children).
-2. `ShaderEffect { fragmentShader: "shaders/liquidglass.frag.qsb" }` samples the wallpaper with Snell-on-a-dome edge refraction, chromatic dispersion, tint, corner specular, and a squircle silhouette mask.
-3. Fallback `Rectangle` renders a flat tinted rounded rect when `wallpaperItem` is null (panels, plasmoidviewer). `glass.active` toggles between the two.
+2. `BackdropBlur` (shared with `TextGlass.qml`) crops the widget's region and blurs it.
+3. `ShaderEffect { fragmentShader: "shaders/liquidglass.frag.qsb" }` refracts the blurred backdrop through the edge bevel, applies vibrancy and tint, lights the rim and cuts the squircle silhouette.
+4. Fallback `Rectangle` renders a flat tinted rounded rect when `wallpaperItem` is null (panels, plasmoidviewer). `glass.active` toggles between the two.
 
 Important nuances:
 - **`realtimeRefraction: false` by default.** `wallpaperTex.live` binds to this, so static wallpapers only re-capture on actual geometry change. Turn the config on only for animated/video wallpapers.
-- **The blur chain is gated, not continuously live.** The crop + Kawase pyramid is a chain of `ShaderEffectSource`s feeding one another; if every link is `live` the scene graph never reaches a resting state (each link dirties the next) and Plasma re-blurs the wallpaper at full framerate forever. Instead every link binds `live: glass._chainLive`, which is true only in realtime mode or during a short `_dirtyBurst`. Anything that can change a pixel calls `markDirty()`; `settleTimer` (250ms) ends the burst. **When you add a property that affects the blur output, add a `markDirty()` call for it** — otherwise the change renders late or not at all.
+- **The blur chain is gated, not continuously live.** The crop + blur pyramid is a chain of `ShaderEffectSource`s feeding one another; if every link is `live` the scene graph never reaches a resting state (each link dirties the next) and Plasma re-blurs the wallpaper at full framerate forever. Instead every link binds `BackdropBlur.live`, which the owner sets true only in realtime mode or during a short `_dirtyBurst`. Anything that can change a pixel calls `markDirty()` (`invalidateBackdrop()` in `TextGlass`); `settleTimer` (250ms) ends the burst. **When you add a property that affects the blur output, add a `markDirty()` call for it** — otherwise the change renders late or not at all. Uniforms of the final glass shader don't need it.
+- **Some changes to the wallpaper have no geometry signal.** A color-scheme switch (`Kirigami.Theme.onColorsChanged`) and wake from suspend (`ResumeWatcher.qml`, which re-attaches the capture's `sourceItem`) need their own recapture. `LiquidGlass.qml` and `TextGlass.qml` each own a capture, so **handle both files**.
 - **`updateGeometry()` polls `mapToItem` at 500ms at rest, 16ms during a burst.** A widget's position can change with no signal to bind to (ancestor moves, containment relayout), so it has to be polled — but only a drag changes it, and a move detected by the poll calls `markDirty()`, which raises the poll to frame rate for the length of the burst.
-- **Mouse hover state** is plumbed into the shader via `mousePos` (widget UV) and `mouseFade` (0..1 with 180ms Behavior) — currently used by the corner-specular effect only.
 - **Shader uniforms** mirror QML properties 1:1 via the `ShaderEffect { property real ...; }` block. Adding a uniform means: add the QML property on `glass`, add it on `glassShader`, add it to the shader's `uniform buf { }`, rebuild shaders.
+
+Blur specifics (`BackdropBlur.qml`):
+- Both algorithms aim for the same Gaussian **sigma = 0.7 × blur radius**.
+- The crop is **padded** with real wallpaper (up to 64px, in 16px steps) so the border isn't blurred from repeated edge texels. Sample the result through `uvOffset` / `uvScale`; don't assume the texture covers just the widget.
+- **Dual Kawase** `halfpixel` is half a texel of the texture being **read**, in both directions. Radius picks the pyramid depth, and a per-depth tap `offset` makes it continuous. The `_kawase` table was measured on a black/white step edge; re-measure it if the Kawase shaders change.
+- **Quality** downsamples to 1/2^L so the separable Gaussian (`gauss.frag`, sigma ≤ 4 texels) can cover it, and subtracts the blur the resampling adds.
+- `blur_h.frag` / `blur_v.frag` are **not** the backdrop blur: `TextGlass` uses them to build the glyph distance ramp.
 
 Shader specifics (`liquidglass.frag`):
 - `sceneSDFAndNormal()` returns `vec3(d, nx, ny)` for the squircle silhouette. Fast paths for interior / straight edges skip `pow()`; only corner-wedge fragments pay the p-norm. `d` is normalized by the analytic gradient magnitude to stay unit-gradient at the 45° corner apex (otherwise AA feather and the edge band visibly widen at corners).
-- Edge refraction uses `sinθI = (1-t)²` through the `refractThickness` band; normal direction comes directly from `sceneSDFAndNormal` — no finite-difference gradient calls.
-- Corner specular: discrete-diagonal pick with a 2-way softmax over the TL+BR vs TR+BL pairs, so only one diagonal's two corners are ever lit. "Light" position is parked at `aTL * 1.2` at rest and blends toward the cursor on hover.
+- **Bevel:** across `refractThickness` the surface tilt is `bevelSteep × (1-t)²`, so it meets the flat face with no crease and stays finite at the silhouette. `bevelShift()` runs `refract()` on that normal; R/G/B use different indices.
+- **The bend must follow the widget's corner.** `bevelGeometry()` makes every equal-depth line the widget's own corner curve (same radius and exponent) moved inward. Don't measure the bevel on a different radius: a substitute circle makes the refraction look rounder than the widget, and the plain SDF distance tightens inward and folds into a diagonal seam. Only when the radius is under half the bevel width is the bend *direction* (not the depth) taken from a gentler curve, to avoid a crease.
+- **The specular line is a 0.5px hairline** (1.0–1.5px inside the edge), drawn as per-pixel coverage using the screen pixel size from `fwidth`: one device pixel at 200%, one half-lit pixel at 100%. Widening it, or the inner glow behind it, reads as a thick white border.
+- **Rim (`applyRim`)** uses two normals: the true contour normal for the 1px strokes, the continuous bevel normal for the wide layers. Any wide term must be exactly zero on the flat face, or the normal's flip along the diagonals shows as an X across the widget.
+- **Light** is fixed from above and leans up to 15° with `mousePos.x`, scaled by `mouseFade` (180ms Behavior). Dark vs light rim balance comes from the tint's luminance.
+- The `shared glass material` block is duplicated in `liquidglasstext.frag` (qsb has no `#include`). **Keep the copies identical.** In the text shader the rim strokes take their depth from the sharp glyph raster (`contourDepth()`), because the glyph SDF's distances are only approximate.
 
 ## Per-widget QML conventions
 
@@ -58,8 +70,9 @@ Widgets follow a consistent shape — look at `packages/calendar/contents/ui/mai
 
 - `PlasmoidItem { Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground; preferredRepresentation: fullRepresentation }` — the glass IS the background.
 - `MacOSColors { id: colors; styleMode: plasmoid.configuration.styleMode; appearance: plasmoid.configuration.appearance }` — semantic color/opacity tokens. Use `colors.foreground`, `colors.cardBackground`, etc.; never hardcode colors or branch on `colors.isGlass` / `colors.isLight` inline.
-- Standard glass property bindings in every main.qml (cornerRadius, roundnessX10/10, refractThickness, refractIORx100/100, refractScale, tintAlphaPct/100, chromaStrengthPct/100, specStrengthPct/100, realtimeRefraction). Config stores fractional values scaled by 100 (or 10 for roundness) because kcfg entries are Int.
+- Standard glass property bindings in every main.qml (cornerRadius, roundnessX10/10, refractThickness, refractIORx100/100, refractScale, tintAlphaPct/100, chromaStrengthPct/100, specStrengthPct/100, rimDepthPct/100, vibrancyPct/100, realtimeRefraction). Config stores fractional values scaled by 100 (or 10 for roundness) because kcfg entries are Int.
 - Plasmoid config lives in `contents/config/main.xml` (kcfg) + `contents/config/config.qml` (ConfigModel) + `contents/ui/config/*.qml` pages (`cfg_*` alias properties). They must agree entry-by-entry.
+- **Glass presets** live in `GlassAppearancePage.qml` (`_presets`). They aren't stored in config: the combo shows whichever preset the current values match, and Regular is built from the widget's `cfg_*Default` values.
 - **Appearance page is shared.** `1-common/config/GlassAppearancePage.qml` is a tabbed `KCMUtils.SimpleKCM` (Style / Glass / Blur & performance) holding every glass control; `SliderField.qml` is its slider+value control. Both are symlinked into every package's `contents/ui/config/`, next to a thin `ConfigAppearance.qml`: `1-common/config/ConfigAppearance.qml` (standard), `ConfigAppearanceAnalog.qml` (adds `opaqueBackground`), or the glass-text clock's own file. Variants add controls via `styleExtras`, hide shape/tint via `showShape`/`showTint` (and automatic Glass/Solid switching via `showAutoStyle`), and extend copy/paste via `serializeExtras`/`deserializeExtras`. Don't copy the page into a package; add a hook instead.
 - Config pages must scroll and use KDE margins: use `KCMUtils.SimpleKCM` (or `AbstractKCM` + your own `ScrollView`) as the root, never a bare `ColumnLayout`/`FormLayout`, or content past the window height is clipped. For tabs, put a `QQC2.TabBar` in `header` with `headerPaddingEnabled: false`; keep every tab's controls instantiated (toggle `visible`) so all `cfg_*` aliases are saved by one Apply.
 - Widget-specific QML components go under `contents/ui/widget/` (e.g. calendar's `TodayBadge.qml`, clock-square's `TickRing.qml` and `DigitalTime.qml`).
@@ -119,7 +132,7 @@ Right-click entries come from `Plasmoid.contextualActions`. Every `main.qml` ins
 If the widget is meant to be contributed here, see the [contribution policy](#new-widget-contributions-policy-tell-the-user) above first, and follow `DESIGN.md`.
 
 1. Copy `packages/calendar/` as a template, rename, edit `metadata.json` (`KPlugin.Id`, `Name`, `Description`, `Version`).
-2. Symlink `LiquidGlass.qml`, `ResumeWatcher.qml`, `MacOSColors.qml`, and the `shaders` directory from `1-common/components/` into `contents/ui/components/` (use relative paths — check an existing package for exact depth).
+2. Symlink `LiquidGlass.qml`, `BackdropBlur.qml`, `ResumeWatcher.qml`, `MacOSColors.qml`, and the `shaders` directory from `1-common/components/` into `contents/ui/components/` (use relative paths — check an existing package for exact depth).
 3. Symlink fonts from `1-common/fonts/` into `contents/fonts/` for each font you actually use.
 4. Mirror `contents/config/main.xml` and `contents/config/config.qml` from an existing package; symlink `ConfigAppearance.qml`, `GlassAppearancePage.qml` and `SliderField.qml` from `1-common/config/` into `contents/ui/config/`; drop the entries you don't need (e.g. `firstDayOfWeek` is calendar-only).
 5. `./install.sh <name>` to register with `kpackagetool6`.

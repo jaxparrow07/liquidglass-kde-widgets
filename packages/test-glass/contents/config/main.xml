@@ -25,25 +25,31 @@
             <default>75</default>
         </entry>
         <entry name="refractThickness" type="Int">
-            <default>35</default>
+            <default>28</default>
         </entry>
         <entry name="refractIORx100" type="Int">
-            <default>170</default>
+            <default>150</default>
         </entry>
         <entry name="refractScale" type="Int">
-            <default>65</default>
+            <default>100</default>
         </entry>
         <entry name="tintAlphaPct" type="Int">
-            <default>10</default>
+            <default>18</default>
         </entry>
         <entry name="chromaStrengthPct" type="Int">
-            <default>30</default>
+            <default>20</default>
         </entry>
         <entry name="specStrengthPct" type="Int">
-            <default>70</default>
+            <default>75</default>
+        </entry>
+        <entry name="rimDepthPct" type="Int">
+            <default>60</default>
+        </entry>
+        <entry name="vibrancyPct" type="Int">
+            <default>40</default>
         </entry>
         <entry name="blurRadiusPx" type="Int">
-            <default>6</default>
+            <default>12</default>
         </entry>
         <entry name="blurAlgorithm" type="Int">
             <default>0</default>

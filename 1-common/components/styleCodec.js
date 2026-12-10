@@ -14,6 +14,8 @@ const KEYS = {
     rs: "refractScale",
     ca: "chromaStrengthPct",
     ss: "specStrengthPct",
+    rd: "rimDepthPct",
+    vb: "vibrancyPct",
     ba: "blurAlgorithm",
     br: "blurRadiusPx",
     rr: "realtimeRefraction",

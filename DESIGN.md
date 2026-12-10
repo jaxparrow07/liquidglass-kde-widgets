@@ -32,6 +32,21 @@ Every widget must look right in all of these combinations, which the user picks 
 Screenshot all of them before opening a PR. The fallback path (flat tinted rectangle used in
 panels and `plasmoidviewer`) must also stay legible.
 
+## Glass material
+
+The glass follows **macOS 27**: a thick slab with a rounded bevel, not a flat sheet.
+
+- **Rim, from the outside in:** a dark outline (darkest on the sides), a bright specular line on
+  the top and bottom edges, then the bevel's shade and a faint inner highlight. The dark / light /
+  dark stack is what reads as depth, so don't draw your own borders or strokes on top of it.
+- **Light:** fixed, from straight above. Hovering leans it at most 15° toward the cursor. Nothing
+  else about the material moves.
+- **Dark and light glass** balance the rim automatically from the tint colour (light glass gets a
+  weaker outline and a stronger highlight). Don't pass per-appearance rim values from widgets.
+- **Presets** (Appearance → Glass → Material) run from clear to tinted: Clear, Regular, Frosted,
+  Tinted. Regular is the widget's own `main.xml` defaults; any other combination shows as Custom.
+  A new glass setting must be added to the presets.
+
 ## Color tokens
 
 `1-common/components/MacOSColors.qml` is the **single source of truth** for every color and
@@ -122,8 +137,10 @@ Rules:
   - card spacing `height * 0.025`
 - Cards: height ≈ `fontSize * 2.8`, radius ≈ `height * 0.25`. Event/category cards get a 3 px
   left pill (`radius: 1.5`); preset cards don't.
-- Glass defaults (calendar's `main.xml`): corner radius 100, roundness 7.5, tint 10 %,
-  refraction thickness 35, blur radius 6. Keep these unless the macOS original clearly differs.
+- Glass defaults (calendar's `main.xml`, the **Regular** preset): corner radius 100, roundness
+  7.5, tint 18 %, edge thickness 28, refraction 100 %, index 1.50, colour fringing 20 %, edge
+  highlight 75 %, edge depth 60 %, vibrancy 40 %, blur radius 12. Keep these unless the macOS
+  original clearly differs.
 - In panels, use a compact representation and cap the popup corner radius at 20. See
   [AGENTS.md](AGENTS.md#compact-panel-representation).
 - Never let a resize or a content change (e.g. `9:59` → `10:00`) make the widget jump. Pre-measure

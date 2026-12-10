@@ -6,9 +6,10 @@
 // symlinked alongside it.
 //
 // Tabs:
-//   Style              - the everyday settings (style, appearance, shape,
-//                        tint) plus any widget-specific `styleExtras`
-//   Glass              - refraction / dispersion / specular tuning
+//   Style              - the everyday settings (style, appearance, shape)
+//                        plus any widget-specific `styleExtras`
+//   Glass              - material preset and tint; every other glass value
+//                        sits behind "Advanced"
 //   Blur & performance - blur algorithm + radius, realtime capture
 //
 // Every control stays instantiated (tabs only toggle visibility), so all
@@ -46,19 +47,25 @@ KCMUtils.SimpleKCM {
     property alias cfg_refractScale: scaleField.value
     property alias cfg_chromaStrengthPct: chromaField.value
     property alias cfg_specStrengthPct: specField.value
+    property alias cfg_rimDepthPct: rimDepthField.value
+    property alias cfg_vibrancyPct: vibrancyField.value
     property alias cfg_blurAlgorithm: blurAlgorithmCombo.currentIndex
     property alias cfg_blurRadiusPx: blurRadiusField.value
     property alias cfg_realtimeRefraction: realtimeCheck.checked
 
     // Per-widget defaults, injected by the config dialog. The fallbacks
-    // match the most common main.xml values. Used by the Reset buttons.
-    property int cfg_refractThicknessDefault: 35
-    property int cfg_refractIORx100Default: 170
-    property int cfg_refractScaleDefault: 65
-    property int cfg_chromaStrengthPctDefault: 30
-    property int cfg_specStrengthPctDefault: 70
+    // match the most common main.xml values. They make up the Regular preset
+    // and are used by the Reset buttons.
+    property int cfg_tintAlphaPctDefault: 18
+    property int cfg_refractThicknessDefault: 28
+    property int cfg_refractIORx100Default: 150
+    property int cfg_refractScaleDefault: 100
+    property int cfg_chromaStrengthPctDefault: 20
+    property int cfg_specStrengthPctDefault: 75
+    property int cfg_rimDepthPctDefault: 60
+    property int cfg_vibrancyPctDefault: 40
     property int cfg_blurAlgorithmDefault: 0
-    property int cfg_blurRadiusPxDefault: 6
+    property int cfg_blurRadiusPxDefault: 12
     property bool cfg_realtimeRefractionDefault: false
     property bool cfg_autoStyleDefault: true
 
@@ -79,6 +86,51 @@ KCMUtils.SimpleKCM {
     property var serializeExtras: (o) => {}
     property var deserializeExtras: (o) => {}
 
+    // ── Material presets ──────────────────────────────────────────────────
+    // A preset is nothing but a set of slider values, and it isn't stored: the
+    // combo shows whichever preset the current values match, else "Custom".
+    // So it can't disagree with a hand-tuned or pasted style. "Regular" is the
+    // widget's own defaults (music blurs more, the glass-text clock less).
+    // Order matches the combo.
+    readonly property var _presets: [
+        { tint: 4,  thickness: 32, scale: 120, ior: 150, chroma: 25,
+          spec: 80, rim: 50, vibrancy: 25, blur: 2 },
+        { tint: cfg_tintAlphaPctDefault, thickness: cfg_refractThicknessDefault,
+          scale: cfg_refractScaleDefault, ior: cfg_refractIORx100Default,
+          chroma: cfg_chromaStrengthPctDefault, spec: cfg_specStrengthPctDefault,
+          rim: cfg_rimDepthPctDefault, vibrancy: cfg_vibrancyPctDefault,
+          blur: cfg_blurRadiusPxDefault },
+        { tint: 24, thickness: 24, scale: 90, ior: 150, chroma: 12,
+          spec: 70, rim: 60, vibrancy: 55, blur: 32 },
+        { tint: 55, thickness: 22, scale: 80, ior: 150, chroma: 8,
+          spec: 65, rim: 65, vibrancy: 45, blur: 28 }
+    ]
+    readonly property int _regularPreset: 1
+
+    readonly property var _presetFields: ({
+        tint: tintField, thickness: thicknessField, scale: scaleField,
+        ior: iorField, chroma: chromaField, spec: specField,
+        rim: rimDepthField, vibrancy: vibrancyField, blur: blurRadiusField
+    })
+
+    // Widgets without a glass tint ignore that part of a preset.
+    function _presetKeys() {
+        return Object.keys(_presetFields).filter(k => showTint || k !== "tint")
+    }
+
+    readonly property int _presetIndex: {
+        const keys = _presetKeys()
+        for (let i = 0; i < _presets.length; i++)
+            if (keys.every(k => _presetFields[k].value === _presets[i][k])) return i
+        return _presets.length  // Custom
+    }
+
+    function _applyPreset(index) {
+        const keys = _presetKeys()
+        for (let i = 0; i < keys.length; i++)
+            _presetFields[keys[i]].value = _presets[index][keys[i]]
+    }
+
     Component.onCompleted: {
         for (let i = 0; i < styleExtras.length; i++)
             styleExtras[i].parent = styleForm
@@ -98,6 +150,8 @@ KCMUtils.SimpleKCM {
             rs: scaleField.value,
             ca: chromaField.value,
             ss: specField.value,
+            rd: rimDepthField.value,
+            vb: vibrancyField.value,
             ba: blurAlgorithmCombo.currentIndex,
             br: blurRadiusField.value,
             rr: realtimeCheck.checked,
@@ -121,6 +175,8 @@ KCMUtils.SimpleKCM {
             if (o.rs !== undefined) scaleField.value = o.rs
             if (o.ca !== undefined) chromaField.value = o.ca
             if (o.ss !== undefined) specField.value = o.ss
+            if (o.rd !== undefined) rimDepthField.value = o.rd
+            if (o.vb !== undefined) vibrancyField.value = o.vb
             if (o.ba !== undefined) blurAlgorithmCombo.currentIndex = o.ba
             else if (o.blurAlgorithm !== undefined) blurAlgorithmCombo.currentIndex = o.blurAlgorithm
             if (o.br !== undefined) blurRadiusField.value = o.br
@@ -217,14 +273,6 @@ KCMUtils.SimpleKCM {
                 model: [i18n("Dark"), i18n("Light"), i18n("Follow system")]
             }
 
-            SliderField {
-                id: tintField
-                Kirigami.FormData.label: i18n("Glass tint:")
-                visible: root.showTint && root.glassBackdropActive
-                from: 0; to: 100
-                format: (v) => i18nc("percentage", "%1%", v)
-            }
-
             Kirigami.Separator {
                 Kirigami.FormData.isSection: true
                 Kirigami.FormData.label: i18n("Shape")
@@ -319,8 +367,41 @@ KCMUtils.SimpleKCM {
                 // Shared label column across tabs, so fields don't jump on switch.
                 twinFormLayouts: [styleForm, shareForm, blurForm]
 
+                QQC2.ComboBox {
+                    id: presetCombo
+                    Kirigami.FormData.label: i18n("Material:")
+                    model: [i18nc("glass preset", "Clear"), i18nc("glass preset", "Regular"),
+                            i18nc("glass preset", "Frosted"), i18nc("glass preset", "Tinted"),
+                            i18nc("glass preset", "Custom")]
+                    currentIndex: root._presetIndex
+                    onActivated: (index) => {
+                        if (index < root._presets.length) root._applyPreset(index)
+                        // Choosing sets currentIndex directly; follow the values
+                        // again ("Custom" just snaps back to what they match).
+                        currentIndex = Qt.binding(() => root._presetIndex)
+                    }
+                }
+
+                SliderField {
+                    id: tintField
+                    Kirigami.FormData.label: i18n("Glass tint:")
+                    visible: root.showTint
+                    from: 0; to: 100
+                    format: (v) => i18nc("percentage", "%1%", v)
+                }
+
+                // Collapsed every time the dialog opens.
+                QQC2.Button {
+                    id: glassAdvancedButton
+                    flat: true
+                    checkable: true
+                    icon.name: checked ? "arrow-down" : "arrow-right"
+                    text: i18n("Advanced")
+                }
+
                 SliderField {
                     id: thicknessField
+                    visible: glassAdvancedButton.checked
                     Kirigami.FormData.label: i18n("Edge thickness:")
                     from: 1; to: 80
                     format: (v) => i18nc("pixels", "%1 px", v)
@@ -328,6 +409,7 @@ KCMUtils.SimpleKCM {
 
                 SliderField {
                     id: scaleField
+                    visible: glassAdvancedButton.checked
                     Kirigami.FormData.label: i18n("Refraction strength:")
                     from: 0; to: 300; stepSize: 5
                     format: (v) => i18nc("percentage", "%1%", v)
@@ -335,6 +417,7 @@ KCMUtils.SimpleKCM {
 
                 SliderField {
                     id: iorField
+                    visible: glassAdvancedButton.checked
                     Kirigami.FormData.label: i18n("Refraction index:")
                     from: 100; to: 400; stepSize: 5
                     format: (v) => (v / 100).toFixed(2)
@@ -342,6 +425,7 @@ KCMUtils.SimpleKCM {
 
                 SliderField {
                     id: chromaField
+                    visible: glassAdvancedButton.checked
                     Kirigami.FormData.label: i18n("Color fringing:")
                     from: 0; to: 100
                     format: (v) => i18nc("percentage", "%1%", v)
@@ -349,21 +433,34 @@ KCMUtils.SimpleKCM {
 
                 SliderField {
                     id: specField
+                    visible: glassAdvancedButton.checked
                     Kirigami.FormData.label: i18n("Edge highlight:")
                     from: 0; to: 100; stepSize: 5
                     format: (v) => i18nc("percentage", "%1%", v)
                 }
 
+                SliderField {
+                    id: rimDepthField
+                    visible: glassAdvancedButton.checked
+                    Kirigami.FormData.label: i18n("Edge depth:")
+                    from: 0; to: 100; stepSize: 5
+                    format: (v) => i18nc("percentage", "%1%", v)
+                }
+
+                SliderField {
+                    id: vibrancyField
+                    visible: glassAdvancedButton.checked
+                    Kirigami.FormData.label: i18n("Vibrancy:")
+                    from: 0; to: 100; stepSize: 5
+                    format: (v) => i18nc("percentage", "%1%", v)
+                }
+
+                // Includes the blur radius, which lives on the next tab but is
+                // part of every preset.
                 QQC2.Button {
                     icon.name: "edit-reset"
                     text: i18n("Reset glass settings")
-                    onClicked: {
-                        thicknessField.value = root.cfg_refractThicknessDefault
-                        scaleField.value = root.cfg_refractScaleDefault
-                        iorField.value = root.cfg_refractIORx100Default
-                        chromaField.value = root.cfg_chromaStrengthPctDefault
-                        specField.value = root.cfg_specStrengthPctDefault
-                    }
+                    onClicked: root._applyPreset(root._regularPreset)
                 }
             }
         }

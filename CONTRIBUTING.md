@@ -35,7 +35,7 @@ This repository is a **curated set of macOS-style widgets**, not a general widge
 2. **Wait for it to be accepted.** Pull requests that add an unrequested widget will be closed.
 3. **If your widget is unrelated to macOS, or looks completely different from it,** please make it
    your own separate widget. You're welcome to use the liquid-glass shader
-   (`1-common/components/LiquidGlass.qml` and `shaders/`) in it under the GPL v3, with attribution.
+   (`1-common/components/LiquidGlass.qml`, `BackdropBlur.qml` and `shaders/`) in it under the GPL v3, with attribution.
 
 Fixes, new options and translations for **existing** widgets don't need a request issue.
 
@@ -67,7 +67,7 @@ and commit the rebuilt `.qsb` with it.
 ## How the repository is laid out
 
 - `packages/<name>/` is one widget, a standalone Plasma applet.
-- `1-common/` holds what every widget shares: `LiquidGlass.qml`, `MacOSColors.qml`, the shaders,
+- `1-common/` holds what every widget shares: `LiquidGlass.qml`, `BackdropBlur.qml`, `MacOSColors.qml`, the shaders,
   fonts, icons and the Appearance settings page.
 - **Shared files are symlinked into each package, never copied.** Edit the file in `1-common/`
   and every widget picks it up. Please don't add a per-package copy of a shared file; add a hook
