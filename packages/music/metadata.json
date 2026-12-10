@@ -14,7 +14,7 @@
     "Id": "com.jaxparrow07.macoswidgets.music",
     "License": "GPL-3.0",
     "Name": "macOS Music",
-    "Version": "1.5",
+    "Version": "1.6",
     "Website": "https://github.com/jaxparrow07/liquidglass-kde-widgets"
   },
   "X-Plasma-API-Minimum-Version": "6.0"

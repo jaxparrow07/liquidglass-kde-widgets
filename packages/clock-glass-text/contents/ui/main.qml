@@ -26,7 +26,6 @@ PlasmoidItem {
     MacOSColors {
         id: colors
         styleMode: plasmoid.configuration.styleMode
-        autoStyle: plasmoid.configuration.autoStyle
         appearance: plasmoid.configuration.appearance
     }
 
@@ -49,7 +48,10 @@ PlasmoidItem {
 
     // --- Time state (minute resolution; bumped once per minute) ---
     property date now: new Date()
-    readonly property int hour12: ((now.getHours() + 11) % 12) + 1
+    readonly property bool use24Hour: plasmoid.configuration.use24Hour
+    readonly property int hourDisplay: use24Hour
+        ? now.getHours()
+        : ((now.getHours() + 11) % 12) + 1
     readonly property int minute: now.getMinutes()
     // "Date Day", e.g. "17 Wednesday" (no comma — the soft font's comma glyph
     // renders like a raised apostrophe, so a plain space separates them).
@@ -94,7 +96,8 @@ PlasmoidItem {
             dayFontFamily: root.dayFontName
             fontPixelSize: full._bigFont
             availableWidth: full._avail
-            hour12: root.hour12
+            hour: root.hourDisplay
+            use24Hour: root.use24Hour
             minute: root.minute
             dayText: root.dayName
             glyphColor: "#ffffff"
@@ -138,7 +141,8 @@ PlasmoidItem {
             dayFontFamily: root.dayFontName
             fontPixelSize: full._bigFont
             availableWidth: full._avail
-            hour12: root.hour12
+            hour: root.hourDisplay
+            use24Hour: root.use24Hour
             minute: root.minute
             dayText: root.dayName
             glyphColor: plasmoid.configuration.textColor

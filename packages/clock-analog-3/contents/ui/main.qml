@@ -35,13 +35,15 @@ PlasmoidItem {
         source: Qt.resolvedUrl("../fonts/sf_pro_rounded.otf")
     }
 
+    readonly property bool showSeconds: plasmoid.configuration.showSeconds
+
     property real _secondAngle: 0
     property real _minuteAngle: 0
     property real _hourAngle: 0
 
     Timer {
         id: frameTimer
-        interval: 16
+        interval: root.showSeconds ? 16 : 1000
         repeat: true
         running: true
         onTriggered: {
@@ -50,7 +52,8 @@ PlasmoidItem {
             const sec = d.getSeconds() + d.getMilliseconds() / 1000
             const min = d.getMinutes() + sec / 60
             const hr  = (d.getHours() % 12) + min / 60
-            root._secondAngle = sec / 60 * 360
+            if (root.showSeconds)
+                root._secondAngle = sec / 60 * 360
             root._minuteAngle = min / 60 * 360
             root._hourAngle   = hr / 12 * 360
         }
@@ -243,6 +246,7 @@ PlasmoidItem {
             // and above the hour/minute hands (z 8).
             Canvas {
                 id: secondCanvas
+                visible: root.showSeconds
                 anchors.fill: parent
                 anchors.margins: -Math.min(full.width, full.height) * 0.08
                 z: 10
@@ -284,6 +288,7 @@ PlasmoidItem {
             // --- Center hinge dot (topmost) ---
             Canvas {
                 id: hingeCanvas
+                visible: root.showSeconds
                 anchors.fill: parent
                 z: 20
                 renderStrategy: Canvas.Immediate

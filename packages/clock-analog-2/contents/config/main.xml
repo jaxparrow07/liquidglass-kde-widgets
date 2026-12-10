@@ -54,5 +54,8 @@
         <entry name="opaqueBackground" type="Bool">
             <default>true</default>
         </entry>
+        <entry name="showSeconds" type="Bool">
+            <default>true</default>
+        </entry>
     </group>
 </kcfg>

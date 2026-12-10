@@ -7,7 +7,8 @@ import QtQuick
 Item {
     id: root
 
-    property int hour12: 12     // 1..12
+    property int hour: 12       // 1..12, or 0..23 in 24-hour mode
+    property bool use24Hour: false
     property int minute: 0      // 0..59
     // Desired font size. Actual rendered size is `_effectiveFontSize`,
     // which scales down to fit `availableWidth` when the content (hour
@@ -18,6 +19,9 @@ Item {
     property color textColor: "#ffffff"
     property string fontFamily: ""
 
+    readonly property string _hourString:
+        use24Hour && hour < 10 ? "0" + hour : String(hour)
+
     // Measure the would-be content width at the requested fontPixelSize
     // using a two-digit stand-in for each side (worst case), then scale
     // down so the rendered layout fits `availableWidth` if given.
@@ -27,7 +31,7 @@ Item {
         font.pixelSize: root.fontPixelSize
         font.weight: Font.Medium
         font.letterSpacing: -root.fontPixelSize * 0.03
-        text: String(root.hour12)
+        text: root._hourString
     }
     TextMetrics {
         id: minMetrics
@@ -71,7 +75,7 @@ Item {
         Text {
             id: hourText
             anchors.verticalCenter: parent.verticalCenter
-            text: root.hour12
+            text: root._hourString
             color: root.textColor
             opacity: root.digitOpacity
             font.family: root.fontFamily

@@ -66,6 +66,8 @@ KCMUtils.SimpleKCM {
     // Widgets without these settings (e.g. the glass-text clock) hide them.
     property bool showShape: true
     property bool showTint: true
+    // False for widgets that don't offer automatic Glass/Solid switching.
+    property bool showAutoStyle: true
     // False for widgets that switch style without a StyleFade.
     property bool showFade: true
     // Whether the glass backdrop is in use; analog clocks also use it in
@@ -109,7 +111,7 @@ KCMUtils.SimpleKCM {
         try {
             const o = JSON.parse(text)
             if (o.s  !== undefined) styleCombo.currentIndex = o.s
-            if (o.as !== undefined) autoStyleCheck.checked = o.as
+            if (showAutoStyle && o.as !== undefined) autoStyleCheck.checked = o.as
             if (o.a  !== undefined) appearanceCombo.currentIndex = o.a
             if (o.cr !== undefined) radiusField.value = o.cr
             if (o.rn !== undefined) roundnessField.value = o.rn
@@ -179,6 +181,7 @@ KCMUtils.SimpleKCM {
 
             QQC2.CheckBox {
                 id: autoStyleCheck
+                visible: root.showAutoStyle
                 text: i18n("Switch automatically")
             }
 

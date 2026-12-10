@@ -41,7 +41,7 @@ PlasmoidItem {
     WorldClock {
         id: world
         clocks: plasmoid.configuration.clocks
-        needsSeconds: true
+        needsSeconds: plasmoid.configuration.showSeconds
     }
     readonly property var _e: world.entries.length ? world.entries[0] : null
     readonly property real _secondAngle: world.sweepAngle
@@ -234,6 +234,7 @@ PlasmoidItem {
             // and above the hour/minute hands (z 8).
             Canvas {
                 id: secondCanvas
+                visible: plasmoid.configuration.showSeconds
                 anchors.fill: parent
                 anchors.margins: -Math.min(full.width, full.height) * 0.08
                 z: 10
@@ -275,6 +276,7 @@ PlasmoidItem {
             // --- Center hinge dot ---
             Canvas {
                 id: hingeCanvas
+                visible: plasmoid.configuration.showSeconds
                 anchors.fill: parent
                 z: 20
                 renderStrategy: Canvas.Immediate

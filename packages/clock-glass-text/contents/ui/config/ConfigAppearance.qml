@@ -20,6 +20,7 @@ GlassAppearancePage {
 
     showShape: false
     showTint: false
+    showAutoStyle: false
     showFade: false
 
     styleExtras: [

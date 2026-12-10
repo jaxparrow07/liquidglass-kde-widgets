@@ -45,7 +45,7 @@ PlasmoidItem {
 
     // --- Time state ---
     // City Digital shows a single configured city (1x1 only). The digital
-    // readout reads hour12/minute from the world-clock model (updated once a
+    // readout reads hour/minute from the world-clock model (updated once a
     // second); the second-hand sweep below reads Date.now() directly.
     WorldClock {
         id: world
@@ -53,7 +53,9 @@ PlasmoidItem {
         needsSeconds: false
     }
     readonly property var _e: world.entries.length ? world.entries[0] : null
-    readonly property int hour12: _e ? _e.hour12 : ((new Date().getHours() + 11) % 12) + 1
+    readonly property bool use24Hour: plasmoid.configuration.use24Hour
+    readonly property int hour24: _e ? _e.hour : new Date().getHours()
+    readonly property int hourDisplay: use24Hour ? hour24 : ((hour24 + 11) % 12) + 1
     readonly property int minute: _e ? _e.minute : new Date().getMinutes()
 
     fullRepresentation: Item {
@@ -121,7 +123,8 @@ PlasmoidItem {
             // on both sides that the ticks leave to the edge (5% inset
             // + 5% tick length + 5% pad = 15% each side).
             availableWidth: Math.max(40, full.width - 2 * Math.min(full.width, full.height) * 0.15)
-            hour12: root.hour12
+            hour: root.hourDisplay
+            use24Hour: root.use24Hour
             minute: root.minute
             digitOpacity: colors.isGlass ? 0.55 : 1.0
             textColor: colors.foreground

@@ -54,8 +54,8 @@ PlasmoidItem {
         WorldClock {
             id: world
             clocks: plasmoid.configuration.clocks
-            // Seconds sweep in every mode (single + grid faces show a second hand).
-            needsSeconds: true
+            // Seconds sweep in every mode (single + grid faces share the setting).
+            needsSeconds: plasmoid.configuration.showSeconds
             active: full.visible
         }
 
@@ -101,7 +101,7 @@ PlasmoidItem {
             ClockFace {
                 anchors.fill: parent
                 anchors.margins: Math.min(full.width, full.height) * 0.08
-                showSeconds: true
+                showSeconds: plasmoid.configuration.showSeconds
                 hourAngle:   singleView.e ? singleView.e.hourAngle : 0
                 minuteAngle: singleView.e ? singleView.e.minuteAngle : 0
                 secondAngle: world.sweepAngle
@@ -194,7 +194,7 @@ PlasmoidItem {
                             height: cell.faceSize
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.top: parent.top
-                            showSeconds: true
+                            showSeconds: plasmoid.configuration.showSeconds
                             thickSecond: true
                             // Grid faces step the second hand once per second
                             // (per-city secondAngle), not the 60fps sweep — the

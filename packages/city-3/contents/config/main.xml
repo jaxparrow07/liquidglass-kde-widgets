@@ -58,5 +58,8 @@
         <entry name="clocks" type="String">
             <default>Asia/Tokyo|</default>
         </entry>
+        <entry name="showSeconds" type="Bool">
+            <default>true</default>
+        </entry>
     </group>
 </kcfg>
