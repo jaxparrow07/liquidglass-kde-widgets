@@ -92,7 +92,8 @@ PlasmoidItem {
             blurRadius: plasmoid.configuration.blurRadiusPx
             blurAlgorithm: plasmoid.configuration.blurAlgorithm
             realtimeRefraction: plasmoid.configuration.realtimeRefraction
-            renderer: plasmoid.configuration.glassRenderer
+            highlightStyle: plasmoid.configuration.highlightStyle
+            highlightWidth: plasmoid.configuration.highlightWidthPct / 100
             fallbackOpacity: colors.glassFallbackOpacity
             // Solid style keeps the glass material as the background squircle
             // by default; only "Fully opaque background" reverts to a flat fill.

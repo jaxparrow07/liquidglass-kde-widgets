@@ -44,6 +44,8 @@ layout(std140, binding = 0) uniform buf {
     float rimDepth;          // 0..1 dark outline and bevel shade
     float vibrancy;          // 0..1 saturation boost + contrast compression
     float bevelSteep;        // sine of the bevel's tilt at the silhouette (< 1)
+    float highlightFollow;   // 0 = lit from above, 1 = highlight follows the cursor
+    float highlightWidth;    // 1 = the normal width
 };
 
 layout(binding = 1) uniform sampler2D backdrop;
@@ -163,9 +165,10 @@ vec3 applyVibrancy(vec3 c, float tintLum) {
 //   sinTilt  bevel tilt at this pixel, for Fresnel
 //   w        stroke width scale (1 = widget edge; < 1 for thin glyphs)
 //   pixel    size of one screen pixel in px (1 at 100% scale, 0.5 at 200%)
+//   lineW    width of the specular line (1 = the 0.5px hairline)
 vec3 applyRim(vec3 c, vec2 edgeN, vec2 bevelN, float depthPx, float t,
               float sinTilt, vec2 light, float tintLum, float ior, float w,
-              float pixel) {
+              float pixel, float lineW) {
     float depth = max(depthPx, 0.0) / w;
     float f = dot(bevelN, light);           // +1 facing the light, -1 away
     float lit = max(f, 0.0);
@@ -198,8 +201,12 @@ vec3 applyRim(vec3 c, vec2 edgeN, vec2 bevelN, float depthPx, float t,
     // narrower than a pixel, so it lights one at half strength. Curves split
     // that same light between neighbours instead of widening the line.
     float aa = max(pixel / w, 1e-3);
-    float line = clamp((min(depth + 0.5 * aa, 1.5) - max(depth - 0.5 * aa, 1.0)) / aa,
+    float linePx = 0.5 * lineW;
+    float line = clamp((min(depth + 0.5 * aa, 1.0 + linePx) - max(depth - 0.5 * aa, 1.0)) / aa,
                        0.0, 1.0);
+    // A wider line fades inward, so it reads as a glow and not as a border.
+    line *= mix(1.0, clamp(1.0 - (depth - 1.0) / max(linePx, 1e-3), 0.0, 1.0),
+                clamp(lineW - 1.0, 0.0, 1.0));
     float spec = 0.07 + 0.93 * (pow(max(edgeF, 0.0), 2.5)
                                 + 0.62 * pow(max(-edgeF, 0.0), 2.5));
     c += (SPEC_COLOR - c) * clamp(line * spec * mix(0.95, 1.15, tintLum) * specStrength, 0.0, 1.0);
@@ -215,12 +222,11 @@ vec3 applyRim(vec3 c, vec2 edgeN, vec2 bevelN, float depthPx, float t,
 
 // --- shared glass material end ---
 
-// A corner curve of radius r (exponent `roundness`), moved inward until it
-// passes through p. Returns vec3(depth, normal): how far it moved, and its
-// normal there. With a and a - k*r the larger and smaller of q, the depth d
-// solves (a+d)^n + (a+d-k*r)^n = r^n.
-vec3 insetCorner(vec2 p, float r) {
-    float n = max(roundness, 2.0);
+// A corner curve of radius r and exponent n, moved inward until it passes
+// through p. Returns vec3(depth, normal): how far it moved, and its normal
+// there. With a and a - k*r the larger and smaller of q, the depth d solves
+// (a+d)^n + (a+d-k*r)^n = r^n.
+vec3 insetCorner(vec2 p, float r, float n) {
     vec2 q = abs(p) - size * 0.5 + vec2(r);
     float a = max(q.x, q.y);
 
@@ -244,28 +250,111 @@ vec3 insetCorner(vec2 p, float r) {
     return vec3(r * x - a, nrm);
 }
 
-// The bevel's depth and tilt direction. Every line of equal depth is the
-// widget's own corner curve (same radius, same exponent) moved inward, so the
-// refraction bends exactly like the corner at any bevel width. The true contour
-// distance can't do that: its corners get tighter the further in it goes, and
-// past the corner radius they fold into a hard diagonal seam.
+// The bevel's depth and tilt direction, for its shading (the refraction has
+// its own, see bendPx). Every line of equal depth is one corner curve moved
+// inward, so the light turns the corner smoothly at any bevel width. The true
+// contour distance can't do that: its corners get tighter the further in it
+// goes, and fold into a hard diagonal seam.
+//
+// The curve is the widget's own corner, made at least as wide as the bevel
+// (a tighter one would shade four flat faces meeting on the diagonals, like a
+// pyramid seen from above) and at least as square as exponent 4.
 vec3 bevelGeometry(vec2 p, float band, float reach) {
     float maxR = min(size.x, size.y) * 0.5;
-    // A perfectly square corner has no curve to follow; keep a token one.
-    float r = clamp(radius, 2.0, maxR);
+    float r = clamp(max(radius, band), 2.0, maxR);
+    float n = max(roundness, 4.0);
 
     // Deep interior: past every layer that reads this (x never drops below
     // 0.7), so skip the solve.
     vec2 q = abs(p) - size * 0.5 + vec2(r);
     if (0.7 * r - max(q.x, q.y) >= reach) return vec3(reach, 0.0, 0.0);
 
-    vec3 bevel = insetCorner(p, r);
-    // On a corner much tighter than the bevel, the direction would swing 90
-    // degrees within a few px and crease the refraction. Turn it more gently;
-    // the depth, and so the shape of the bend, still follows the true radius.
-    float turnR = min(band * 0.5, maxR);
-    if (r < turnR) bevel.yz = insetCorner(p, turnR).yz;
-    return bevel;
+    return insetCorner(p, r, n);
+}
+
+// The bevel's tilt (as a sine) at t: 0 = silhouette, 1 = flat face. Zero slope
+// where the two meet, so there's no visible seam.
+float bevelTilt(float t) {
+    float u = 1.0 - clamp(t, 0.0, 1.0);
+    return u * u * clamp(bevelSteep, 0.0, 0.99);
+}
+
+// --- Corner refraction ---
+
+// Length, in px, of the refraction's inward shift for a tilt.
+float bendLen(float sinTilt, float ior, float glassDepth) {
+    return -bevelShift(vec2(1.0, 0.0), sinTilt, ior).x * glassDepth;
+}
+
+// How far the bevel follows the outline around the corners (0..1). Bending
+// toward the outline only works while the corner is wider than both the bevel
+// and the longest shift: past that the shifts cross the corner's centre, and
+// the backdrop folds into wedges and islands along the diagonals.
+float cornerFollow(float r, float band, float maxShift) {
+    return smoothstep(1.0, 1.6, r / max(max(band, maxShift), 1.0));
+}
+
+// The refraction's shift, in px, for one colour.
+//
+// Tight corners: a pane with a bevel on each side. The left/right bevels only
+// bend x and the top/bottom ones only bend y, so where two meet both simply
+// apply. There is no direction to turn through the corner, so nothing can
+// split along the diagonal, at any radius down to a square corner.
+// Round corners: along the outline's normal, so a circle is a round lens.
+//
+// `tilts` are the bevel's tilts by distance to the side (x), to the top or
+// bottom (y) and to the outline (z). `inward` points at the centre, per axis.
+vec2 bendPx(vec3 tilts, vec2 inward, vec2 outlineN, float follow, float ior,
+            float glassDepth) {
+    vec2 pane = inward * vec2(bendLen(tilts.x, ior, glassDepth),
+                              bendLen(tilts.y, ior, glassDepth));
+    if (follow <= 0.0) return pane;
+    return mix(pane, -outlineN * bendLen(tilts.z, ior, glassDepth), follow);
+}
+
+// --- Highlight that follows the cursor ---
+
+// Free-following border specular. A primary highlight tracks the
+// cursor (or rests at TL); a secondary highlight appears at the
+// antipodal point at reduced intensity. Both attenuate exponentially
+// from their respective positions.
+vec3 cornerSpec(vec2 p, float depthPx) {
+    if (specStrength <= 0.0) return vec3(0.0);
+
+    float maxStrokePx = 3.0 * highlightWidth;
+    float featherPx   = 2.0 * highlightWidth;
+    const float SECONDARY_INT = 0.65;
+
+    vec2 b = size * 0.5;
+
+    vec2 restLight = vec2(-b.x, b.y) * 1.2;
+    bool hovering  = mouseFade > 0.0 && mousePos.x >= 0.0 && mousePos.y >= 0.0;
+    vec2 cursorPx  = (mousePos - vec2(0.5)) * size;
+    vec2 lightPx   = hovering ? mix(restLight, cursorPx, mouseFade) : restLight;
+
+    vec2 antiLight = -lightPx;
+
+    float taper = max(size.x, size.y) * 0.7;
+    float primaryAtt   = exp(-distance(p, lightPx)   / taper);
+    float secondaryAtt = exp(-distance(p, antiLight)  / taper) * SECONDARY_INT;
+
+    float tPx = max(primaryAtt, secondaryAtt) * maxStrokePx;
+    float stroke = 1.0 - smoothstep(tPx - featherPx, tPx, depthPx);
+
+    float I = stroke * specStrength * 0.55;
+    return vec3(1.0, 0.98, 0.94) * I;
+}
+
+vec3 edgeSpec(vec2 ndir, float depthPx) {
+    if (specStrength <= 0.0) return vec3(0.0);
+
+    // A very shallow lip highlight around the silhouette. Directional
+    // weighting keeps it from becoming a flat white outline.
+    float lip = 1.0 - smoothstep(0.0, 3.0 * highlightWidth, max(depthPx, 0.0));
+    vec2 lightDir = normalize(vec2(-0.45, 0.90));
+    float facing = 0.35 + 0.65 * clamp(dot(ndir, lightDir) * 0.5 + 0.5, 0.0, 1.0);
+    float I = lip * facing * specStrength * 0.10;
+    return vec3(1.0, 0.98, 0.94) * I;
 }
 
 void main() {
@@ -298,20 +387,24 @@ void main() {
     // The rim's inner glow reads the normal up to 8px in, even on a thin bevel.
     vec3 bevel = bevelGeometry(p, shadeBand, max(shadeBand, 8.0));
     float t = clamp(bevel.x / shadeBand, 0.0, 1.0);
-    // Zero slope where the bevel meets the face, so there's no visible seam.
-    float sinTilt = (1.0 - t) * (1.0 - t) * clamp(bevelSteep, 0.0, 0.99);
+    float sinTilt = bevelTilt(t);
 
     vec3 col;
-    if (band <= 0.0 || t >= 1.0) {
+    vec2 edgeDist = size * 0.5 - abs(p);
+    if (band <= 0.0 || min(min(edgeDist.x, edgeDist.y), depthPx) >= band) {
         col = sampleBackdrop(uv);
     } else {
-        vec2 n = bevel.yz;
-        vec2 toUV = band * 1.5 * (refractScale / 100.0) / size;
+        float glassDepth = band * 1.5 * (refractScale / 100.0);
         float spread = chromaStrength * 0.15;
+        float r = clamp(radius, 0.0, min(size.x, size.y) * 0.5);
+        float follow = cornerFollow(r, band, bendLen(bevelTilt(0.0), refractIOR, glassDepth));
+        vec2 inward = vec2(p.x < 0.0 ? 1.0 : -1.0, p.y < 0.0 ? 1.0 : -1.0);
+        vec3 tilts = vec3(bevelTilt(edgeDist.x / band), bevelTilt(edgeDist.y / band),
+                          follow > 0.0 ? bevelTilt(depthPx / band) : 0.0);
 
-        col.g = sampleBackdrop(uv + bevelShift(n, sinTilt, refractIOR) * toUV).g;
-        col.r = sampleBackdrop(uv + bevelShift(n, sinTilt, refractIOR * (1.0 - spread)) * toUV).r;
-        col.b = sampleBackdrop(uv + bevelShift(n, sinTilt, refractIOR * (1.0 + spread)) * toUV).b;
+        col.g = sampleBackdrop(uv + bendPx(tilts, inward, ndir, follow, refractIOR, glassDepth) / size).g;
+        col.r = sampleBackdrop(uv + bendPx(tilts, inward, ndir, follow, refractIOR * (1.0 - spread), glassDepth) / size).r;
+        col.b = sampleBackdrop(uv + bendPx(tilts, inward, ndir, follow, refractIOR * (1.0 + spread), glassDepth) / size).b;
     }
     // A fully opaque tint (solid mode) hides the backdrop either way.
     col = applyVibrancy(col, tintLum);
@@ -323,9 +416,13 @@ void main() {
         col = mix(col, overlayDarken.rgb, darkenT);
     }
 
-    float tilt = (mousePos.x >= 0.0) ? (mousePos.x - 0.5) * 2.0 * mouseFade : 0.0;
-    col = applyRim(col, ndir, bevel.yz, depthPx, t, sinTilt, lightDirection(tilt),
-                   tintLum, refractIOR, 1.0, pixel);
+    if (highlightFollow > 0.5) {
+        col += edgeSpec(ndir, depthPx) + cornerSpec(p, depthPx);
+    } else {
+        float tilt = (mousePos.x >= 0.0) ? (mousePos.x - 0.5) * 2.0 * mouseFade : 0.0;
+        col = applyRim(col, ndir, bevel.yz, depthPx, t, sinTilt, lightDirection(tilt),
+                       tintLum, refractIOR, 1.0, pixel, highlightWidth);
+    }
 
     // Final AA mask at the silhouette. ~1px feather centered exactly
     // on the geometric edge — narrower than the previous 2.5px so

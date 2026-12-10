@@ -98,9 +98,10 @@ vec3 applyVibrancy(vec3 c, float tintLum) {
 //   sinTilt  bevel tilt at this pixel, for Fresnel
 //   w        stroke width scale (1 = widget edge; < 1 for thin glyphs)
 //   pixel    size of one screen pixel in px (1 at 100% scale, 0.5 at 200%)
+//   lineW    width of the specular line (1 = the 0.5px hairline)
 vec3 applyRim(vec3 c, vec2 edgeN, vec2 bevelN, float depthPx, float t,
               float sinTilt, vec2 light, float tintLum, float ior, float w,
-              float pixel) {
+              float pixel, float lineW) {
     float depth = max(depthPx, 0.0) / w;
     float f = dot(bevelN, light);           // +1 facing the light, -1 away
     float lit = max(f, 0.0);
@@ -133,8 +134,12 @@ vec3 applyRim(vec3 c, vec2 edgeN, vec2 bevelN, float depthPx, float t,
     // narrower than a pixel, so it lights one at half strength. Curves split
     // that same light between neighbours instead of widening the line.
     float aa = max(pixel / w, 1e-3);
-    float line = clamp((min(depth + 0.5 * aa, 1.5) - max(depth - 0.5 * aa, 1.0)) / aa,
+    float linePx = 0.5 * lineW;
+    float line = clamp((min(depth + 0.5 * aa, 1.0 + linePx) - max(depth - 0.5 * aa, 1.0)) / aa,
                        0.0, 1.0);
+    // A wider line fades inward, so it reads as a glow and not as a border.
+    line *= mix(1.0, clamp(1.0 - (depth - 1.0) / max(linePx, 1e-3), 0.0, 1.0),
+                clamp(lineW - 1.0, 0.0, 1.0));
     float spec = 0.07 + 0.93 * (pow(max(edgeF, 0.0), 2.5)
                                 + 0.62 * pow(max(-edgeF, 0.0), 2.5));
     c += (SPEC_COLOR - c) * clamp(line * spec * mix(0.95, 1.15, tintLum) * specStrength, 0.0, 1.0);
@@ -175,7 +180,7 @@ vec3 glyphRim(vec3 col, vec2 ndir, float depthPx, float band) {
     return applyRim(col, ndir, ndir, contourDepth(qt_TexCoord0, ndir), t,
                     sinTilt, lightDirection(0.0),
                     dot(tint.rgb, LUMA), refractIOR, GLYPH_RIM_SCALE,
-                    fwidth(qt_TexCoord0.x * size.x));
+                    fwidth(qt_TexCoord0.x * size.x), 1.0);
 }
 
 void main() {

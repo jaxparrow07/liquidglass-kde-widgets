@@ -47,10 +47,12 @@ The glass follows **macOS 27**: a thick slab with a rounded bevel, not a flat sh
   Tinted. Regular is the widget's own `main.xml` defaults: Clear's glass with the widget's blur
   on top. Any other combination shows as Custom.
   A new glass setting must be added to the presets.
-- **Classic** (Appearance → Glass → Rendering) keeps the material from before macOS 27: a rounded
-  edge and a corner highlight, without the layered rim or vibrancy. It's an option for people who
-  prefer it; new design work targets the Modern rendering.
-- **Closest to macOS 27:** the Modern rendering with the Tinted preset is the nearest match to the
+- **Classic** (Appearance → Glass → Material Presets) is close to the look before macOS 27: an edge
+  that mirrors the middle of the glass, and a highlight that follows the cursor. It is a preset of
+  the same material, not a second one.
+- The edge's thickness, highlight style and highlight width are the user's to change
+  (Appearance → Edge). Design for the defaults.
+- **Closest to macOS 27:** the Tinted preset is the nearest match to the
   macOS 27 widgets. Use it when comparing against Apple's screenshots.
 
 ## Color tokens
@@ -147,8 +149,8 @@ Rules:
   - card spacing `height * 0.025`
 - Cards: height ≈ `fontSize * 2.8`, radius ≈ `height * 0.25`. Event/category cards get a 3 px
   left pill (`radius: 1.5`); preset cards don't.
-- Glass defaults (calendar's `main.xml`, the **Regular** preset): corner radius 20, roundness
-  2.0, tint 15 %, edge thickness 29, refraction 130 %, index 2.05, colour fringing 29 %, edge
+- Glass defaults (calendar's `main.xml`, the **Regular** preset): corner radius 36, roundness
+  3.0, tint 15 %, edge thickness 29, refraction 130 %, index 2.05, colour fringing 29 %, edge
   highlight 65 %, edge depth 50 %, vibrancy 25 %, blur radius 12. Keep these unless the macOS
   original clearly differs.
 - In panels, use a compact representation and cap the popup corner radius at 20. See

@@ -38,8 +38,8 @@
         <entry name="vibrancyPct" type="Int">
             <default>25</default>
         </entry>
-        <entry name="glassRenderer" type="Int">
-            <label>Glass rendering: 0 = Modern, 1 = Classic</label>
+        <entry name="highlightStyle" type="Int">
+            <label>Edge highlight: 0 = light from above, 1 = follows the cursor</label>
             <default>0</default>
         </entry>
         <!-- Written by the widget for the settings preview, not a setting. -->

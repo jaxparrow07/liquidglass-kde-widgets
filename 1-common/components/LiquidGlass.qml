@@ -49,6 +49,11 @@ Item {
     // Sine of the bevel's tilt at the very edge. Closer to 1 bends light harder
     // but compresses the outermost pixels more. Not exposed in settings.
     property real bevelSteep: 0.92
+    // 0 = lit from above (macOS 27), 1 = a highlight that follows the cursor
+    // (the look before that). rimDepth only applies to the first.
+    property int highlightStyle: 0
+    // 1 = the style's normal width.
+    property real highlightWidth: 1
 
     // When false, the wallpaper remains statically captured except for
     // geometry changes and Plasma wallpaper transitions. Turn on for
@@ -66,10 +71,6 @@ Item {
     property color solidColorBottom: "transparent"
 
     property vector4d overlayDarken: Qt.vector4d(0, 0, 0, 0)
-
-    // Rendering: 0 = Modern, 1 = Classic (the look before macOS 27). Only
-    // the final shader changes; the blur is the same.
-    property int renderer: 0
 
     // Refract this item instead of the desktop wallpaper. The settings preview
     // uses it; widgets leave it null.
@@ -438,9 +439,7 @@ Item {
         id: glassShader
         anchors.fill: parent
         visible: glass.solidMode || glass.active
-        fragmentShader: glass.renderer === 1
-            ? Qt.resolvedUrl("shaders/liquidglass_classic.frag.qsb")
-            : Qt.resolvedUrl("shaders/liquidglass.frag.qsb")
+        fragmentShader: Qt.resolvedUrl("shaders/liquidglass.frag.qsb")
 
         property variant backdrop: glass._blurActive
             ? backdropBlur.texture : wallpaperTex
@@ -465,6 +464,8 @@ Item {
         property real rimDepth: glass.rimDepth
         property real vibrancy: glass.solidMode ? 0.0 : glass.vibrancy
         property real bevelSteep: glass.bevelSteep
+        property real highlightFollow: glass.highlightStyle === 1 ? 1 : 0
+        property real highlightWidth: glass.highlightWidth
 
         property vector2d uvOffset: glass._blurActive
             ? backdropBlur.uvOffset : glass._uvOff

@@ -19,10 +19,10 @@
             <default>0</default>
         </entry>
         <entry name="cornerRadius" type="Int">
-            <default>20</default>
+            <default>36</default>
         </entry>
         <entry name="roundnessX10" type="Int">
-            <default>20</default>
+            <default>30</default>
         </entry>
         <entry name="refractThickness" type="Int">
             <default>29</default>
@@ -48,9 +48,13 @@
         <entry name="vibrancyPct" type="Int">
             <default>25</default>
         </entry>
-        <entry name="glassRenderer" type="Int">
-            <label>Glass rendering: 0 = Modern, 1 = Classic</label>
+        <entry name="highlightStyle" type="Int">
+            <label>Edge highlight: 0 = light from above, 1 = follows the cursor</label>
             <default>0</default>
+        </entry>
+        <entry name="highlightWidthPct" type="Int">
+            <label>Edge highlight width, percent of the normal width</label>
+            <default>100</default>
         </entry>
         <!-- Written by the widget for the settings preview, not a setting. -->
         <entry name="glassPreviewState" type="String">

@@ -90,7 +90,8 @@ PlasmoidItem {
             blurRadius: plasmoid.configuration.blurRadiusPx
             blurAlgorithm: plasmoid.configuration.blurAlgorithm
             realtimeRefraction: plasmoid.configuration.realtimeRefraction
-            renderer: plasmoid.configuration.glassRenderer
+            highlightStyle: plasmoid.configuration.highlightStyle
+            highlightWidth: plasmoid.configuration.highlightWidthPct / 100
             fallbackOpacity: colors.glassFallbackOpacity
             solidMode: colors.isSolid
             solidColor: colors.solidBackground

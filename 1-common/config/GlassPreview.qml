@@ -25,7 +25,8 @@ ColumnLayout {
     id: preview
 
     // ── Glass values, in the units the widgets pass to the components ───
-    property int renderer: 0
+    property int highlightStyle: 0
+    property real highlightWidth: 1
     property int appearance: 0
     property real cornerRadius: 30
     property real roundness: 7.5
@@ -42,6 +43,9 @@ ColumnLayout {
     property bool realtimeRefraction: false
     // Glass-text clock: preview glass glyphs instead of a squircle.
     property bool textMode: false
+    // What the glass-text clock draws besides the glass settings: { glyphFont,
+    // textTint (0..1), textColor }. The page fills it from its extra controls.
+    property var textConfig: ({})
     // Show the Solid style (no wallpaper behind the shape), as the widget would.
     property bool solid: false
     // Strip the refraction and edge so only the blur shows.
@@ -256,7 +260,8 @@ ColumnLayout {
                     active: !preview.textMode
                     sourceComponent: LiquidGlass {
                         backdropSource: backdrop
-                        renderer: preview.renderer
+                        highlightStyle: preview.highlightStyle
+                        highlightWidth: preview.highlightWidth
                         radius: preview.cornerRadius
                         roundness: preview.roundness
                         refractThickness: preview.refractThickness
@@ -276,20 +281,6 @@ ColumnLayout {
                     }
                 }
 
-                Text {
-                    id: glyphMask
-                    visible: false
-                    anchors.fill: parent
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    text: Qt.formatTime(new Date(2026, 0, 1, 9, 41), "h:mm")
-                    color: "#ffffff"
-                    fontSizeMode: Text.Fit
-                    minimumPixelSize: 8
-                    font.pixelSize: height * 0.8
-                    font.weight: Font.Bold
-                }
-
                 // Only the glass-text clock ships TextGlass.qml, so this is
                 // loaded by URL: other widgets never compile it.
                 Loader {
@@ -300,7 +291,6 @@ ColumnLayout {
                         item.preview = preview
                         item.colors = colors
                         item.backdropSource = backdrop
-                        item.maskSource = glyphMask
                     }
                 }
             }

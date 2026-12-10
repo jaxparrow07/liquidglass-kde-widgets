@@ -8,9 +8,9 @@
 // Tabs:
 //   Style              - the everyday settings (style, appearance, shape)
 //                        plus any widget-specific `styleExtras`
-//   Glass              - rendering (Modern / Classic), material preset
-//                        and tint; every other glass value sits behind
-//                        "Advanced"
+//   Glass              - material preset and tint; the other values of the
+//                        glass body sit behind "Advanced"
+//   Edge               - the bevel's width and its highlight
 //   Blur & performance - blur algorithm + radius, realtime capture
 //
 // All tabs share a live preview (GlassPreview.qml, symlinked next to this
@@ -54,7 +54,8 @@ KCMUtils.SimpleKCM {
     property alias cfg_specStrengthPct: specField.value
     property alias cfg_rimDepthPct: rimDepthField.value
     property alias cfg_vibrancyPct: vibrancyField.value
-    property alias cfg_glassRenderer: rendererCombo.currentIndex
+    property alias cfg_highlightStyle: highlightField.currentIndex
+    property alias cfg_highlightWidthPct: highlightWidthField.value
     property alias cfg_blurAlgorithm: blurAlgorithmCombo.currentIndex
     property alias cfg_blurRadiusPx: blurRadiusField.value
     property alias cfg_realtimeRefraction: realtimeCheck.checked
@@ -70,6 +71,8 @@ KCMUtils.SimpleKCM {
     property int cfg_specStrengthPctDefault: 65
     property int cfg_rimDepthPctDefault: 50
     property int cfg_vibrancyPctDefault: 25
+    property int cfg_highlightStyleDefault: 0
+    property int cfg_highlightWidthPctDefault: 100
     property int cfg_blurAlgorithmDefault: 0
     property int cfg_blurRadiusPxDefault: 12
     property bool cfg_realtimeRefractionDefault: false
@@ -92,6 +95,8 @@ KCMUtils.SimpleKCM {
     // Widgets without these settings (e.g. the glass-text clock) hide them.
     property bool showShape: true
     property bool showTint: true
+    // Glass glyphs are too thin for a wider highlight.
+    property bool showHighlightWidth: !previewText
     // False for widgets that don't offer automatic Glass/Solid switching.
     property bool showAutoStyle: true
     // False for widgets that switch style without a StyleFade.
@@ -101,6 +106,8 @@ KCMUtils.SimpleKCM {
     property bool glassBackdropActive: styleCombo.currentIndex === 0 || autoStyleCheck.checked
     // The glass-text clock previews glass glyphs instead of a squircle.
     property bool previewText: false
+    // Extra inputs of that preview (see GlassPreview.textConfig).
+    property var previewTextConfig: ({})
     // Which widget this page belongs to ("music", "calendar", ...), from the
     // page's own location: installed widgets live in a folder named after
     // their id (".../com.jaxparrow07.macoswidgets.music/contents/..."), the
@@ -136,29 +143,40 @@ KCMUtils.SimpleKCM {
     // widget's own defaults (music blurs more, the glass-text clock less).
     // Order matches the combo.
     readonly property var _presets: [
-        { tint: 15, thickness: 29, scale: 130, ior: 205, chroma: 29,
-          spec: 65, rim: 50, vibrancy: 25, blur: 2 },
+        { tint: 25, thickness: 29, scale: 130, ior: 205, chroma: 29,
+          spec: 65, rim: 50, vibrancy: 25, blur: 2,
+          light: 0, width: 100 },
         { tint: cfg_tintAlphaPctDefault, thickness: cfg_refractThicknessDefault,
           scale: cfg_refractScaleDefault, ior: cfg_refractIORx100Default,
           chroma: cfg_chromaStrengthPctDefault, spec: cfg_specStrengthPctDefault,
           rim: cfg_rimDepthPctDefault, vibrancy: cfg_vibrancyPctDefault,
-          blur: cfg_blurRadiusPxDefault },
+          blur: cfg_blurRadiusPxDefault, light: cfg_highlightStyleDefault,
+          width: cfg_highlightWidthPctDefault },
         { tint: 24, thickness: 24, scale: 90, ior: 150, chroma: 12,
-          spec: 70, rim: 60, vibrancy: 55, blur: 32 },
+          spec: 70, rim: 60, vibrancy: 55, blur: 32,
+          light: 0, width: 100 },
         { tint: 55, thickness: 22, scale: 80, ior: 150, chroma: 8,
-          spec: 20, rim: 65, vibrancy: 45, blur: 28 }
+          spec: 20, rim: 65, vibrancy: 45, blur: 28,
+          light: 0, width: 100 },
+        // The look before macOS 27: an edge that mirrors the middle of the
+        // glass, plain colours and a highlight that follows the cursor.
+        { tint: 15, thickness: 29, scale: 300, ior: 205, chroma: 29,
+          spec: 65, rim: 50, vibrancy: 0, blur: 12,
+          light: 1, width: 100 }
     ]
     readonly property int _regularPreset: 1
 
     readonly property var _presetFields: ({
         tint: tintField, thickness: thicknessField, scale: scaleField,
         ior: iorField, chroma: chromaField, spec: specField,
-        rim: rimDepthField, vibrancy: vibrancyField, blur: blurRadiusField
+        rim: rimDepthField, vibrancy: vibrancyField, blur: blurRadiusField,
+        light: highlightField, width: highlightWidthField
     })
 
-    // Widgets without a glass tint ignore that part of a preset.
+    // Widgets without a setting ignore that part of a preset.
     function _presetKeys() {
-        return Object.keys(_presetFields).filter(k => showTint || k !== "tint")
+        return Object.keys(_presetFields).filter(k => (showTint || k !== "tint")
+            && (showHighlightWidth || k !== "width"))
     }
 
     readonly property int _presetIndex: {
@@ -168,8 +186,9 @@ KCMUtils.SimpleKCM {
         return _presets.length  // Custom
     }
 
-    function _applyPreset(index) {
-        const keys = _presetKeys()
+    // `only`: the keys to apply, instead of all of them.
+    function _applyPreset(index, only) {
+        const keys = _presetKeys().filter(k => !only || only.indexOf(k) >= 0)
         for (let i = 0; i < keys.length; i++)
             _presetFields[keys[i]].value = _presets[index][keys[i]]
     }
@@ -195,7 +214,8 @@ KCMUtils.SimpleKCM {
             ss: specField.value,
             rd: rimDepthField.value,
             vb: vibrancyField.value,
-            gr: rendererCombo.currentIndex,
+            hs: highlightField.value,
+            hw: highlightWidthField.value,
             ba: blurAlgorithmCombo.currentIndex,
             br: blurRadiusField.value,
             rr: realtimeCheck.checked,
@@ -221,7 +241,8 @@ KCMUtils.SimpleKCM {
             if (o.ss !== undefined) specField.value = o.ss
             if (o.rd !== undefined) rimDepthField.value = o.rd
             if (o.vb !== undefined) vibrancyField.value = o.vb
-            if (o.gr !== undefined) rendererCombo.currentIndex = o.gr
+            if (o.hs !== undefined) highlightField.value = o.hs
+            if (o.hw !== undefined) highlightWidthField.value = o.hw
             if (o.ba !== undefined) blurAlgorithmCombo.currentIndex = o.ba
             else if (o.blurAlgorithm !== undefined) blurAlgorithmCombo.currentIndex = o.blurAlgorithm
             if (o.br !== undefined) blurRadiusField.value = o.br
@@ -260,6 +281,7 @@ KCMUtils.SimpleKCM {
         objectName: "configTabBar"
         QQC2.TabButton { text: i18n("Style") }
         QQC2.TabButton { text: i18n("Glass") }
+        QQC2.TabButton { text: i18n("Edge") }
         QQC2.TabButton { text: i18n("Blur & performance") }
     }
 
@@ -271,9 +293,11 @@ KCMUtils.SimpleKCM {
             id: glassPreview
             Layout.fillWidth: true
             textMode: root.previewText
+            textConfig: root.previewTextConfig
             shapes: root.previewShapes
             solid: !root.glassBackdropActive
-            renderer: rendererCombo.currentIndex
+            highlightStyle: highlightField.value
+            highlightWidth: highlightWidthField.value / 100
             appearance: appearanceCombo.currentIndex
             cornerRadius: radiusField.value
             roundness: roundnessField.value / 10
@@ -284,11 +308,11 @@ KCMUtils.SimpleKCM {
             chromaStrength: chromaField.value / 100
             specStrength: specField.value / 100
             rimDepth: rimDepthField.value / 100
-            vibrancy: rendererCombo.currentIndex === 1 ? 0 : vibrancyField.value / 100
+            vibrancy: vibrancyField.value / 100
             blurRadius: blurRadiusField.value
             blurAlgorithm: blurAlgorithmCombo.currentIndex
             realtimeRefraction: realtimeCheck.checked
-            blurOnly: tabBar.currentIndex === 2 && blurOnlyCheck.checked
+            blurOnly: tabBar.currentIndex === 3 && blurOnlyCheck.checked
             widgetState: root._previewState
         }
 
@@ -297,7 +321,7 @@ KCMUtils.SimpleKCM {
             id: styleForm
             Layout.fillWidth: true
             visible: tabBar.currentIndex === 0
-            twinFormLayouts: [shareForm, glassForm, blurForm]
+            twinFormLayouts: [shareForm, glassForm, blurForm, edgeForm]
 
             QQC2.ComboBox {
                 id: styleCombo
@@ -375,7 +399,7 @@ KCMUtils.SimpleKCM {
             id: shareForm
             Layout.fillWidth: true
             visible: tabBar.currentIndex === 0
-            twinFormLayouts: [styleForm, glassForm, blurForm]
+            twinFormLayouts: [styleForm, glassForm, blurForm, edgeForm]
 
             Kirigami.Separator {
                 Kirigami.FormData.isSection: true
@@ -436,30 +460,14 @@ KCMUtils.SimpleKCM {
                 Layout.fillWidth: true
                 enabled: root.glassBackdropActive
                 // Shared label column across tabs, so fields don't jump on switch.
-                twinFormLayouts: [styleForm, shareForm, blurForm]
-
-                QQC2.ComboBox {
-                    id: rendererCombo
-                    Kirigami.FormData.label: i18n("Rendering:")
-                    model: [i18nc("glass rendering", "Modern"),
-                            i18nc("glass rendering", "Classic")]
-                }
-
-                QQC2.Label {
-                    Layout.preferredWidth: Kirigami.Units.gridUnit * 18
-                    wrapMode: Text.WordWrap
-                    opacity: 0.75
-                    text: rendererCombo.currentIndex === 1
-                        ? i18n("The softer glass from earlier versions, with a rounded edge and a corner highlight.")
-                        : i18n("A bevelled edge that bends the backdrop, with a thin highlight along the rim.")
-                }
+                twinFormLayouts: [styleForm, shareForm, blurForm, edgeForm]
 
                 QQC2.ComboBox {
                     id: presetCombo
                     Kirigami.FormData.label: i18n("Material Presets:")
                     model: [i18nc("glass preset", "Clear"), i18nc("glass preset", "Regular"),
                             i18nc("glass preset", "Frosted"), i18nc("glass preset", "Tinted"),
-                            i18nc("glass preset", "Custom")]
+                            i18nc("glass preset", "Classic"), i18nc("glass preset", "Custom")]
                     currentIndex: root._presetIndex
                     onActivated: (index) => {
                         if (index < root._presets.length) root._applyPreset(index)
@@ -477,21 +485,14 @@ KCMUtils.SimpleKCM {
                     format: (v) => i18nc("percentage", "%1%", v)
                 }
 
-                // Collapsed every time the dialog opens.
+                // Open every time the dialog opens; the user can fold it away.
                 QQC2.Button {
                     id: glassAdvancedButton
                     flat: true
                     checkable: true
+                    checked: true
                     icon.name: checked ? "arrow-down" : "arrow-right"
                     text: i18n("Advanced")
-                }
-
-                SliderField {
-                    id: thicknessField
-                    visible: glassAdvancedButton.checked
-                    Kirigami.FormData.label: i18n("Edge thickness:")
-                    from: 1; to: 80
-                    format: (v) => i18nc("pixels", "%1 px", v)
                 }
 
                 SliderField {
@@ -519,31 +520,15 @@ KCMUtils.SimpleKCM {
                 }
 
                 SliderField {
-                    id: specField
-                    visible: glassAdvancedButton.checked
-                    Kirigami.FormData.label: i18n("Edge highlight:")
-                    from: 0; to: 100; stepSize: 5
-                    format: (v) => i18nc("percentage", "%1%", v)
-                }
-
-                SliderField {
-                    id: rimDepthField
-                    visible: glassAdvancedButton.checked && rendererCombo.currentIndex === 0
-                    Kirigami.FormData.label: i18n("Edge depth:")
-                    from: 0; to: 100; stepSize: 5
-                    format: (v) => i18nc("percentage", "%1%", v)
-                }
-
-                SliderField {
                     id: vibrancyField
-                    visible: glassAdvancedButton.checked && rendererCombo.currentIndex === 0
+                    visible: glassAdvancedButton.checked
                     Kirigami.FormData.label: i18n("Vibrancy:")
                     from: 0; to: 100; stepSize: 5
                     format: (v) => i18nc("percentage", "%1%", v)
                 }
 
-                // Includes the blur radius, which lives on the next tab but is
-                // part of every preset.
+                // Includes the edge and the blur radius: they are on other
+                // tabs but part of every preset.
                 QQC2.Button {
                     icon.name: "edit-reset"
                     text: i18n("Reset glass settings")
@@ -568,14 +553,87 @@ KCMUtils.SimpleKCM {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     font: Kirigami.Theme.smallFont
-                    text: i18n("Modern rendering with the Tinted preset comes closest to the macOS 27 widgets.")
+                    text: i18n("The Tinted preset comes closest to the macOS 27 widgets.")
+                }
+            }
+        }
+
+        // ── Edge ─────────────────────────────────────────────────────────
+        ColumnLayout {
+            visible: tabBar.currentIndex === 2
+            Layout.fillWidth: true
+            spacing: Kirigami.Units.largeSpacing
+
+            Kirigami.InlineMessage {
+                Layout.fillWidth: true
+                visible: !root.glassBackdropActive
+                type: Kirigami.MessageType.Information
+                text: i18n("These settings only apply to the Glass style.")
+            }
+
+            Kirigami.FormLayout {
+                id: edgeForm
+                Layout.fillWidth: true
+                enabled: root.glassBackdropActive
+                twinFormLayouts: [styleForm, shareForm, glassForm, blurForm]
+
+                SliderField {
+                    id: thicknessField
+                    Kirigami.FormData.label: i18n("Edge thickness:")
+                    from: 1; to: 80
+                    format: (v) => i18nc("pixels", "%1 px", v)
+                }
+
+                Kirigami.Separator {
+                    Kirigami.FormData.isSection: true
+                    Kirigami.FormData.label: i18n("Highlight")
+                }
+
+                QQC2.ComboBox {
+                    id: highlightField
+                    // Same name as the sliders' value, for the presets.
+                    property alias value: highlightField.currentIndex
+                    Kirigami.FormData.label: i18n("Highlight style:")
+                    model: [i18nc("glass edge highlight", "Light from above"),
+                            i18nc("glass edge highlight", "Follows the cursor")]
+                }
+
+                SliderField {
+                    id: specField
+                    Kirigami.FormData.label: i18n("Highlight strength:")
+                    from: 0; to: 100; stepSize: 5
+                    format: (v) => i18nc("percentage", "%1%", v)
+                }
+
+                SliderField {
+                    id: highlightWidthField
+                    visible: root.showHighlightWidth
+                    Kirigami.FormData.label: i18n("Highlight width:")
+                    from: 50; to: 600; stepSize: 25
+                    format: (v) => i18nc("percentage", "%1%", v)
+                }
+
+                // The dark outline belongs to the light from above.
+                SliderField {
+                    id: rimDepthField
+                    enabled: highlightField.value === 0
+                    Kirigami.FormData.label: i18n("Edge depth:")
+                    from: 0; to: 100; stepSize: 5
+                    format: (v) => i18nc("percentage", "%1%", v)
+                }
+
+                QQC2.Button {
+                    icon.name: "edit-reset"
+                    text: i18n("Reset edge settings")
+                    onClicked: root._applyPreset(root._regularPreset,
+                                                 ["thickness", "light", "spec", "width", "rim"])
                 }
             }
         }
 
         // ── Blur & performance ───────────────────────────────────────────
         ColumnLayout {
-            visible: tabBar.currentIndex === 2
+            visible: tabBar.currentIndex === 3
             Layout.fillWidth: true
             spacing: Kirigami.Units.largeSpacing
 
@@ -590,7 +648,7 @@ KCMUtils.SimpleKCM {
                 id: blurForm
                 Layout.fillWidth: true
                 enabled: root.glassBackdropActive
-                twinFormLayouts: [styleForm, shareForm, glassForm]
+                twinFormLayouts: [styleForm, shareForm, glassForm, edgeForm]
 
                 SliderField {
                     id: blurRadiusField

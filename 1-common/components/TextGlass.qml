@@ -68,7 +68,7 @@ Item {
 
     // Rendering: 0 = Modern, 1 = Classic (the look before macOS 27). Only
     // the final shader changes; the blur is the same.
-    property int renderer: 0
+    property int highlightStyle: 0
 
     // Refract this item instead of the desktop wallpaper. The settings preview
     // uses it; widgets leave it null.
@@ -356,7 +356,7 @@ Item {
         id: glassShader
         anchors.fill: parent
         visible: true
-        fragmentShader: glass.renderer === 1
+        fragmentShader: glass.highlightStyle === 1
             ? Qt.resolvedUrl("shaders/liquidglasstext_classic.frag.qsb")
             : Qt.resolvedUrl("shaders/liquidglasstext.frag.qsb")
 
