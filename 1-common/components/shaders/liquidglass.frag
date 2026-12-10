@@ -35,6 +35,7 @@ layout(std140, binding = 0) uniform buf {
     float chromaStrength;    // 0..1 chromatic aberration
     vec4  tint;
     vec4  tintBottom;
+    vec4  solidHalo;         // rgb = glow colour, a = strength (0 = off); solid fills only
     vec2  uvOffset;
     vec2  uvScale;
     vec2  mousePos;          // widget-local UV (0..1); (-1,-1) = no mouse
@@ -375,6 +376,12 @@ void main() {
     float band = clamp(refractThickness, 0.0, min(size.x, size.y) * 0.5);
 
     vec3 tintColor = mix(tint.rgb, tintBottom.rgb, tintBottom.a > 0.0 ? uv.y : 0.0);
+    if (solidHalo.a > 0.0) {
+        // A soft glow rising from below the bottom edge, widest at the centre.
+        vec2 g = vec2((uv.x - 0.5) / 0.9, (uv.y - 1.1) / 0.85);
+        float glow = 1.0 - smoothstep(0.0, 1.0, length(g));
+        tintColor = mix(tintColor, solidHalo.rgb, solidHalo.a * glow * glow);
+    }
     float tintAlpha = tint.a;
     // Dark vs light rim balance follows the tint itself.
     float tintLum = dot(tintColor, LUMA);

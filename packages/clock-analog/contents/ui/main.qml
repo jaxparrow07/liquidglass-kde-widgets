@@ -99,7 +99,8 @@ PlasmoidItem {
             // by default; only "Fully opaque background" reverts to a flat fill.
             solidMode: colors.isSolid && plasmoid.configuration.opaqueBackground
             // Opaque card is always the dark fill, even in light mode.
-            solidColor: "#1A1B1E"
+            solidColor: colors.opaqueDarkTop
+            solidColorBottom: colors.opaqueDarkBottom
         }
 
         // Clock face area inset from the glass squircle edge

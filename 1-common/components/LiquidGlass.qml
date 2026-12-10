@@ -69,6 +69,9 @@ Item {
     property bool solidMode: false
     property color solidColor: "#1A1B1E"
     property color solidColorBottom: "transparent"
+    // A glow from the bottom centre on a solid fill: its colour, with the
+    // alpha as its strength. Transparent = none.
+    property color solidHalo: "transparent"
 
     property vector4d overlayDarken: Qt.vector4d(0, 0, 0, 0)
 
@@ -455,6 +458,9 @@ Item {
             : Qt.vector4d(glass.tint.r, glass.tint.g, glass.tint.b, glass.tintAlpha)
         property vector4d tintBottom: glass.solidMode && glass.solidColorBottom.a > 0
             ? Qt.vector4d(glass.solidColorBottom.r, glass.solidColorBottom.g, glass.solidColorBottom.b, 1.0)
+            : Qt.vector4d(0, 0, 0, 0)
+        property vector4d solidHalo: glass.solidMode
+            ? Qt.vector4d(glass.solidHalo.r, glass.solidHalo.g, glass.solidHalo.b, glass.solidHalo.a)
             : Qt.vector4d(0, 0, 0, 0)
 
         property vector2d mousePos: Qt.vector2d(glass._mouseU, glass._mouseV)

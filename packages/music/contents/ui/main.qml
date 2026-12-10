@@ -585,7 +585,7 @@ PlasmoidItem {
             fallbackOpacity: colors.glassFallbackOpacity
             solidMode: colors.isSolid
             solidColor: colors.isSolid && root._hasSampledColor ? root._sampledGradientTop : colors.solidBackground
-            solidColorBottom: colors.isSolid && root._hasSampledColor ? root._sampledGradientBottom : "transparent"
+            solidColorBottom: colors.isSolid && root._hasSampledColor ? root._sampledGradientBottom : colors.solidBackgroundBottom
             overlayDarken: root.lyricsActive && full._layout === "tallwide"
                 ? Qt.vector4d(root._sampledGradientBottom.r, root._sampledGradientBottom.g, root._sampledGradientBottom.b, 0.55)
                 : Qt.vector4d(0, 0, 0, 0)

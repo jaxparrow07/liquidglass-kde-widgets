@@ -125,7 +125,13 @@ QtObject {
     readonly property real  glassFallbackOpacity: glassIsLight ? 0.72 : 0.55
 
     // Solid mode palette — opaque fill plus contrasting foreground.
-    readonly property color solidBackground: isLight ? "#ffffff" : "#1A1B1E"
+    // Solid dark is a vertical gradient, sampled from macOS: lighter at the top,
+    // nearly black at the bottom. Light is flat white (no bottom colour).
+    readonly property color solidBackground: isLight ? "#ffffff" : "#1E1F1F"
+    readonly property color solidBackgroundBottom: isLight ? "transparent" : "#0D0D0C"
+    // The same dark fill for cards that stay dark in light mode too.
+    readonly property color opaqueDarkTop: "#1E1F1F"
+    readonly property color opaqueDarkBottom: "#0D0D0C"
     readonly property color solidForeground: isLight ? "#1A1B1E" : "#ffffff"
 
     // Tuned reds for the today badge in Solid mode (Glass keeps it white).
@@ -206,8 +212,8 @@ QtObject {
         if (cat === "storm")       return "#3A3A4A"
         if (cat === "snow")        return "#B0C4DE"
         if (cat === "fog")         return "#9CA3AF"
-        if (cat === "nightclear")  return "#1A1A3E"
-        if (cat === "nightcloudy") return "#2C3040"
+        if (cat === "nightclear")  return "#080C2B"
+        if (cat === "nightcloudy") return "#171C2B"
         return "#5188BD"
     }
 
@@ -220,9 +226,20 @@ QtObject {
         if (cat === "storm")       return "#1A1A2E"
         if (cat === "snow")        return "#708090"
         if (cat === "fog")         return "#6B7280"
-        if (cat === "nightclear")  return "#0D0D2B"
-        if (cat === "nightcloudy") return "#1A1E2A"
+        if (cat === "nightclear")  return "#1C2C72"
+        if (cat === "nightcloudy") return "#2E394F"
         return "#194E84"
+    }
+
+    // A lighter variant of the night sky glowing up from the bottom centre,
+    // so the dark backgrounds aren't flat. The alpha is the glow's strength;
+    // daytime skies have none.
+    readonly property color weatherHalo: {
+        if (isGlass) return "transparent"
+        var cat = weatherGradientCategory
+        if (cat === "nightclear")  return Qt.rgba(0.29, 0.40, 0.84, 0.60)
+        if (cat === "nightcloudy") return Qt.rgba(0.40, 0.46, 0.60, 0.55)
+        return "transparent"
     }
 
     // Music widget — secondary text (artist name, time labels)

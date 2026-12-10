@@ -303,6 +303,7 @@ PlasmoidItem {
             fallbackOpacity: colors.glassFallbackOpacity
             solidMode: colors.isSolid
             solidColor: colors.solidBackground
+            solidColorBottom: colors.solidBackgroundBottom
         }
 
         // ── Left panel: Presets (wide mode only) ──────────────────────────

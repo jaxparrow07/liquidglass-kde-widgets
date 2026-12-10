@@ -278,6 +278,7 @@ ColumnLayout {
                         realtimeRefraction: preview.realtimeRefraction
                         solidMode: colors.isSolid
                         solidColor: colors.solidBackground
+                        solidColorBottom: colors.solidBackgroundBottom
                     }
                 }
 

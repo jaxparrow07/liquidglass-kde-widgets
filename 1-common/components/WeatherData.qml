@@ -31,6 +31,10 @@ QtObject {
     property var dailyForecast: []
     property real overallLow: 0
     property real overallHigh: 100
+    // The same, for the next nine days; tall widgets show these.
+    property var dailyForecastLong: []
+    property real overallLowLong: 0
+    property real overallHighLong: 100
 
     property double _latitude: 0
     property double _longitude: 0
@@ -42,6 +46,23 @@ QtObject {
         running: true
         repeat: true
         onTriggered: wd._fetchWeather()
+    }
+
+    // The forecast is counted from the day it was fetched, so it has to be
+    // fetched again when the date changes, not only on the half-hour. One
+    // shot at the next midnight, then re-armed.
+    property var _midnightTimer: Timer {
+        repeat: false
+        onTriggered: {
+            wd._fetchWeather()
+            wd._scheduleMidnight()
+        }
+    }
+    function _scheduleMidnight() {
+        var now = new Date()
+        var next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5)
+        _midnightTimer.interval = Math.max(1000, next.getTime() - now.getTime())
+        _midnightTimer.restart()
     }
 
     property int _failCount: 0
@@ -98,7 +119,10 @@ QtObject {
         if (_latitude !== 0 || _longitude !== 0) _fetchWeather()
     }
 
-    Component.onCompleted: _refreshFromConfig()
+    Component.onCompleted: {
+        _refreshFromConfig()
+        _scheduleMidnight()
+    }
 
     function iconNameForCode(code, night) {
         if (code === 0) return night ? "clearnight" : "sunny"
@@ -246,7 +270,7 @@ QtObject {
                   "&temperature_unit=" + apiUnit +
                   "&wind_speed_unit=kmh" +
                   "&timezone=auto" +
-                  "&forecast_days=7"
+                  "&forecast_days=10"
 
         xhr.onreadystatechange = function() {
             if (xhr.readyState !== XMLHttpRequest.DONE) return
@@ -303,13 +327,15 @@ QtObject {
         }
     }
 
-    function _processDailyForecast(daily) {
+    // The next `count` days (not today), with the low and high of the range
+    // their bars are drawn on, which includes today.
+    function _dailyRange(daily, count) {
         var days = []
         var dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-        var minL = Infinity
-        var maxH = -Infinity
+        var minL = Math.round(daily.temperature_2m_min[0])
+        var maxH = Math.round(daily.temperature_2m_max[0])
 
-        for (var i = 1; i <= 5; i++) {
+        for (var i = 1; i <= count; i++) {
             if (i >= daily.temperature_2m_max.length) break
             var d = new Date()
             d.setDate(d.getDate() + i)
@@ -325,15 +351,19 @@ QtObject {
                 low: lo.toString()
             })
         }
+        return { days: days, low: minL, high: maxH }
+    }
 
-        var todayHi = Math.round(daily.temperature_2m_max[0])
-        var todayLo = Math.round(daily.temperature_2m_min[0])
-        if (todayLo < minL) minL = todayLo
-        if (todayHi > maxH) maxH = todayHi
+    function _processDailyForecast(daily) {
+        var five = _dailyRange(daily, 5)
+        overallLow = five.low
+        overallHigh = five.high
+        dailyForecast = five.days
 
-        overallLow = minL
-        overallHigh = maxH
-        dailyForecast = days
+        var nine = _dailyRange(daily, 9)
+        overallLowLong = nine.low
+        overallHighLong = nine.high
+        dailyForecastLong = nine.days
     }
 
     function _isPrecipCode(code) {
@@ -353,11 +383,12 @@ QtObject {
             dryDays++
         }
         if (dryDays === 0)
-            precipitationSummary = i18n("Precipitation expected today")
+            precipitationSummary = i18nc("precipitation summary, short", "Expected today")
         else if (dryDays === 1)
-            precipitationSummary = i18n("Precipitation expected tomorrow")
+            precipitationSummary = i18nc("precipitation summary, short", "Expected tomorrow")
         else
-            precipitationSummary = i18np("No precipitation for %1 day", "No precipitation for %1 days", dryDays)
+            // "d" is the short form of "days", as on macOS.
+            precipitationSummary = i18nc("precipitation summary, %1 is a number of days", "None for %1d", dryDays)
     }
 
     function _processHourlyForecast(hourly, daily) {

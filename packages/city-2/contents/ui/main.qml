@@ -90,7 +90,8 @@ PlasmoidItem {
             highlightWidth: plasmoid.configuration.highlightWidthPct / 100
             fallbackOpacity: colors.glassFallbackOpacity
             solidMode: colors.isSolid && plasmoid.configuration.opaqueBackground
-            solidColor: "#1A1B1E"
+            solidColor: colors.opaqueDarkTop
+            solidColorBottom: colors.opaqueDarkBottom
         }
 
         // ==================== SINGLE (1x1) ====================

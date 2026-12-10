@@ -103,7 +103,8 @@ PlasmoidItem {
             // Solid style keeps the glass material as the backdrop by default;
             // only "Fully opaque background" reverts to a flat dark fill.
             solidMode: colors.isSolid && plasmoid.configuration.opaqueBackground
-            solidColor: "#1A1B1E"
+            solidColor: colors.opaqueDarkTop
+            solidColorBottom: colors.opaqueDarkBottom
         }
 
         // ==================== SINGLE (1x1) ====================

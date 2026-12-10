@@ -84,6 +84,7 @@ PlasmoidItem {
             fallbackOpacity: colors.glassFallbackOpacity
             solidMode: colors.isSolid
             solidColor: colors.solidBackground
+            solidColorBottom: colors.solidBackgroundBottom
         }
 
         TickRing {

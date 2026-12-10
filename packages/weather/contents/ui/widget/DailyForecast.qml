@@ -16,6 +16,8 @@ Item {
     property real fontSize: 12
     property real rowSpacing: Math.round(df.height * 0.02)
     property bool centerContentVertically: false
+    // 0 = from the row and text size (the panel's look); else this many px.
+    property real iconPx: 0
     property var iconNameForCode
 
     readonly property real _rowHeight: Math.max(fontSize * 1.7, 24)
@@ -63,7 +65,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: entry && df.iconNameForCode ? df.iconNameForCode(entry.weatherCode, false) : "sunny"
                     iconSet: df.iconSet
-                    iconSize: Math.min(parent.height * 0.75, df.fontSize * 1.8)
+                    iconSize: df.iconPx > 0 ? df.iconPx : Math.min(parent.height * 0.75, df.fontSize * 1.8)
                 }
 
                 Text {

@@ -82,6 +82,7 @@ PlasmoidItem {
             solidMode: colors.isSolid
             solidColor: colors.isSolid ? colors.weatherGradientTop : colors.solidBackground
             solidColorBottom: colors.isSolid ? colors.weatherGradientBottom : "transparent"
+            solidHalo: colors.isSolid ? colors.weatherHalo : "transparent"
         }
 
         // ── Small Layout ─────────────────────────────────────────────
@@ -101,8 +102,14 @@ PlasmoidItem {
                     text: weatherData.cityName || weatherData.location
                     color: colors.weatherForeground
                     font.family: sfRegular.name
-                    font.pixelSize: Math.round(full.labelSize * 1.1)
+                    // 1.25x the largest text in this layout (the Precipitation
+                    // and Wind titles, labelSize * 1.15).
+                    font.pixelSize: Math.round(Math.round(full.labelSize * 1.15) * 1.25)
                     font.weight: Font.Medium
+                    // Stops short of the weather icon at the top right.
+                    elide: Text.ElideRight
+                    width: Math.min(implicitWidth, smallLayout.width - smallIcon.width
+                                    - Math.round(full.labelSize * 1.1))
                 }
 
                 Image {
@@ -121,9 +128,9 @@ PlasmoidItem {
                 anchors.left: parent.left
                 text: weatherData.currentTemp + "°"
                 color: colors.weatherForeground
-                font.family: sfLight.name
+                font.family: sfRegular.name
                 font.pixelSize: full.labelSize * 4
-                font.weight: Font.Thin
+                font.weight: Font.Normal
             }
 
             WeatherIcon {
@@ -148,14 +155,14 @@ PlasmoidItem {
                         text: "↑"
                         color: colors.weatherForeground
                         font.family: sfRegular.name
-                        font.pixelSize: full.labelSize
+                        font.pixelSize: Math.round(full.labelSize * 0.8)
                     }
                     Text {
                         text: weatherData.highTemp + "°"
                         color: colors.weatherForeground
                         font.family: sfRegular.name
-                        font.pixelSize: full.labelSize
-                        font.weight: Font.Regular
+                        font.pixelSize: Math.round(full.labelSize * 1.1)
+                        font.weight: Font.DemiBold
                     }
                 }
                 Row {
@@ -165,15 +172,15 @@ PlasmoidItem {
                         color: colors.weatherForeground
                         opacity: 0.70
                         font.family: sfRegular.name
-                        font.pixelSize: full.labelSize
+                        font.pixelSize: Math.round(full.labelSize * 0.8)
                     }
                     Text {
                         text: weatherData.lowTemp + "°"
                         color: colors.weatherForeground
                         opacity: 0.70
                         font.family: sfRegular.name
-                        font.pixelSize: full.labelSize
-                        font.weight: Font.Regular
+                        font.pixelSize: Math.round(full.labelSize * 1.1)
+                        font.weight: Font.DemiBold
                     }
                 }
             }
@@ -182,7 +189,7 @@ PlasmoidItem {
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
 
-                readonly property real _infoSize: Math.round(full.labelSize * 0.88)
+                readonly property real _infoSize: Math.round(full.labelSize * 1.0)
 
                 spacing: 0
 
@@ -190,7 +197,7 @@ PlasmoidItem {
                     text: i18n("Precipitation")
                     color: colors.weatherForeground
                     font.family: sfRegular.name
-                    font.pixelSize: parent._infoSize
+                    font.pixelSize: Math.round(parent._infoSize * 1.15)
                     font.weight: Font.Medium
                 }
                 Text {
@@ -209,7 +216,7 @@ PlasmoidItem {
                     text: i18n("Wind")
                     color: colors.weatherForeground
                     font.family: sfRegular.name
-                    font.pixelSize: parent._infoSize
+                    font.pixelSize: Math.round(parent._infoSize * 1.15)
                     font.weight: Font.Medium
                 }
                 Text {
@@ -223,23 +230,60 @@ PlasmoidItem {
             }
         }
 
-        // ── Big Square Layout ────────────────────────────────────────
+        // ── Big Layout ───────────────────────────────────────────────
+        // Sized from one text size, not from the height, so a taller widget
+        // keeps every element at the same size and only gains room: spacing
+        // first, then four more forecast days once it is 1.5x as tall as it
+        // is wide.
         Item {
             id: bigLayout
             visible: full.isBig
             anchors.fill: parent
-            anchors.margins: Math.round(full.height * 0.06)
+            anchors.margins: Math.round(full._minSide * 0.06)
 
-            readonly property real topSectionH: height * 0.30
-            readonly property real hourlyH: height * 0.22
-            readonly property real _sepSpacing: Math.round(height * 0.02)
+            readonly property bool tall: full.height >= full.width * 1.5
+            readonly property int days: tall ? 9 : 5
+
+            // Natural sizes. All the text is one size; hierarchy is weight
+            // and colour. The temperature and the header icon are the
+            // exceptions.
+            readonly property real _t0: Math.round(full.bigLabelSize * 1.0)
+            // The city name is the largest text: 1.25x the rest.
+            readonly property real _city0: Math.round(_t0 * 1.25)
+            readonly property real _temp0: full.bigLabelSize * 3.1
+            readonly property real _icon0: full.bigLabelSize * 3
+            readonly property real _topH0: Math.max(_city0 * 1.3 + _temp0 * 1.1,
+                                                    _icon0 + _t0 * 0.3 + 2 * _t0 * 1.25)
+            readonly property real _hourlyH0: _t0 * 2.1 + 2 * _t0 * 1.25 + 2 * _t0 * 0.3
+            readonly property real _needed: _topH0 + _hourlyH0 + 4 * _t0 * 0.6 + 2
+                                            + days * _t0 * 1.9
+            // Scales everything down together if even the tightest layout
+            // doesn't fit; 1 for any widget that has the room.
+            readonly property real _fit: Math.min(1, height / _needed)
+
+            readonly property real _t: Math.max(9, Math.floor(_t0 * _fit))
+            readonly property real _city: Math.max(11, Math.floor(_city0 * _fit))
+            readonly property real _temp: Math.round(_temp0 * _fit)
+            readonly property real _icon: Math.round(_icon0 * _fit)
+            readonly property real _hourlyIcon: Math.round(_t * 2.1)
+            readonly property real _dailyIcon: Math.round(_t * 1.8)
+            readonly property real _topH: _topH0 * _fit
+            readonly property real _hourlyH: _hourlyH0 * _fit
+
+            // What is left goes to the forecast rows (up to a limit), then to
+            // the gaps between the blocks.
+            readonly property real _gapMin: _t * 0.6
+            readonly property real _free: height - _topH - _hourlyH - 2 - 4 * _gapMin
+            readonly property real _pitch: Math.max(_t * 1.9, Math.min(_t * 3.0, _free / days))
+            readonly property real _gap: Math.max(_gapMin,
+                (height - _topH - _hourlyH - 2 - days * _pitch) / 4)
 
             Item {
                 id: bigTop
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.right: parent.right
-                height: bigLayout.topSectionH
+                height: bigLayout._topH
 
                 Column {
                     anchors.left: parent.left
@@ -250,38 +294,39 @@ PlasmoidItem {
                         text: weatherData.cityName || weatherData.location
                         color: colors.weatherForeground
                         font.family: sfRegular.name
-                        font.pixelSize: Math.round(full.bigLabelSize * 1.15)
+                        font.pixelSize: bigLayout._city
                         font.weight: Font.Medium
                     }
 
                     Text {
                         text: weatherData.currentTemp + "°"
                         color: colors.weatherForeground
-                        font.family: sfLight.name
-                        font.pixelSize: Math.round(full.bigLabelSize * 3.5)
-                        font.weight: Font.Thin
+                        font.family: sfRegular.name
+                        font.pixelSize: bigLayout._temp
+                        font.weight: Font.Normal
                     }
                 }
 
                 Column {
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    spacing: Math.round(full.bigLabelSize * 0.3)
+                    spacing: Math.round(bigLayout._t * 0.3)
 
                     WeatherIcon {
                         anchors.right: parent.right
                         iconName: weatherData.iconNameForCode(weatherData.weatherCode, weatherData.isNight)
                         iconSet: colors.weatherIconSet
-                        iconSize: full.bigLabelSize * 3
+                        iconSize: bigLayout._icon
                     }
 
                     Text {
                         anchors.right: parent.right
                         text: weatherData.condition
                         color: colors.weatherForeground
+                        opacity: 0.85
                         font.family: sfRegular.name
-                        font.pixelSize: full.bigLabelSize
-                        font.weight: Font.Medium
+                        font.pixelSize: bigLayout._t
+                        font.weight: Font.DemiBold
                     }
 
                     Text {
@@ -290,8 +335,8 @@ PlasmoidItem {
                         color: colors.weatherForeground
                         opacity: 0.70
                         font.family: sfRegular.name
-                        font.pixelSize: full.bigLabelSize
-                        font.weight: Font.Medium
+                        font.pixelSize: bigLayout._t
+                        font.weight: Font.DemiBold
                     }
                 }
             }
@@ -299,7 +344,7 @@ PlasmoidItem {
             Rectangle {
                 id: sep1
                 anchors.top: bigTop.bottom
-                anchors.topMargin: bigLayout._sepSpacing
+                anchors.topMargin: bigLayout._gap
                 anchors.left: parent.left
                 anchors.right: parent.right
                 height: 1
@@ -309,23 +354,25 @@ PlasmoidItem {
             HourlyForecast {
                 id: bigHourly
                 anchors.top: sep1.bottom
-                anchors.topMargin: bigLayout._sepSpacing
+                anchors.topMargin: bigLayout._gap
                 anchors.left: parent.left
                 anchors.right: parent.right
-                height: bigLayout.hourlyH
+                height: bigLayout._hourlyH
                 slots: weatherData.hourlySlots
                 iconSet: colors.weatherIconSet
                 textColor: colors.weatherForeground
                 secondaryTextColor: colors.weatherForeground
                 secondaryOpacity: 0.70
                 fontFamily: sfRegular.name
-                baseFontSize: full.bigLabelSize
+                baseFontSize: bigLayout._t
+                iconPx: bigLayout._hourlyIcon
+                gapPx: Math.round(bigLayout._t * 0.3)
             }
 
             Rectangle {
                 id: sep2
                 anchors.top: bigHourly.bottom
-                anchors.topMargin: bigLayout._sepSpacing
+                anchors.topMargin: bigLayout._gap
                 anchors.left: parent.left
                 anchors.right: parent.right
                 height: 1
@@ -334,13 +381,14 @@ PlasmoidItem {
 
             DailyForecast {
                 anchors.top: sep2.bottom
-                anchors.topMargin: bigLayout._sepSpacing
+                anchors.topMargin: bigLayout._gap
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                days: weatherData.dailyForecast
-                overallLow: weatherData.overallLow
-                overallHigh: weatherData.overallHigh
+                height: bigLayout.days * bigLayout._pitch
+                rowSpacing: 0
+                days: bigLayout.tall ? weatherData.dailyForecastLong : weatherData.dailyForecast
+                overallLow: bigLayout.tall ? weatherData.overallLowLong : weatherData.overallLow
+                overallHigh: bigLayout.tall ? weatherData.overallHighLong : weatherData.overallHigh
                 iconSet: colors.weatherIconSet
                 textColor: colors.weatherForeground
                 secondaryColor: colors.weatherForeground
@@ -348,7 +396,8 @@ PlasmoidItem {
                 rangeBarBg: colors.weatherRangeBarBg
                 rangeBarFill: colors.weatherRangeBarFill
                 fontFamily: sfRegular.name
-                fontSize: full.bigLabelSize
+                fontSize: bigLayout._t
+                iconPx: bigLayout._dailyIcon
                 iconNameForCode: function(code, night) { return weatherData.iconNameForCode(code, night) }
             }
         }
@@ -360,6 +409,10 @@ PlasmoidItem {
             anchors.fill: parent
             anchors.margins: Math.round(full.height * 0.09)
             spacing: 0
+
+            // One text size for everything in this layout (the temperature
+            // and the icon aside); the hierarchy is weight and colour.
+            readonly property real _text: Math.max(11, Math.round(full.labelSize * 0.95))
 
             Item {
                 id: wideTop
@@ -376,16 +429,16 @@ PlasmoidItem {
                         text: weatherData.cityName || weatherData.location
                         color: colors.weatherForeground
                         font.family: sfRegular.name
-                        font.pixelSize: Math.round(full.labelSize * 1.15)
+                        font.pixelSize: Math.round(wideLayout._text * 1.25)
                         font.weight: Font.Medium
                     }
 
                     Text {
                         text: weatherData.currentTemp + "°"
                         color: colors.weatherForeground
-                        font.family: sfLight.name
-                        font.pixelSize: Math.round(full.labelSize * 3.5)
-                        font.weight: Font.Thin
+                        font.family: sfRegular.name
+                        font.pixelSize: Math.round(full.labelSize * 3.1)
+                        font.weight: Font.Normal
                     }
                 }
 
@@ -405,9 +458,10 @@ PlasmoidItem {
                         anchors.right: parent.right
                         text: weatherData.condition
                         color: colors.weatherForeground
+                        opacity: 0.85
                         font.family: sfRegular.name
-                        font.pixelSize: full.labelSize
-                        font.weight: Font.Medium
+                        font.pixelSize: wideLayout._text
+                        font.weight: Font.DemiBold
                     }
 
                     Text {
@@ -416,8 +470,8 @@ PlasmoidItem {
                         color: colors.weatherForeground
                         opacity: 0.70
                         font.family: sfRegular.name
-                        font.pixelSize: full.labelSize
-                        font.weight: Font.Medium
+                        font.pixelSize: wideLayout._text
+                        font.weight: Font.DemiBold
                     }
                 }
             }
@@ -431,7 +485,7 @@ PlasmoidItem {
                 secondaryTextColor: colors.weatherForeground
                 secondaryOpacity: 0.70
                 fontFamily: sfRegular.name
-                baseFontSize: full.labelSize
+                baseFontSize: wideLayout._text
             }
         }
 

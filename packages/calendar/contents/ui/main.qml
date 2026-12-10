@@ -78,6 +78,14 @@ PlasmoidItem {
 
     // Precomputed day-of-month per grid slot [0..41]; 0 means empty.
     property var monthDays: []
+    // Week rows the shown month really uses (4 to 6); the layout is sized to
+    // these, so a short month keeps the same border as a long one.
+    readonly property int weekRows: {
+        let last = 0
+        for (let i = 0; i < monthDays.length; i++)
+            if (monthDays[i] > 0) last = i
+        return Math.floor(last / 7) + 1
+    }
     function rebuildMonthDays() {
         const firstOfMonth = new Date(viewYear, viewMonth, 1);
         let offset = firstOfMonth.getDay() - firstDow;
@@ -383,15 +391,13 @@ PlasmoidItem {
 
         // Grid, dialogs and tooltips.
         readonly property real labelSize: autoFont
-            ? Math.max(10, Math.round(full.height * 0.058))
+            ? Math.max(10, Math.round(full.height * 0.062))
             : plasmoid.configuration.gridFontSize
         // Event card text.
         readonly property real eventSize: autoFont
-            ? Math.max(10, Math.round(full.height * 0.052))
+            ? Math.max(10, Math.round(full.height * 0.055))
             : plasmoid.configuration.eventFontSize
-        // Section headers sit a touch above the card text. The 1.12 ratio
-        // reproduces the old 0.058/0.052 relationship, so auto mode renders
-        // as it always did.
+        // Section headers sit a touch above the card text.
         readonly property real eventHeaderSize: Math.round(full.eventSize * 1.12)
 
         readonly property real wideGap: autoFont
@@ -422,6 +428,7 @@ PlasmoidItem {
             fallbackOpacity: colors.glassFallbackOpacity
             solidMode: colors.isSolid
             solidColor: colors.solidBackground
+            solidColorBottom: colors.solidBackgroundBottom
         }
 
         // ── Left panel: Events (wide mode only) ───────────────────────────
@@ -548,16 +555,52 @@ PlasmoidItem {
         }
 
         ColumnLayout {
+            id: calColumn
             parent: rightPanel
             anchors.fill: parent
-            anchors.margins: Math.round(full.height * 0.09)
-            anchors.topMargin: Math.round(full.height * 0.14)
-            spacing: Math.round(full.height * 0.02)
+
+            // The month name, the weekday letters and the date rows (4 to 6, as
+            // the month needs) are one group. The rows are all the same
+            // distance apart (rowGap), and the same border (border) is left
+            // around the group on the left, right and bottom. The top gets a
+            // little more, as the month name sits up in the rounded corner.
+            // Gaps are measured to the figures, not to their text boxes:
+            //   height = (weeks + 2) * figure + (weeks + 1) * rowGap
+            //            + topBorder + border
+            //   width  = 6 * colPitch + dateInk + 2 * border
+            // The digits are 0.76 em tall (measured on the bundled font).
+            readonly property real _figure: full.labelSize * 0.76
+            readonly property real _borderPerGap: 1.3     // border = 1.3 * rowGap
+            readonly property real _topExtra: 1.12        // top border = 1.12 * border
+            // Week rows, eased so changing month doesn't jump.
+            property real _weeks: root.weekRows
+            Behavior on _weeks { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            readonly property real _rowGap: (parent.height - (_weeks + 2) * _figure)
+                / (_weeks + 1 + _borderPerGap * (1 + _topExtra))
+            readonly property real _rowPitch: _figure + _rowGap
+            readonly property real _border: _rowGap * _borderPerGap
+            readonly property real _colPitch: (parent.width - 2 * _border - numMetrics.tightBoundingRect.width) / 6
+            // A row's cell has half a row gap above and below its figure.
+            anchors.leftMargin: _border - (_colPitch - numMetrics.tightBoundingRect.width) / 2
+            anchors.rightMargin: anchors.leftMargin
+            anchors.topMargin: _border * _topExtra - _rowGap / 2
+            anchors.bottomMargin: _border - _rowGap / 2
+
+            // A two-digit date's ink (not its advance, which has side space
+            // around it), which sets where the left and right border falls.
+            TextMetrics {
+                id: numMetrics
+                font.family: sfRegular.name
+                font.pixelSize: full.labelSize
+                text: "20"
+            }
+
+            spacing: 0
 
             // --- Month header ---
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: full.labelSize * 1.4
+                Layout.preferredHeight: calColumn._rowPitch
 
                 TextMetrics {
                     id: sMetrics
@@ -581,7 +624,7 @@ PlasmoidItem {
             // --- Weekday header (S M T W T F S) ---
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: full.labelSize * 1.4
+                Layout.preferredHeight: calColumn._rowPitch
 
                 Row {
                     anchors.fill: parent
@@ -611,7 +654,7 @@ PlasmoidItem {
                 Layout.fillHeight: true
 
                 readonly property real cellW: width / 7
-                readonly property real cellH: height / 6
+                readonly property real cellH: height / calColumn._weeks
                 readonly property real badgeDiameter: Math.min(cellW, cellH) * 1.02
 
                 Grid {

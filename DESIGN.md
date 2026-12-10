@@ -88,7 +88,10 @@ Rules:
 - `background`, `surface`, `surfaceAlt`: fill colors.
 - `labelPrimary` / `labelSecondary` / `labelTertiary` / `labelQuaternary`: text hierarchy.
 - `separator`: divider lines.
-- `solidBackground`, `solidForeground`: opaque widget background / foreground.
+- `solidBackground`, `solidBackgroundBottom`, `solidForeground`: opaque widget background / foreground. Solid
+  dark is a top-to-bottom gradient sampled from macOS, `#1E1F1F` to `#0D0D0C` (the pick at the middle of
+  the sides, `#151616`, is what the linear blend gives). Light is flat white, so the bottom is
+  transparent. `opaqueDarkTop` / `opaqueDarkBottom` are the same fill for cards that stay dark in light mode.
 - `accent` (`#0a84ff`), `accentRed`: system accents.
 
 ### Glass-aware tokens (use these in widgets)
@@ -99,7 +102,9 @@ Rules:
 - `punchOutText`: `true` in glass. Badge text is cut out with destination-out compositing
   instead of drawn.
 - `musicSecondary`: secondary text in the music widget.
-- `weather*` tokens: weather widget gradients, separators, range bar and icon set.
+- `weather*` tokens: weather widget gradients, separators, range bar and icon set. `weatherHalo` is a lighter
+  variant of the night sky glowing up from the bottom centre of a solid background (alpha = strength);
+  `LiquidGlass.solidHalo` draws it.
 - `photoSaturation`, `photoOpacity`: photo rendering in the photos widget. Full color and
   opaque in solid; monochrome (-1) at 0.75 opacity in glass, so the glass shows through.
 - `photos*` tokens: the photos widget empty state (black card, app tile colors, monochrome

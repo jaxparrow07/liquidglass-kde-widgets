@@ -55,6 +55,6 @@ Item {
         color: card.textColor
         opacity: 0.6
         font.family: card.fontFamily
-        font.pixelSize: Math.round(card.fontSize * 0.85)
+        font.pixelSize: Math.round(card.fontSize * 0.9)
     }
 }
