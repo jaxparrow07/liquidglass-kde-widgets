@@ -6,6 +6,7 @@ import Qt.labs.folderlistmodel
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
+import org.kde.kirigami as Kirigami
 import "components"
 import "widget"
 
@@ -252,10 +253,79 @@ PlasmoidItem {
             }
         }
 
+        // ── Open on a second click ──────────────────────────────────────
+        // The first click only blurs the photo and asks for another, so a
+        // stray click on the desktop doesn't launch an image viewer. The
+        // hint goes away by itself after 2.5 s.
+        property bool _armed: false
+        Timer {
+            id: disarmTimer
+            interval: 2500
+            onTriggered: full._armed = false
+        }
+
+        MultiEffect {
+            anchors.fill: parent
+            source: photoSource
+            maskEnabled: true
+            maskSource: photoMask
+            saturation: Math.max(-1, colors.photoSaturation + colors.photosHintDesaturate)
+            blurEnabled: true
+            // An 8 px blur: enough to set the note apart, the photo still
+            // recognisable.
+            blur: 1.0
+            blurMax: 8
+            // Keep the blur inside the widget, where the mask can shape it.
+            autoPaddingEnabled: false
+            brightness: colors.photosHintDim
+            visible: opacity > 0 && root.currentPhoto !== ""
+            opacity: full._armed ? colors.photoOpacity : 0
+            Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutQuad } }
+        }
+
+        Column {
+            anchors.centerIn: parent
+            width: parent.width * 0.8
+            spacing: Math.round(full.labelSize * 0.35)
+            visible: opacity > 0 && root.currentPhoto !== ""
+            opacity: full._armed ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutQuad } }
+
+            Kirigami.Icon {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.round(full.labelSize * 2.2)
+                height: width
+                source: "view-visible"
+                isMask: true
+                color: colors.photosHintIcon
+                opacity: colors.photosHintIconOpacity
+            }
+            Text {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                color: colors.photosHintText
+                opacity: colors.photosHintTextOpacity
+                font.family: sfText.name
+                font.pixelSize: Math.round(full.labelSize * 0.85)
+                text: i18n("Click again to open")
+            }
+        }
+
         MouseArea {
             anchors.fill: parent
             cursorShape: root.currentPhoto !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor
-            onClicked: root.openCurrent()
+            onClicked: {
+                if (root.currentPhoto === "") return
+                if (full._armed) {
+                    full._armed = false
+                    disarmTimer.stop()
+                    root.openCurrent()
+                } else {
+                    full._armed = true
+                    disarmTimer.restart()
+                }
+            }
         }
     }
 }

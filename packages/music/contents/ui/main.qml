@@ -10,6 +10,15 @@ import "widget"
 PlasmoidItem {
     id: root
 
+    // The size it is added to the desktop at. Plasma reads this item's own
+    // size when a widget is added (not the representation's preferred size;
+    // with none it falls back to about 96 px). 352 x 160 is as tall as the
+    // other widgets (160, framed to 208) and framed to 400 x 208, which picks
+    // the wide layout. Only a starting value: Plasma resizes the item from
+    // then on.
+    width: 352
+    height: 160
+
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
 
     WidgetActions { id: commonActions }
@@ -536,8 +545,9 @@ PlasmoidItem {
 
     fullRepresentation: Item {
         id: full
-        Layout.preferredWidth:  full.width  > 0 ? full.width  : 440
-        Layout.preferredHeight: full.height > 0 ? full.height : 220
+        // Same starting size as the root item above.
+        Layout.preferredWidth:  full.width  > 0 ? full.width  : 352
+        Layout.preferredHeight: full.height > 0 ? full.height : 160
         Layout.minimumWidth: 80
         Layout.minimumHeight: 60
 

@@ -101,7 +101,8 @@ Rules:
 - `photoSaturation`, `photoOpacity`: photo rendering in the photos widget. Full color and
   opaque in solid; monochrome (-1) at 0.75 opacity in glass, so the glass shows through.
 - `photos*` tokens: the photos widget empty state (black card, app tile colors, monochrome
-  flower in glass, placeholder text opacity).
+  flower in glass, placeholder text opacity). `photosHint*` is the "Click again to open" hint
+  over the blurred photo: light on a darkened image in every style, since it sits on the photo.
 
 ### Card tokens
 - `cardBackground`: white on dark modes, black on light modes (light solid or light glass).

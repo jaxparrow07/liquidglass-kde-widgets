@@ -157,6 +157,17 @@ QtObject {
     readonly property color photosIconTileBottom: isGlass ? Qt.rgba(1, 1, 1, 0.10) : "#1e1e1e"
     readonly property color photosIconTileBorder: isGlass ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(1, 1, 1, 0.12)
     readonly property real photosPlaceholderOpacity: isGlass ? 0.4 : 0.58
+    // "Click again to open" hint over the blurred photo. It sits on the
+    // photo, not the glass, so it is light on a slightly darkened image in
+    // every style: the icon in white, the note in the dark-mode secondary
+    // label color.
+    // Darker and less colorful than the photo under it, so the note reads.
+    readonly property real photosHintDim: -0.28
+    readonly property real photosHintDesaturate: -0.35
+    readonly property color photosHintIcon: "#ffffff"
+    readonly property real photosHintIconOpacity: 0.9
+    readonly property color photosHintText: "#ebebf5"
+    readonly property real photosHintTextOpacity: 0.7
 
     // Today/highlight accent: white on dark glass, red otherwise.
     readonly property color todayAccent: isGlass ? (glassIsLight ? accentRed : "#ffffff") : accentRed
