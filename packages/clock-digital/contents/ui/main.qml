@@ -30,14 +30,14 @@ PlasmoidItem {
         appearance: plasmoid.configuration.appearance
     }
 
+
+    // SF Pro with a width axis, bundled (see 1-common/fonts/README.md), so
+    // the system's SF Pro isn't needed.
     FontLoader {
-        id: barlowSemiBold
-        source: Qt.resolvedUrl("../fonts/barlow_semibold.ttf")
+        id: clockFont
+        source: Qt.resolvedUrl("../fonts/sf_pro_clock.ttf")
     }
-    FontLoader {
-        id: barlowMedium
-        source: Qt.resolvedUrl("../fonts/barlow_medium.ttf")
-    }
+    readonly property string timeFontFamily: clockFont.name
 
     // --- Time state ---
     // `now` is the minute-level clock used to drive digital display +
@@ -101,10 +101,6 @@ PlasmoidItem {
             anchors.fill: parent
             cornerRadius: glass.radius
             roundness: glass.roundness
-            outerInset: 0.05
-            tickLength: 0.026
-            cornerOuterExtension: 0.012
-            tickWidthPx: 2.2
             baseOpacity: colors.isGlass ? 0.18 : 0.30
             tickColor: colors.foreground
         }
@@ -140,18 +136,18 @@ PlasmoidItem {
 
         DigitalTime {
             anchors.centerIn: parent
-            fontFamily: barlowMedium.name
-            // Generous target size; the component auto-shrinks if the
-            // content would overflow `availableWidth`.
-            fontPixelSize: Math.min(full.width, full.height) * 0.60
-            // Usable interior: widget width minus the same visual gap
-            // on both sides that the ticks leave to the edge (5% inset
-            // + 5% tick length + 5% pad = 15% each side).
-            availableWidth: Math.max(40, full.width - 2 * Math.min(full.width, full.height) * 0.15)
+            fontFamily: root.timeFontFamily
+            // Digits 0.434 of the widget tall, as in Apple's widget (the
+            // digits are 0.7206 em). A two-digit hour shrinks to fit: sized
+            // for the widest digits, the time stays inside the ticks (which
+            // end 0.08 in from the edge); "21:22" comes out 0.36 tall, near
+            // Apple's 0.37.
+            fontPixelSize: Math.min(full.width, full.height) * 0.434 / 0.7206
+            availableWidth: Math.max(40, full.width - 2 * Math.min(full.width, full.height) * 0.075)
             hour: root.hourDisplay
             use24Hour: root.use24Hour
             minute: root.minute
-            digitOpacity: colors.isGlass ? 0.55 : 1.0
+            digitOpacity: colors.isGlass ? 0.85 : 1.0
             textColor: colors.foreground
         }
     }

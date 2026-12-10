@@ -1,133 +1,140 @@
 import QtQuick
+import "../components"
 
-// Condensed HH:MM readout. Layout: a centered Row with three items —
-// [hour] [colon-dots] [minute]. The dots live inside an Item whose
-// height matches the font's line height so they sit on the glyph
-// baseline-ish mid-x-height, vertically centered.
+// HH:MM in compressed SF Pro, laid out like Apple's Clock and World Clock
+// widgets (measured on screenshots of them, in units of the digit height h):
+//   * proportional digits, so a 1 sits as close to its neighbours as any
+//     other digit (Apple's "21:22");
+//   * the colon is two round dots 0.165 h across, centred at 24% and 76% of
+//     the way down the digits, with the same 0.061 h of empty space to the
+//     ink on either side, whatever the digits are;
+//   * the whole time is centred on its ink.
+//
+// The font's metrics below are those of sf_pro_clock.ttf at the weight and
+// width used (units of the em), so nothing has to be measured at runtime.
 Item {
     id: root
 
     property int hour: 12       // 1..12, or 0..23 in 24-hour mode
     property bool use24Hour: false
     property int minute: 0      // 0..59
-    // Desired font size. Actual rendered size is `_effectiveFontSize`,
-    // which scales down to fit `availableWidth` when the content (hour
-    // + colon + minute) would overflow (e.g. 12:45 vs 9:03).
+    // Desired font size. The rendered size shrinks to fit `availableWidth`
+    // when the time is wider (12:45 against 9:03).
     property real fontPixelSize: 48
     property real availableWidth: 0     // 0 disables auto-shrink
     property real digitOpacity: 0.55
     property color textColor: "#ffffff"
     property string fontFamily: ""
 
-    readonly property string _hourString:
-        use24Hour && hour < 10 ? "0" + hour : String(hour)
+    readonly property string hourText: use24Hour
+        ? (hour < 10 ? "0" + hour : String(hour))
+        : String(hour)
+    readonly property string minuteText: minute < 10 ? "0" + minute : String(minute)
 
-    // Measure the would-be content width at the requested fontPixelSize
-    // using a two-digit stand-in for each side (worst case), then scale
-    // down so the rendered layout fits `availableWidth` if given.
-    TextMetrics {
-        id: hourMetrics
+    // Weight and width, shared by the digits and the width probe.
+    readonly property real digitWeight: 520
+    readonly property real digitFontWidth: 45
+
+    // sf_pro_clock.ttf at that weight and width, in em: the digits' height
+    // (overshoot included), how far below the top of a Text line they start,
+    // and each proportional digit's empty space left and right of its ink.
+    readonly property real _digitHeightEm: 0.7206
+    readonly property real _digitTopEm: 0.2395
+    readonly property var _lsbEm: [0.0334, 0.0268, 0.0274, 0.0303, 0.0249, 0.0363, 0.0340, 0.0208, 0.0295, 0.0249]
+    readonly property var _rsbEm: [0.0333, 0.0574, 0.0257, 0.0285, 0.0228, 0.0267, 0.0294, 0.0231, 0.0292, 0.0284]
+
+    readonly property real _gapH: 0.061
+    readonly property real _dotH: 0.165
+    readonly property var _dotCentresH: [0.243, 0.757]
+
+    function _lsb(text) { return _lsbEm[Number(text.charAt(0))] || 0 }
+    function _rsb(text) { return _rsbEm[Number(text.charAt(text.length - 1))] || 0 }
+
+    // The size is worked out for the widest digits (a tabular digit's
+    // advance), so it only changes when the hour gains or loses a digit
+    // (9:59 -> 10:00), as in Apple's widget, never from minute to minute.
+    Text {
+        id: widestProbe
+        visible: false
+        text: "00"
         font.family: root.fontFamily
-        font.pixelSize: root.fontPixelSize
-        font.weight: Font.Medium
-        font.letterSpacing: -root.fontPixelSize * 0.03
-        text: root._hourString
+        font.pixelSize: 100
+        font.features: ({ "tnum": 1 })
     }
-    TextMetrics {
-        id: minMetrics
-        font.family: root.fontFamily
-        font.pixelSize: root.fontPixelSize
-        font.weight: Font.Medium
-        font.letterSpacing: -root.fontPixelSize * 0.03
-        text: root.minute < 10 ? "0" + root.minute : String(root.minute)
+    Binding {
+        target: widestProbe
+        property: "font.variableAxes"
+        value: ({ "wght": root.digitWeight, "wdth": root.digitFontWidth })
     }
 
-    readonly property real _naturalWidth:
-        hourMetrics.width + minMetrics.width
-        + Math.max(3, Math.round(fontPixelSize * 0.10))  // dot column width
-        + 2 * (fontPixelSize * 0.10)                     // two gaps
+    readonly property real _gapEm: _gapH * _digitHeightEm
+    readonly property real _dotEm: _dotH * _digitHeightEm
+    readonly property real _widthEm:
+        (hourText.length + 2) * widestProbe.implicitWidth / 200 + 2 * _gapEm + _dotEm
+    readonly property real _naturalWidth: fontPixelSize * _widthEm
     readonly property real _scale:
         (availableWidth > 0 && _naturalWidth > availableWidth)
             ? availableWidth / _naturalWidth
             : 1
-    readonly property real _effectiveFontSize: fontPixelSize * _scale
+    readonly property real _px: fontPixelSize * _scale
+    readonly property real _digitHeight: _px * _digitHeightEm
+    readonly property real _dot: Math.max(3, _px * _dotEm)
+    readonly property real _gap: _px * _gapEm
 
-    // Tight letter spacing for the "condensed" look.
-    readonly property real _letterSpacing: -_effectiveFontSize * 0.03
-    // Gap between digits and colon on each side — small, for a
-    // compact cluster.
-    readonly property real _gap: _effectiveFontSize * 0.10
-    // Dot diameter sized to match the font's stroke thickness so the
-    // colon reads as "part of the typeface" rather than a separate
-    // shape. Barlow Medium has a stroke ~10% of pixel size.
-    readonly property real _dotDiameter: Math.max(3, Math.round(_effectiveFontSize * 0.10))
+    // Positions along the line, from the hour's left edge.
+    readonly property real _dotX: hourDigits.width - _px * _rsb(hourText) + _gap
+    readonly property real _minuteX: _dotX + _dot + _gap - _px * _lsb(minuteText)
+    // The ink's extent, for centring.
+    readonly property real _inkLeft: _px * _lsb(hourText)
+    readonly property real _inkRight: _minuteX + minuteDigits.width - _px * _rsb(minuteText)
 
-    implicitWidth: layout.implicitWidth
-    implicitHeight: layout.implicitHeight
+    implicitWidth: _inkRight - _inkLeft
+    implicitHeight: hourDigits.height
     width: implicitWidth
     height: implicitHeight
 
-    Row {
-        id: layout
-        anchors.centerIn: parent
-        spacing: root._gap
+    Item {
+        id: line
+        x: -root._inkLeft
+        width: root._inkRight
+        height: hourDigits.height
 
-        Text {
-            id: hourText
-            anchors.verticalCenter: parent.verticalCenter
-            text: root._hourString
+        CondensedNumber {
+            id: hourDigits
+            text: root.hourText
             color: root.textColor
             opacity: root.digitOpacity
-            font.family: root.fontFamily
-            font.pixelSize: root._effectiveFontSize
-            font.weight: Font.Medium
-            font.letterSpacing: root._letterSpacing
-            renderType: Text.NativeRendering
+            fontFamily: root.fontFamily
+            pixelSize: root._px
+            weight: root.digitWeight
+            fontWidth: root.digitFontWidth
         }
 
-        // Colon dots. Parent Item's height equals the rendered text
-        // height; the two dots are then VERTICALLY CENTERED inside it
-        // as a single Column unit (no asymmetric placement).
-        Item {
-            id: dotHolder
-            width: root._dotDiameter
-            height: hourText.height
-            anchors.verticalCenter: parent.verticalCenter
-
-            Column {
-                anchors.centerIn: parent
-                spacing: root._dotDiameter * 1.4
-
-                Rectangle {
-                    width: root._dotDiameter
-                    height: root._dotDiameter
-                    radius: root._dotDiameter / 2
-                    color: root.textColor
-                    opacity: root.digitOpacity
-                    antialiasing: true
-                }
-                Rectangle {
-                    width: root._dotDiameter
-                    height: root._dotDiameter
-                    radius: root._dotDiameter / 2
-                    color: root.textColor
-                    opacity: root.digitOpacity
-                    antialiasing: true
-                }
+        Repeater {
+            model: root._dotCentresH
+            Rectangle {
+                required property real modelData
+                x: root._dotX
+                y: root._px * root._digitTopEm + modelData * root._digitHeight - root._dot / 2
+                width: root._dot
+                height: root._dot
+                radius: root._dot / 2
+                color: root.textColor
+                opacity: root.digitOpacity
+                antialiasing: true
             }
         }
 
-        Text {
-            id: minText
-            anchors.verticalCenter: parent.verticalCenter
-            text: root.minute < 10 ? "0" + root.minute : root.minute
+        CondensedNumber {
+            id: minuteDigits
+            x: root._minuteX
+            text: root.minuteText
             color: root.textColor
             opacity: root.digitOpacity
-            font.family: root.fontFamily
-            font.pixelSize: root._effectiveFontSize
-            font.weight: Font.Medium
-            font.letterSpacing: root._letterSpacing
-            renderType: Text.NativeRendering
+            fontFamily: root.fontFamily
+            pixelSize: root._px
+            weight: root.digitWeight
+            fontWidth: root.digitFontWidth
         }
     }
 }

@@ -128,6 +128,7 @@ Right-click entries come from `Plasmoid.contextualActions`. Every `main.qml` ins
 
 - Do **not** gate plasmoid Timers on `Qt.application.state === Qt.ApplicationActive`. Desktop plasmoids are not a "focused app" — this condition flips to inactive whenever focus moves to another window, freezing the timer. Gate on `visible` if you want to sleep when hidden, or leave `running: true` for always-on clocks/tickers.
 - For midnight rollovers etc., prefer scheduling a single-shot Timer at the next boundary over a polling Timer (see `calendar/contents/ui/main.qml`'s `midnightTimer` + `scheduleNextMidnight()`).
+- Ticks around a widget's edge (the digital clocks' `TickRing.qml`, the analog clocks' `HourDial.qml`) are placed by the shared `1-common/components/perimeterTicks.js`, symlinked into each package's `components/`. Change the layout there, not in a widget, so every clock with edge ticks stays the same.
 - Heavy per-frame work in Canvas `onPaint` should precompute geometry on property changes (see `clock-square/contents/ui/widget/TickRing.qml`'s `_rebuild()` cache of tick endpoints).
 
 ## Working with metadata / adding a new widget

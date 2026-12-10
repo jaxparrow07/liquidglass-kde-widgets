@@ -89,8 +89,6 @@ PlasmoidItem {
             roundness: glass.roundness
             outerInset: 0.05
             tickLength: 0.026
-            cornerOuterExtension: 0.012
-            tickWidthPx: 2.2
             // Hour markers match the numeral text exactly — same color
             // (colors.foreground) AND same opacity (0.85 glass / 1.0 solid).
             tickColor: colors.foreground

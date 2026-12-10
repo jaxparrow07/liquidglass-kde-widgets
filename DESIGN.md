@@ -122,7 +122,10 @@ Rules:
   (only the files that package uses):
   - **SF Pro Display** (Regular / Light / Thin): default UI and large numerals.
   - **SF Pro Rounded**: analog and city clock faces.
-  - **Barlow** (Medium / SemiBold): condensed digital time readouts.
+  - **SF Pro, thin and condensed**: digital time readouts, through
+    `1-common/components/CondensedNumber.qml`. It uses the installed variable `SF Pro` when
+    present, else the bundled SF Pro Display Thin. Use tabular figures (`tnum`) for a live time,
+    so its size doesn't change as the digits do.
   - **iOS lock-screen faces** (`ios_*`): glass-text clock only.
 - Don't add a new font unless the macOS original uses something none of these cover. If you do,
   add it to `1-common/fonts/` and check its license first (see the README's third-party assets
