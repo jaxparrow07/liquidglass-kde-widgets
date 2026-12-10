@@ -22,6 +22,7 @@ GlassAppearancePage {
     showTint: false
     showAutoStyle: false
     showFade: false
+    previewText: true
 
     styleExtras: [
         QQC2.ComboBox {

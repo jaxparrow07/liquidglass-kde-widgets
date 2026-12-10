@@ -19,34 +19,42 @@
             <default>0</default>
         </entry>
         <entry name="cornerRadius" type="Int">
-            <default>100</default>
-        </entry>
-        <entry name="roundnessX10" type="Int">
-            <default>75</default>
-        </entry>
-        <entry name="refractThickness" type="Int">
-            <default>28</default>
-        </entry>
-        <entry name="refractIORx100" type="Int">
-            <default>150</default>
-        </entry>
-        <entry name="refractScale" type="Int">
-            <default>100</default>
-        </entry>
-        <entry name="tintAlphaPct" type="Int">
-            <default>18</default>
-        </entry>
-        <entry name="chromaStrengthPct" type="Int">
             <default>20</default>
         </entry>
+        <entry name="roundnessX10" type="Int">
+            <default>20</default>
+        </entry>
+        <entry name="refractThickness" type="Int">
+            <default>29</default>
+        </entry>
+        <entry name="refractIORx100" type="Int">
+            <default>205</default>
+        </entry>
+        <entry name="refractScale" type="Int">
+            <default>130</default>
+        </entry>
+        <entry name="tintAlphaPct" type="Int">
+            <default>15</default>
+        </entry>
+        <entry name="chromaStrengthPct" type="Int">
+            <default>29</default>
+        </entry>
         <entry name="specStrengthPct" type="Int">
-            <default>75</default>
+            <default>65</default>
         </entry>
         <entry name="rimDepthPct" type="Int">
-            <default>60</default>
+            <default>50</default>
         </entry>
         <entry name="vibrancyPct" type="Int">
-            <default>40</default>
+            <default>25</default>
+        </entry>
+        <entry name="glassRenderer" type="Int">
+            <label>Glass rendering: 0 = Modern, 1 = Classic</label>
+            <default>0</default>
+        </entry>
+        <!-- Written by the widget for the settings preview, not a setting. -->
+        <entry name="glassPreviewState" type="String">
+            <default></default>
         </entry>
         <entry name="blurRadiusPx" type="Int">
             <default>12</default>

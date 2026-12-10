@@ -8,9 +8,13 @@
 // Tabs:
 //   Style              - the everyday settings (style, appearance, shape)
 //                        plus any widget-specific `styleExtras`
-//   Glass              - material preset and tint; every other glass value
-//                        sits behind "Advanced"
+//   Glass              - rendering (Modern / Classic), material preset
+//                        and tint; every other glass value sits behind
+//                        "Advanced"
 //   Blur & performance - blur algorithm + radius, realtime capture
+//
+// All tabs share a live preview (GlassPreview.qml, symlinked next to this
+// file) that follows the fields before Apply.
 //
 // Every control stays instantiated (tabs only toggle visibility), so all
 // `cfg_*` aliases keep working and Apply saves every tab at once.
@@ -28,6 +32,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCMUtils
+import org.kde.plasma.plasmoid
 
 KCMUtils.SimpleKCM {
     id: root
@@ -49,6 +54,7 @@ KCMUtils.SimpleKCM {
     property alias cfg_specStrengthPct: specField.value
     property alias cfg_rimDepthPct: rimDepthField.value
     property alias cfg_vibrancyPct: vibrancyField.value
+    property alias cfg_glassRenderer: rendererCombo.currentIndex
     property alias cfg_blurAlgorithm: blurAlgorithmCombo.currentIndex
     property alias cfg_blurRadiusPx: blurRadiusField.value
     property alias cfg_realtimeRefraction: realtimeCheck.checked
@@ -56,18 +62,31 @@ KCMUtils.SimpleKCM {
     // Per-widget defaults, injected by the config dialog. The fallbacks
     // match the most common main.xml values. They make up the Regular preset
     // and are used by the Reset buttons.
-    property int cfg_tintAlphaPctDefault: 18
-    property int cfg_refractThicknessDefault: 28
-    property int cfg_refractIORx100Default: 150
-    property int cfg_refractScaleDefault: 100
-    property int cfg_chromaStrengthPctDefault: 20
-    property int cfg_specStrengthPctDefault: 75
-    property int cfg_rimDepthPctDefault: 60
-    property int cfg_vibrancyPctDefault: 40
+    property int cfg_tintAlphaPctDefault: 15
+    property int cfg_refractThicknessDefault: 29
+    property int cfg_refractIORx100Default: 205
+    property int cfg_refractScaleDefault: 130
+    property int cfg_chromaStrengthPctDefault: 29
+    property int cfg_specStrengthPctDefault: 65
+    property int cfg_rimDepthPctDefault: 50
+    property int cfg_vibrancyPctDefault: 25
     property int cfg_blurAlgorithmDefault: 0
     property int cfg_blurRadiusPxDefault: 12
     property bool cfg_realtimeRefractionDefault: false
     property bool cfg_autoStyleDefault: true
+    // Written by the widget (GlassPreviewSync.qml) for the preview; not a
+    // setting, so nothing on the page changes it.
+    property string cfg_glassPreviewState: ""
+    // Read live as well: the widget writes it again as the dialog opens,
+    // which can be after this page has loaded.
+    readonly property string _previewState: {
+        try {
+            const live = Plasmoid.configuration.glassPreviewState
+            return live ? live : cfg_glassPreviewState
+        } catch (e) {
+            return cfg_glassPreviewState
+        }
+    }
 
     // ── Variant hooks ─────────────────────────────────────────────────────
     // Widgets without these settings (e.g. the glass-text clock) hide them.
@@ -80,6 +99,30 @@ KCMUtils.SimpleKCM {
     // Whether the glass backdrop is in use; analog clocks also use it in
     // Solid style unless the background is fully opaque.
     property bool glassBackdropActive: styleCombo.currentIndex === 0 || autoStyleCheck.checked
+    // The glass-text clock previews glass glyphs instead of a squircle.
+    property bool previewText: false
+    // Which widget this page belongs to ("music", "calendar", ...), from the
+    // page's own location: installed widgets live in a folder named after
+    // their id (".../com.jaxparrow07.macoswidgets.music/contents/..."), the
+    // repo in packages/<name>/. Plasmoid.pluginName isn't reliably available
+    // in the settings window, so it is only a fallback.
+    function _widgetName() {
+        const url = String(Qt.resolvedUrl("."))
+        let m = url.match(/macoswidgets\.([^\/]+)\/contents\//)
+        if (!m) m = url.match(/\/packages\/([^\/]+)\/contents\//)
+        if (m) return m[1]
+        let id = ""
+        try { id = String(Plasmoid.pluginName || "") } catch (e) {}
+        return id.slice(id.lastIndexOf(".") + 1)
+    }
+
+    // Shapes the preview offers (GlassPreview.shapes), first one shown first.
+    // Every widget gets both; it starts on the one it is added as.
+    property var previewShapes: {
+        const name = _widgetName()
+        const wideFirst = previewText || name === "music" || name === "photos"
+        return wideFirst ? ["rectangle", "square"] : ["square", "rectangle"]
+    }
     // Extra controls appended to the Style tab's form.
     property list<Item> styleExtras
     // Copy/paste style support for the extras.
@@ -93,8 +136,8 @@ KCMUtils.SimpleKCM {
     // widget's own defaults (music blurs more, the glass-text clock less).
     // Order matches the combo.
     readonly property var _presets: [
-        { tint: 4,  thickness: 32, scale: 120, ior: 150, chroma: 25,
-          spec: 80, rim: 50, vibrancy: 25, blur: 2 },
+        { tint: 15, thickness: 29, scale: 130, ior: 205, chroma: 29,
+          spec: 65, rim: 50, vibrancy: 25, blur: 2 },
         { tint: cfg_tintAlphaPctDefault, thickness: cfg_refractThicknessDefault,
           scale: cfg_refractScaleDefault, ior: cfg_refractIORx100Default,
           chroma: cfg_chromaStrengthPctDefault, spec: cfg_specStrengthPctDefault,
@@ -103,7 +146,7 @@ KCMUtils.SimpleKCM {
         { tint: 24, thickness: 24, scale: 90, ior: 150, chroma: 12,
           spec: 70, rim: 60, vibrancy: 55, blur: 32 },
         { tint: 55, thickness: 22, scale: 80, ior: 150, chroma: 8,
-          spec: 65, rim: 65, vibrancy: 45, blur: 28 }
+          spec: 20, rim: 65, vibrancy: 45, blur: 28 }
     ]
     readonly property int _regularPreset: 1
 
@@ -152,6 +195,7 @@ KCMUtils.SimpleKCM {
             ss: specField.value,
             rd: rimDepthField.value,
             vb: vibrancyField.value,
+            gr: rendererCombo.currentIndex,
             ba: blurAlgorithmCombo.currentIndex,
             br: blurRadiusField.value,
             rr: realtimeCheck.checked,
@@ -177,6 +221,7 @@ KCMUtils.SimpleKCM {
             if (o.ss !== undefined) specField.value = o.ss
             if (o.rd !== undefined) rimDepthField.value = o.rd
             if (o.vb !== undefined) vibrancyField.value = o.vb
+            if (o.gr !== undefined) rendererCombo.currentIndex = o.gr
             if (o.ba !== undefined) blurAlgorithmCombo.currentIndex = o.ba
             else if (o.blurAlgorithm !== undefined) blurAlgorithmCombo.currentIndex = o.blurAlgorithm
             if (o.br !== undefined) blurRadiusField.value = o.br
@@ -220,6 +265,32 @@ KCMUtils.SimpleKCM {
 
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
+
+        // ── Live preview (every tab) ─────────────────────────────────────
+        GlassPreview {
+            id: glassPreview
+            Layout.fillWidth: true
+            textMode: root.previewText
+            shapes: root.previewShapes
+            solid: !root.glassBackdropActive
+            renderer: rendererCombo.currentIndex
+            appearance: appearanceCombo.currentIndex
+            cornerRadius: radiusField.value
+            roundness: roundnessField.value / 10
+            refractThickness: thicknessField.value
+            refractIOR: iorField.value / 100
+            refractScale: scaleField.value
+            tintAlpha: root.showTint ? tintField.value / 100 : 0
+            chromaStrength: chromaField.value / 100
+            specStrength: specField.value / 100
+            rimDepth: rimDepthField.value / 100
+            vibrancy: rendererCombo.currentIndex === 1 ? 0 : vibrancyField.value / 100
+            blurRadius: blurRadiusField.value
+            blurAlgorithm: blurAlgorithmCombo.currentIndex
+            realtimeRefraction: realtimeCheck.checked
+            blurOnly: tabBar.currentIndex === 2 && blurOnlyCheck.checked
+            widgetState: root._previewState
+        }
 
         // ── Style ─────────────────────────────────────────────────────────
         Kirigami.FormLayout {
@@ -368,8 +439,24 @@ KCMUtils.SimpleKCM {
                 twinFormLayouts: [styleForm, shareForm, blurForm]
 
                 QQC2.ComboBox {
+                    id: rendererCombo
+                    Kirigami.FormData.label: i18n("Rendering:")
+                    model: [i18nc("glass rendering", "Modern"),
+                            i18nc("glass rendering", "Classic")]
+                }
+
+                QQC2.Label {
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 18
+                    wrapMode: Text.WordWrap
+                    opacity: 0.75
+                    text: rendererCombo.currentIndex === 1
+                        ? i18n("The softer glass from earlier versions, with a rounded edge and a corner highlight.")
+                        : i18n("A bevelled edge that bends the backdrop, with a thin highlight along the rim.")
+                }
+
+                QQC2.ComboBox {
                     id: presetCombo
-                    Kirigami.FormData.label: i18n("Material:")
+                    Kirigami.FormData.label: i18n("Material Presets:")
                     model: [i18nc("glass preset", "Clear"), i18nc("glass preset", "Regular"),
                             i18nc("glass preset", "Frosted"), i18nc("glass preset", "Tinted"),
                             i18nc("glass preset", "Custom")]
@@ -441,7 +528,7 @@ KCMUtils.SimpleKCM {
 
                 SliderField {
                     id: rimDepthField
-                    visible: glassAdvancedButton.checked
+                    visible: glassAdvancedButton.checked && rendererCombo.currentIndex === 0
                     Kirigami.FormData.label: i18n("Edge depth:")
                     from: 0; to: 100; stepSize: 5
                     format: (v) => i18nc("percentage", "%1%", v)
@@ -449,7 +536,7 @@ KCMUtils.SimpleKCM {
 
                 SliderField {
                     id: vibrancyField
-                    visible: glassAdvancedButton.checked
+                    visible: glassAdvancedButton.checked && rendererCombo.currentIndex === 0
                     Kirigami.FormData.label: i18n("Vibrancy:")
                     from: 0; to: 100; stepSize: 5
                     format: (v) => i18nc("percentage", "%1%", v)
@@ -461,6 +548,27 @@ KCMUtils.SimpleKCM {
                     icon.name: "edit-reset"
                     text: i18n("Reset glass settings")
                     onClicked: root._applyPreset(root._regularPreset)
+                }
+            }
+
+            // A tip, apart from the settings it mentions.
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: Kirigami.Units.largeSpacing
+                spacing: Kirigami.Units.smallSpacing
+                opacity: 0.75
+
+                Kirigami.Icon {
+                    Layout.alignment: Qt.AlignTop
+                    implicitWidth: Kirigami.Units.iconSizes.small
+                    implicitHeight: Kirigami.Units.iconSizes.small
+                    source: "starred-symbolic"
+                }
+                QQC2.Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    font: Kirigami.Theme.smallFont
+                    text: i18n("Modern rendering with the Tinted preset comes closest to the macOS 27 widgets.")
                 }
             }
         }
@@ -489,6 +597,12 @@ KCMUtils.SimpleKCM {
                     Kirigami.FormData.label: i18n("Blur radius:")
                     from: 0; to: 100
                     format: (v) => v === 0 ? i18n("Off") : i18nc("pixels", "%1 px", v)
+                }
+
+                QQC2.CheckBox {
+                    id: blurOnlyCheck
+                    Kirigami.FormData.label: i18n("Preview:")
+                    text: i18n("Show only the blur")
                 }
 
                 QQC2.ComboBox {

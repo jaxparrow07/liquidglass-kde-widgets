@@ -66,7 +66,20 @@ Item {
     // coverage gradient -> normal on tight inner curves).
     readonly property real _sdfBlurPx: Math.max(5.0, glass.refractThickness * 0.8)
 
+    // Rendering: 0 = Modern, 1 = Classic (the look before macOS 27). Only
+    // the final shader changes; the blur is the same.
+    property int renderer: 0
+
+    // Refract this item instead of the desktop wallpaper. The settings preview
+    // uses it; widgets leave it null.
+    property Item backdropSource: null
+
+    // Reports this glass's geometry and a wallpaper snapshot to the settings
+    // preview, so it can draw the glass exactly as here.
+    GlassPreviewSync { glass: glass }
+
     readonly property var wallpaperItem: {
+        if (backdropSource) return backdropSource
         const c = Plasmoid.containment
         if (!c) return null
         const w = c.wallpaperGraphicsObject
@@ -343,7 +356,9 @@ Item {
         id: glassShader
         anchors.fill: parent
         visible: true
-        fragmentShader: Qt.resolvedUrl("shaders/liquidglasstext.frag.qsb")
+        fragmentShader: glass.renderer === 1
+            ? Qt.resolvedUrl("shaders/liquidglasstext_classic.frag.qsb")
+            : Qt.resolvedUrl("shaders/liquidglasstext.frag.qsb")
 
         property variant backdrop: glass._blurActive ? backdropBlur.texture : wallpaperTex
         property variant sdfTex: sdfTexSrc

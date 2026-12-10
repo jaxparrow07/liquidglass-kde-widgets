@@ -67,7 +67,20 @@ Item {
 
     property vector4d overlayDarken: Qt.vector4d(0, 0, 0, 0)
 
+    // Rendering: 0 = Modern, 1 = Classic (the look before macOS 27). Only
+    // the final shader changes; the blur is the same.
+    property int renderer: 0
+
+    // Refract this item instead of the desktop wallpaper. The settings preview
+    // uses it; widgets leave it null.
+    property Item backdropSource: null
+
+    // Reports this glass's geometry and a wallpaper snapshot to the settings
+    // preview, so it can draw the glass exactly as here.
+    GlassPreviewSync { glass: glass }
+
     readonly property var wallpaperItem: {
+        if (backdropSource) return backdropSource
         const c = Plasmoid.containment
         if (!c) return null
         const w = c.wallpaperGraphicsObject
@@ -425,7 +438,9 @@ Item {
         id: glassShader
         anchors.fill: parent
         visible: glass.solidMode || glass.active
-        fragmentShader: Qt.resolvedUrl("shaders/liquidglass.frag.qsb")
+        fragmentShader: glass.renderer === 1
+            ? Qt.resolvedUrl("shaders/liquidglass_classic.frag.qsb")
+            : Qt.resolvedUrl("shaders/liquidglass.frag.qsb")
 
         property variant backdrop: glass._blurActive
             ? backdropBlur.texture : wallpaperTex

@@ -43,9 +43,15 @@ The glass follows **macOS 27**: a thick slab with a rounded bevel, not a flat sh
   else about the material moves.
 - **Dark and light glass** balance the rim automatically from the tint colour (light glass gets a
   weaker outline and a stronger highlight). Don't pass per-appearance rim values from widgets.
-- **Presets** (Appearance → Glass → Material) run from clear to tinted: Clear, Regular, Frosted,
-  Tinted. Regular is the widget's own `main.xml` defaults; any other combination shows as Custom.
+- **Presets** (Appearance → Glass → Material Presets) run from clear to tinted: Clear, Regular, Frosted,
+  Tinted. Regular is the widget's own `main.xml` defaults: Clear's glass with the widget's blur
+  on top. Any other combination shows as Custom.
   A new glass setting must be added to the presets.
+- **Classic** (Appearance → Glass → Rendering) keeps the material from before macOS 27: a rounded
+  edge and a corner highlight, without the layered rim or vibrancy. It's an option for people who
+  prefer it; new design work targets the Modern rendering.
+- **Closest to macOS 27:** the Modern rendering with the Tinted preset is the nearest match to the
+  macOS 27 widgets. Use it when comparing against Apple's screenshots.
 
 ## Color tokens
 
@@ -137,9 +143,9 @@ Rules:
   - card spacing `height * 0.025`
 - Cards: height ≈ `fontSize * 2.8`, radius ≈ `height * 0.25`. Event/category cards get a 3 px
   left pill (`radius: 1.5`); preset cards don't.
-- Glass defaults (calendar's `main.xml`, the **Regular** preset): corner radius 100, roundness
-  7.5, tint 18 %, edge thickness 28, refraction 100 %, index 1.50, colour fringing 20 %, edge
-  highlight 75 %, edge depth 60 %, vibrancy 40 %, blur radius 12. Keep these unless the macOS
+- Glass defaults (calendar's `main.xml`, the **Regular** preset): corner radius 20, roundness
+  2.0, tint 15 %, edge thickness 29, refraction 130 %, index 2.05, colour fringing 29 %, edge
+  highlight 65 %, edge depth 50 %, vibrancy 25 %, blur radius 12. Keep these unless the macOS
   original clearly differs.
 - In panels, use a compact representation and cap the popup corner radius at 20. See
   [AGENTS.md](AGENTS.md#compact-panel-representation).

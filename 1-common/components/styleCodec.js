@@ -16,6 +16,7 @@ const KEYS = {
     ss: "specStrengthPct",
     rd: "rimDepthPct",
     vb: "vibrancyPct",
+    gr: "glassRenderer",
     ba: "blurAlgorithm",
     br: "blurRadiusPx",
     rr: "realtimeRefraction",
