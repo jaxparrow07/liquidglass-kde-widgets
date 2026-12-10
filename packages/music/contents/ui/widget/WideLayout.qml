@@ -1,4 +1,5 @@
 import QtQuick
+import "../components"
 import QtQuick.Layouts
 
 Item {
@@ -6,7 +7,6 @@ Item {
 
     required property QtObject colors
     property string fontFamily: ""
-    property string fontFamilyThin: ""
     property string track: ""
     property string artist: ""
     property string albumArt: ""
@@ -39,6 +39,8 @@ Item {
     signal retryLyrics()
     signal toggleLyrics()
 
+    MacOSType { id: type; family: layout.fontFamily; base: Math.max(9, Math.round(layout._s * 0.059)) }
+
     readonly property real _m: Math.round(height * 0.08)
     readonly property real _s: height
 
@@ -66,8 +68,7 @@ Item {
                 fillColor: layout.accentColor
                 trackColor: layout.colors.foreground
                 timeLabelColor: layout.colors.foreground
-                fontFamily: layout.fontFamily
-                fontSize: Math.max(9, Math.round(layout._s * 0.046))
+                timeFont: type.micro
                 formatTime: layout.formatTime
                 onSeek: function(pos) { layout.seek(pos) }
             }
@@ -117,9 +118,7 @@ Item {
                                 width: parent.width
                                 height: Math.round(layout._s * 0.09) + 4
                                 text: layout.track || "Not Playing"
-                                fontSize: Math.max(11, Math.round(layout._s * 0.081))
-                                fontWeight: Font.DemiBold
-                                fontFamily: layout.fontFamily
+                                textFont: type.mediaTitle
                                 textColor: layout.colors.foreground
                                 horizontalAlignment: Text.AlignHCenter
                             }
@@ -129,9 +128,7 @@ Item {
                                 width: parent.width
                                 height: Math.max(11, Math.round(layout._s * 0.059)) + 4
                                 text: layout.artist || "—"
-                                fontSize: Math.max(9, Math.round(layout._s * 0.059))
-                                fontWeight: Font.Medium
-                                fontFamily: layout.fontFamily
+                                textFont: type.mediaArtist
                                 textColor: layout.colors.foreground
                                 textOpacity: 0.55
                                 horizontalAlignment: Text.AlignHCenter
@@ -200,9 +197,7 @@ Item {
             height: Math.max(18, Math.round(layout._s * 0.065))
             visible: layout.lyricsActive && layout.showTrackTitleInLyrics && layout.track !== ""
             text: layout.track
-            fontSize: Math.max(12, Math.round(layout._s * 0.06))
-            fontWeight: Font.DemiBold
-            fontFamily: layout.fontFamily
+            textFont: type.strong
             textColor: layout.colors.foreground
             horizontalAlignment: Text.AlignHCenter
         }
@@ -257,9 +252,7 @@ Item {
             Text {
                 text: i18n("Lyrics")
                 color: "#ffffff"
-                font.pixelSize: Math.max(8, Math.round(layout._s * 0.05))
-                font.weight: Font.Medium
-                font.family: layout.fontFamily
+                font: type.micro
                 anchors.verticalCenter: parent.verticalCenter
             }
         }

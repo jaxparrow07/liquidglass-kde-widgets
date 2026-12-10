@@ -14,15 +14,14 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCMUtils
+import "../components/links.js" as Links
 
 KCMUtils.AbstractKCM {
     id: root
 
     property alias cfg_firstDayOfWeek: firstDayCombo.currentIndex
     property alias cfg_eventLookaheadDays: lookaheadCombo.currentIndex
-    property alias cfg_autoFontSize: autoFontCheck.checked
-    property alias cfg_gridFontSize: gridFontSpin.value
-    property alias cfg_eventFontSize: eventFontSpin.value
+    property alias cfg_useAkonadiHelper: helperCheck.checked
 
     // StringList — Plasma config passes this as a JS array.
     property var cfg_enabledCalendarPlugins: []
@@ -98,7 +97,7 @@ KCMUtils.AbstractKCM {
                 QQC2.ComboBox {
                     id: lookaheadCombo
                     Kirigami.FormData.label: i18n("Show events for:")
-                    model: [i18n("7 days"), i18n("14 days"), i18n("30 days"), i18n("60 days")]
+                    model: [i18n("This week"), i18n("2 weeks"), i18n("Current month")]
                 }
 
                 // One checkbox per row, label on the first only (KDE style).
@@ -120,7 +119,8 @@ KCMUtils.AbstractKCM {
                 }
 
                 QQC2.Label {
-                    Layout.preferredWidth: Kirigami.Units.gridUnit * 18
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: Kirigami.Units.gridUnit * 30
                     wrapMode: Text.WordWrap
                     opacity: 0.75
                     text: pimCheck.checked
@@ -130,34 +130,25 @@ KCMUtils.AbstractKCM {
 
                 Kirigami.Separator {
                     Kirigami.FormData.isSection: true
-                    Kirigami.FormData.label: i18n("Text size")
+                    Kirigami.FormData.label: i18n("Extra event details")
+                }
+
+                // Set apart on purpose: this is the one option that reads more
+                // than KDE gives a widget, so the warning and the privacy
+                // notice are one message, above the checkbox.
+                Kirigami.InlineMessage {
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: Kirigami.Units.gridUnit * 30
+                    visible: true
+                    type: Kirigami.MessageType.Warning
+                    text: i18n("This reads more than KDE shares with widgets. Plasma only gives a widget an event's title, time and description. To show participants, location and account, this option runs a small Python 3 script that reads your events straight from Akonadi's local database (SQLite, PIM Events only).<br><br>Privacy: it only reads your calendar, on this computer. It doesn't change anything, keep a copy or send anything over the network. You can read all of it on <a href=\"%1\">GitHub</a>.", Links.akonadiHelper)
+                    onLinkActivated: link => Qt.openUrlExternally(link)
                 }
 
                 QQC2.CheckBox {
-                    id: autoFontCheck
-                    Kirigami.FormData.label: i18n("Scaling:")
-                    text: i18n("Scale text with widget size")
-                }
-
-                QQC2.Label {
-                    Layout.preferredWidth: Kirigami.Units.gridUnit * 18
-                    wrapMode: Text.WordWrap
-                    opacity: 0.75
-                    text: i18n("With scaling off, making the widget taller shows more events instead of larger text.")
-                }
-
-                QQC2.SpinBox {
-                    id: gridFontSpin
-                    Kirigami.FormData.label: i18n("Calendar grid (px):")
-                    from: 8; to: 48; stepSize: 1
-                    enabled: !autoFontCheck.checked
-                }
-
-                QQC2.SpinBox {
-                    id: eventFontSpin
-                    Kirigami.FormData.label: i18n("Event list (px):")
-                    from: 8; to: 48; stepSize: 1
-                    enabled: !autoFontCheck.checked
+                    id: helperCheck
+                    text: i18n("Show participants, location and account")
+                    enabled: pimCheck.checked
                 }
             }
         }

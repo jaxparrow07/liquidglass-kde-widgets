@@ -44,6 +44,7 @@ PlasmoidItem {
     }
 
     FontLoader { id: sfText; source: Qt.resolvedUrl("../fonts/sf_pro_display_regular.otf") }
+    FontLoader { id: sfBold; source: Qt.resolvedUrl("../fonts/sf_pro_display_bold.otf") }
 
     // ── Photo list ───────────────────────────────────────────────────────
     readonly property string folderPath: plasmoid.configuration.folder !== ""
@@ -124,6 +125,8 @@ PlasmoidItem {
         Layout.minimumHeight: 160
 
         readonly property real labelSize: Math.max(10, Math.round(Math.min(full.height, 350) * 0.066))
+
+        MacOSType { id: type; family: sfText.name; base: full.labelSize }
 
         StyleFade { styleColors: colors; duration: plasmoid.configuration.styleFadeMs }
 
@@ -246,9 +249,7 @@ PlasmoidItem {
                 wrapMode: Text.WordWrap
                 color: colors.foreground
                 opacity: colors.photosPlaceholderOpacity
-                font.family: sfText.name
-                font.weight: Font.Bold
-                font.pixelSize: full.labelSize
+                font: type.strong
                 lineHeight: 0.95
                 text: i18n("Photos will appear here when they are finished processing")
             }
@@ -307,8 +308,7 @@ PlasmoidItem {
                 wrapMode: Text.WordWrap
                 color: colors.photosHintText
                 opacity: colors.photosHintTextOpacity
-                font.family: sfText.name
-                font.pixelSize: Math.round(full.labelSize * 0.85)
+                font: type.caption
                 text: i18n("Click again to open")
             }
         }

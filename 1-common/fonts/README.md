@@ -17,3 +17,11 @@ screenshot of Apple's World Clock widget.
 
 Rebuild it from a newer SF Pro download with `make_clock_font.py` (the usage
 is at the top of the script).
+
+## sf_pro_display_*.otf
+
+SF Pro Display in the weights the type tokens (`1-common/components/MacOSType.qml`)
+use: Regular, Medium and Bold. Light and Thin are only for the timer's digits. A
+package symlinks and loads only the weights it draws. Qt picks the face from the
+family name and `font.weight`, so Medium and Bold have to be loaded for the
+tokens to render the same on a machine without SF Pro installed.

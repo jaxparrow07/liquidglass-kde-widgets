@@ -60,6 +60,8 @@ PlasmoidItem {
         Layout.minimumWidth: 160
         Layout.minimumHeight: 160
 
+        ClockType { id: clockType }
+
         StyleFade { styleColors: colors; duration: plasmoid.configuration.styleFadeMs }
 
         LiquidGlass {
@@ -117,12 +119,12 @@ PlasmoidItem {
             // for the widest digits, the time stays inside the ticks (which
             // end 0.08 in from the edge); "21:22" comes out 0.36 tall, near
             // Apple's 0.37.
-            fontPixelSize: Math.min(full.width, full.height) * 0.434 / 0.7206
+            fontPixelSize: Math.min(full.width, full.height) * clockType.timeHeight / 0.7206
             availableWidth: Math.max(40, full.width - 2 * Math.min(full.width, full.height) * 0.075)
             hour: root.hourDisplay
             use24Hour: root.use24Hour
             minute: root.minute
-            digitOpacity: colors.isGlass ? 0.85 : 1.0
+            digitOpacity: colors.clockNumeralOpacity
             textColor: colors.foreground
         }
 
@@ -135,10 +137,10 @@ PlasmoidItem {
         // sf_pro_clock.ttf: caps are 0.7046 em, the ascent 0.9521 em and the
         // descent 0.2412 em, which turn those into Text anchors.
         readonly property real _annoSide: Math.min(full.width, full.height)
-        readonly property real _annoFont: Math.max(8, _annoSide * 0.064 / 0.7046)
+        readonly property real _annoFont: Math.max(8, _annoSide * clockType.annotationCap / 0.7046)
         readonly property real _annoTop: _annoSide * 0.135 - _annoFont * (0.9521 - 0.7046)
         readonly property real _annoBottom: _annoSide * 0.132 - _annoFont * 0.2412
-        readonly property real _annoOpacity: (colors.isGlass ? 0.55 : 1.0) * 0.55
+        readonly property real _annoOpacity: colors.clockAnnotationOpacity
 
         Text {
             id: codeLabel
@@ -148,7 +150,7 @@ PlasmoidItem {
             text: root._e ? root._e.code : ""
             font.family: root.timeFontFamily
             font.pixelSize: full._annoFont
-            font.weight: Font.Medium
+            font.weight: clockType.weight
             color: colors.foreground
             opacity: full._annoOpacity
         }
@@ -160,7 +162,7 @@ PlasmoidItem {
             text: root._e ? root._e.offsetLabel : ""
             font.family: root.timeFontFamily
             font.pixelSize: full._annoFont
-            font.weight: Font.Medium
+            font.weight: clockType.weight
             color: colors.foreground
             opacity: full._annoOpacity
         }
@@ -168,12 +170,12 @@ PlasmoidItem {
         Binding {
             target: codeLabel
             property: "font.variableAxes"
-            value: ({ "wght": 510, "wdth": 100 })
+            value: ({ "wght": clockType.annotationWeight, "wdth": clockType.annotationWidth })
         }
         Binding {
             target: offsetLabel
             property: "font.variableAxes"
-            value: ({ "wght": 510, "wdth": 100 })
+            value: ({ "wght": clockType.annotationWeight, "wdth": clockType.annotationWidth })
         }
     }
 }

@@ -116,6 +116,8 @@ Rules:
 - `cardBackgroundOpacity`: resting opacity (0.10 dark, 0.08 light).
 - `cardHoverOpacity`: hovered (0.17 dark, 0.14 light).
 - `cardPressOpacity`: pressed (0.22 dark, 0.20 light).
+- `eventCardTintOpacity`: the wash behind an event card, in the event's own colour (0.16 dark, 0.12 light).
+- `eventCardHoverOpacity` / `eventCardPressOpacity`: the same wash hovered and pressed (0.23 / 0.30 dark, 0.18 / 0.24 light).
 
 ### Action tokens (timer and similar buttons)
 - `countdownText`: white on dark glass, orange `#FF8B00` otherwise.
@@ -126,22 +128,76 @@ Rules:
 
 ## Typography
 
+Like colors, type comes from tokens. **Never write `font.pixelSize` or `font.weight` for widget
+text**: pick a role.
+
+### Fonts
+
 - Use the bundled fonts in `1-common/fonts/`, symlinked into each package's `contents/fonts/`
   (only the files that package uses):
-  - **SF Pro Display** (Regular / Light / Thin): default UI and large numerals.
-  - **SF Pro Rounded**: analog and city clock faces.
-  - **SF Pro, thin and condensed**: digital time readouts, through
-    `1-common/components/CondensedNumber.qml`. It uses the installed variable `SF Pro` when
-    present, else the bundled SF Pro Display Thin. Use tabular figures (`tnum`) for a live time,
-    so its size doesn't change as the digits do.
+  - **SF Pro Display** (Regular / Medium / Bold): UI text, through `MacOSType`. Light and Thin are
+    only for large numerals such as the timer's digits.
+  - **SF Pro Rounded**: analog and city clock faces, through `ClockType`.
+  - **SF Pro Clock** (`sf_pro_clock.ttf`, condensed, variable): digital time readouts, through
+    `1-common/components/CondensedNumber.qml`. Use tabular figures (`tnum`) for a live time, so its
+    size doesn't change as the digits do.
   - **iOS lock-screen faces** (`ios_*`): glass-text clock only.
+- Load every weight a widget draws (`FontLoader` for the Medium and Bold files too): Qt picks the
+  face from the family name and `font.weight`, and without the file a user who lacks SF Pro gets
+  Regular or a faked bold.
 - Don't add a new font unless the macOS original uses something none of these cover. If you do,
   add it to `1-common/fonts/` and check its license first (see the README's third-party assets
   section).
 - Size text from the widget's size (usually `height`, or `min(width, height)` for square faces),
   never as fixed pixel sizes, so the widget scales with resizing.
-- Keep a clear hierarchy: one dominant element (time, temperature, track title), then secondary
-  labels with `labelSecondary` / reduced opacity.
+
+### Text tokens (`MacOSType.qml`)
+
+One instance per text size; `base` is the body size in px (the widget's own, from its height),
+`compact` is the small square layout. Each role is a ready `font` value:
+
+```qml
+MacOSType { id: type; family: sfRegular.name; base: full.labelSize }
+Text { font: type.title }
+Text { font: type.body; opacity: type.tertiary }
+```
+
+| Role | × base | Weight | Use |
+|---|---|---|---|
+| `hero` | 3.1 (compact 4.0) | Regular | the one big figure: a temperature |
+| `title` | 1.25 (compact 1.44) | Medium | the widget's own name: a city |
+| `headline` | 1.15 | Medium | a heading over a line of detail |
+| `section` | 1.12, tracked | Regular | a list's section header |
+| `stat` | 1.1 | Bold | a small figure that carries weight: high / low |
+| `body` | 1.0 | Regular | running text, dates, forecast, event titles |
+| `label` | 1.0 | Medium | day names |
+| `strong` | 1.0 | Bold | condition, H / L, a title in a list |
+| `caption` | 0.9 | Regular | detail beside body text: an event's time |
+| `micro` | 0.8 | Regular | marks beside a figure, small time labels |
+| `overline` | 1.0, tracked | Regular | month name over a grid |
+| `mediaTitle` / `mediaArtist` | 1.37 / 1.0 | Bold / Medium | now playing |
+
+- Hierarchy is weight plus opacity on the same foreground, not extra sizes: `emphasis` 0.85,
+  `secondary` 0.70, `tertiary` 0.55, `quaternary` 0.45 (weekends, empty states).
+- `type.regular` / `medium` / `bold` are the raw weights, for components that take a weight and size
+  separately (the timer's picker).
+- Only the hero and the title are larger than the body. If a widget needs another size, it is
+  probably a role that is missing here; add it rather than writing a number.
+- A widget with more than one text size makes more than one instance (calendar: grid and events;
+  weather: small, big and wide layouts).
+
+### Clock tokens (`ClockType.qml`)
+
+- **Dial clocks** (SF Pro Rounded Medium): `numeral` (0.17 of the face radius), `numeralLarge` (0.238),
+  `annotation` (0.16, the city code and offset inside the dial), `cityName` / `cityDetail` (0.13 and
+  0.9 × that of a grid cell's face).
+- **Digital clocks**: `timeWeight` / `timeWidth` / `timeHeight` and `annotationWeight` / `annotationWidth` /
+  `annotationCap`, the numbers fitted to Apple's widgets. Variable axes can't go through `Qt.font`, so they
+  are handed to `font.variableAxes` with a `Binding`.
+- Opacities are colour tokens: `clockNumeralOpacity`, `clockHandOpacity`, `clockAnnotationOpacity`.
+- Not tokenised, on purpose: the compact panel label (sized from the panel's height), `TodayBadge`'s canvas
+  text (a canvas takes a font string), the timer's Thin digits and picker (sized from the drum they sit on), the music lyrics (sized by the user's setting), and the glass-text
+  clock (the user picks the font).
 
 ## Layout and sizing
 
@@ -154,6 +210,12 @@ Rules:
   - card spacing `height * 0.025`
 - Cards: height ≈ `fontSize * 2.8`, radius ≈ `height * 0.25`. Event/category cards get a 3 px
   left pill (`radius: 1.5`); preset cards don't.
+- Event cards (calendar) are taller (`fontSize * 3.3`, to stack a start and end time) and take their
+  colour from the event: pill, title (Medium, wrapping to two lines) and times (Regular, with a small AM/PM) all in that colour,
+  on a wash of the same colour made transparent (`eventCardTintOpacity`), so it reads the same over
+  glass and solid.
+  Clicking one opens a details sheet in place of the list (title, date, time range and the event's
+  description); a tap anywhere on it closes it.
 - Glass defaults (calendar's `main.xml`, the **Regular** preset): corner radius 36, roundness
   3.0, tint 15 %, edge thickness 29, refraction 130 %, index 2.05, colour fringing 29 %, edge
   highlight 65 %, edge depth 50 %, vibrancy 25 %, blur radius 12. Keep these unless the macOS
@@ -189,6 +251,7 @@ What a visual change is reviewed against. The pull request template links here.
 - [ ] Matches a macOS / iOS reference (attach it to the PR).
 - [ ] Looks right in Glass Dark, Glass Light, Solid Dark, Solid Light, and the fallback.
 - [ ] Every color comes from a `MacOSColors` token, and none is hardcoded.
+- [ ] Every font comes from a `MacOSType` / `ClockType` role: no raw `font.pixelSize` or `font.weight`.
 - [ ] Text and spacing scale from the widget size, and resizing doesn't jump.
 - [ ] Wide (2:1) and panel layouts work, if the widget supports them.
 - [ ] Idle CPU/GPU is flat: no always-on animation or polling.

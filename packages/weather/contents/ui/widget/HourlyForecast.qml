@@ -8,15 +8,14 @@ Item {
     property color textColor: "#ffffff"
     property color secondaryTextColor: "#ffffff"
     property real secondaryOpacity: 0.65
-    property string fontFamily: ""
-    property real baseFontSize: 12
+    // The widget's MacOSType `body` font.
+    property font bodyFont
     property real horizontalPadding: 0
     // 0 = from the row's height (the panel's look); else this many px.
     property real iconPx: 0
     // 0 = from the row's height; else this many px between time, icon and temperature.
     property real gapPx: 0
 
-    readonly property real _fontSize: baseFontSize * 1.0
     readonly property real _innerWidth: Math.max(0, hf.width - hf.horizontalPadding * 2)
 
     // The columns are evenly spaced (centre to centre) and the first and last
@@ -57,9 +56,7 @@ Item {
                 text: slot ? slot.displayTime : "--"
                 color: hf.secondaryTextColor
                 opacity: hf.secondaryOpacity
-                font.family: hf.fontFamily
-                font.pixelSize: hf._fontSize
-                font.weight: Font.Regular
+                font: hf.bodyFont
             }
 
             WeatherIcon {
@@ -78,9 +75,7 @@ Item {
                 }
                 color: hf.textColor
                 opacity: slot && slot.isSunEvent ? hf.secondaryOpacity : 1.0
-                font.family: hf.fontFamily
-                font.pixelSize: hf._fontSize
-                font.weight: Font.Regular
+                font: hf.bodyFont
             }
         }
     }

@@ -23,8 +23,9 @@ PlasmoidItem {
 
     Plasmoid.contextualActions: [refreshAction].concat(commonActions.list)
 
-    FontLoader { id: sfLight;   source: Qt.resolvedUrl("../fonts/SF-Pro-Display-Light.otf") }
     FontLoader { id: sfRegular; source: Qt.resolvedUrl("../fonts/sf_pro_display_regular.otf") }
+    FontLoader { id: sfMedium;  source: Qt.resolvedUrl("../fonts/sf_pro_display_medium.otf") }
+    FontLoader { id: sfBold;    source: Qt.resolvedUrl("../fonts/sf_pro_display_bold.otf") }
 
     WeatherData {
         id: weatherData
@@ -134,6 +135,9 @@ PlasmoidItem {
 
         readonly property real _labelSize: Math.max(10, Math.round(Math.min(full.height, 500) * 0.034))
         readonly property real _smallLabel: Math.max(9, Math.round(full._labelSize * 0.85))
+        MacOSType { id: type;  family: sfRegular.name; base: full._labelSize }
+        MacOSType { id: small; family: sfRegular.name; base: full._smallLabel }
+
         readonly property color _fg: Kirigami.Theme.textColor
         readonly property color _fgSec: Kirigami.Theme.disabledTextColor
 
@@ -160,16 +164,12 @@ PlasmoidItem {
 
                     PlasmaComponents.Label {
                         text: weatherData.cityName || weatherData.location
-                        font.family: sfRegular.name
-                        font.pixelSize: Math.round(full._labelSize * 1.15)
-                        font.weight: Font.Medium
+                        font: type.title
                     }
 
                     PlasmaComponents.Label {
                         text: weatherData.currentTemp + "°"
-                        font.family: sfLight.name
-                        font.pixelSize: Math.round(full._labelSize * 3.5)
-                        font.weight: Font.Thin
+                        font: type.hero
                     }
                 }
 
@@ -188,18 +188,14 @@ PlasmoidItem {
                     PlasmaComponents.Label {
                         anchors.right: parent.right
                         text: weatherData.condition
-                        font.family: sfRegular.name
-                        font.pixelSize: full._labelSize
-                        font.weight: Font.Medium
+                        font: type.strong
                     }
 
                     PlasmaComponents.Label {
                         anchors.right: parent.right
                         text: "H:" + weatherData.highTemp + "°  L:" + weatherData.lowTemp + "°"
-                        opacity: 0.60
-                        font.family: sfRegular.name
-                        font.pixelSize: full._labelSize
-                        font.weight: Font.Medium
+                        opacity: type.secondary
+                        font: type.strong
                     }
                 }
             }
@@ -223,9 +219,8 @@ PlasmoidItem {
                 iconSet: "mono-light"
                 textColor: full._fg
                 secondaryTextColor: full._fg
-                secondaryOpacity: 0.60
-                fontFamily: sfRegular.name
-                baseFontSize: full._smallLabel
+                secondaryOpacity: small.secondary
+                bodyFont: small.body
             }
 
             Kirigami.Separator {
@@ -248,11 +243,11 @@ PlasmoidItem {
                 iconSet: "mono-light"
                 textColor: full._fg
                 secondaryColor: full._fg
-                secondaryOpacity: 0.60
+                secondaryOpacity: small.secondary
                 rangeBarBg: Qt.rgba(full._fgSec.r, full._fgSec.g, full._fgSec.b, 0.20)
                 rangeBarFill: Qt.rgba(full._fg.r, full._fg.g, full._fg.b, 0.50)
-                fontFamily: sfRegular.name
-                fontSize: full._smallLabel
+                bodyFont: small.body
+                labelFont: small.label
                 iconNameForCode: function(code, night) { return weatherData.iconNameForCode(code, night) }
             }
         }

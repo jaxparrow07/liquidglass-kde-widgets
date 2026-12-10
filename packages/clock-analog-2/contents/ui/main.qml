@@ -248,7 +248,7 @@ PlasmoidItem {
 
                     const handColor = Qt.rgba(
                         colors.foreground.r, colors.foreground.g, colors.foreground.b,
-                        colors.isGlass ? 0.92 : 1.0
+                        colors.clockHandOpacity
                     )
 
                     const tickW   = r * 0.020

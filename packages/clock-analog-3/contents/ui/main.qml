@@ -108,7 +108,7 @@ PlasmoidItem {
             tickColor: colors.foreground
             // Minor (non-hour) ticks stay faint; hour markers match the numerals.
             baseOpacity: colors.isGlass ? 0.24 : 0.30
-            hourOpacity: colors.isGlass ? 0.85 : 1.0
+            hourOpacity: colors.clockNumeralOpacity
             // Hour-tick inner tips form a circle ~15% larger than clock-analog's hour hand
             // (~0.608r), so circleR ≈ 0.699r of the full widget's min-side / 2.
             hourCircleRadiusFrac: 0.699
@@ -127,6 +127,8 @@ PlasmoidItem {
 
             // Quarter numerals: 12, 3, 6, 9. The 12/6 (vertical) sit deeper
             // inward to clear the longer vertical hour lines.
+            ClockType { id: faceType; family: sfProRounded.name; radius: face.r }
+
             Repeater {
                 model: [{ num: 12, pos: 0 }, { num: 3, pos: 3 }, { num: 6, pos: 6 }, { num: 9, pos: 9 }]
 
@@ -141,12 +143,9 @@ PlasmoidItem {
                     x: face.cx + Math.sin(angle) * dist - width  / 2
                     y: face.cy - Math.cos(angle) * dist - height / 2
                     text: num.toString()
-                    font.family: sfProRounded.name
-                    // 40% larger than clock-analog's r*0.17
-                    font.pixelSize: Math.max(10, face.r * 0.238)
-                    font.weight: Font.Medium
+                    font: faceType.numeralLarge
                     color: colors.foreground
-                    opacity: colors.isGlass ? 0.85 : 1.0
+                    opacity: colors.clockNumeralOpacity
                 }
             }
 
@@ -203,7 +202,7 @@ PlasmoidItem {
 
                     const handColor = Qt.rgba(
                         colors.foreground.r, colors.foreground.g, colors.foreground.b,
-                        colors.isGlass ? 0.92 : 1.0
+                        colors.clockHandOpacity
                     )
 
                     const tickW   = r * 0.020

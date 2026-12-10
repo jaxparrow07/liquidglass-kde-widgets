@@ -1,4 +1,5 @@
 import QtQuick
+import "../components"
 import QtQuick.Layouts
 import QtQuick.Effects
 
@@ -9,7 +10,6 @@ Item {
     property real cornerRadius: 24
     property real roundness: 7.5
     property string fontFamily: ""
-    property string fontFamilyThin: ""
     property string track: ""
     property string artist: ""
     property string albumArt: ""
@@ -26,6 +26,8 @@ Item {
     signal nextTrack()
     signal previousTrack()
     signal seek(real positionUs)
+
+    MacOSType { id: type; family: layout.fontFamily; base: Math.max(9, Math.round(layout._s * 0.0494)) }
 
     readonly property real _m: Math.round(Math.min(width, height) * 0.08)
     readonly property real _s: Math.min(width, height)
@@ -184,9 +186,7 @@ Item {
                 width: parent.width
                 height: Math.round(layout._s * 0.0735) + 4
                 text: layout.track || "Not Playing"
-                fontSize: Math.max(13, Math.round(layout._s * 0.0683))
-                fontWeight: Font.DemiBold
-                fontFamily: layout.fontFamily
+                textFont: type.mediaTitle
                 textColor: layout.colors.foreground
                 horizontalAlignment: Text.AlignHCenter
             }
@@ -195,9 +195,7 @@ Item {
                 width: parent.width
                 height: Math.max(13, Math.round(layout._s * 0.0504)) + 4
                 text: layout.artist || "—"
-                fontSize: Math.max(9, Math.round(layout._s * 0.0494))
-                fontWeight: Font.Medium
-                fontFamily: layout.fontFamily
+                textFont: type.mediaArtist
                 textColor: layout.colors.foreground
                 textOpacity: 0.55
                 horizontalAlignment: Text.AlignHCenter

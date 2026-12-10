@@ -71,6 +71,8 @@ PlasmoidItem {
         Layout.minimumWidth: 160
         Layout.minimumHeight: 160
 
+        ClockType { id: clockType }
+
         StyleFade { styleColors: colors; duration: plasmoid.configuration.styleFadeMs }
 
         LiquidGlass {
@@ -144,12 +146,12 @@ PlasmoidItem {
             // for the widest digits, the time stays inside the ticks (which
             // end 0.08 in from the edge); "21:22" comes out 0.36 tall, near
             // Apple's 0.37.
-            fontPixelSize: Math.min(full.width, full.height) * 0.434 / 0.7206
+            fontPixelSize: Math.min(full.width, full.height) * clockType.timeHeight / 0.7206
             availableWidth: Math.max(40, full.width - 2 * Math.min(full.width, full.height) * 0.075)
             hour: root.hourDisplay
             use24Hour: root.use24Hour
             minute: root.minute
-            digitOpacity: colors.isGlass ? 0.85 : 1.0
+            digitOpacity: colors.clockNumeralOpacity
             textColor: colors.foreground
         }
     }

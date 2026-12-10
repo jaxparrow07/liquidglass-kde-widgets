@@ -73,6 +73,7 @@ Widgets follow a consistent shape — look at `packages/calendar/contents/ui/mai
 
 - `PlasmoidItem { Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground; preferredRepresentation: fullRepresentation }` — the glass IS the background.
 - `MacOSColors { id: colors; styleMode: plasmoid.configuration.styleMode; appearance: plasmoid.configuration.appearance }` — semantic color/opacity tokens. Use `colors.foreground`, `colors.cardBackground`, etc.; never hardcode colors or branch on `colors.isGlass` / `colors.isLight` inline.
+- `MacOSType { id: type; family: sfRegular.name; base: full.labelSize }` — typography tokens (`type.title`, `type.body`, `type.strong`, … and the opacities `type.secondary`, `type.tertiary`). **Never write `font.pixelSize` / `font.weight` for widget text**; use a role (`font: type.body`), and add a role in `1-common/components/MacOSType.qml` (and `DESIGN.md`) if one is missing. Clock faces use `ClockType`. Components that draw text take a `font` property (`titleFont`, `bodyFont`, …), not family and size. Load every weight used (`sf_pro_display_medium.otf` / `_bold.otf`) or users without SF Pro get a fake one. Exceptions are listed in `DESIGN.md`.
 - Standard glass property bindings in every main.qml (cornerRadius, roundnessX10/10, refractThickness, refractIORx100/100, refractScale, tintAlphaPct/100, chromaStrengthPct/100, specStrengthPct/100, rimDepthPct/100, vibrancyPct/100, highlightStyle, highlightWidthPct/100, realtimeRefraction). Config stores fractional values scaled by 100 (or 10 for roundness) because kcfg entries are Int.
 - Plasmoid config lives in `contents/config/main.xml` (kcfg) + `contents/config/config.qml` (ConfigModel) + `contents/ui/config/*.qml` pages (`cfg_*` alias properties). They must agree entry-by-entry.
 - **Glass presets** live in `GlassAppearancePage.qml` (`_presets`). They aren't stored in config: the combo shows whichever preset the current values match, and Regular is built from the widget's `cfg_*Default` values.
@@ -136,7 +137,7 @@ Right-click entries come from `Plasmoid.contextualActions`. Every `main.qml` ins
 If the widget is meant to be contributed here, see the [contribution policy](#new-widget-contributions-policy-tell-the-user) above first, and follow `DESIGN.md`.
 
 1. Copy `packages/calendar/` as a template, rename, edit `metadata.json` (`KPlugin.Id`, `Name`, `Description`, `Version`).
-2. Symlink `LiquidGlass.qml`, `BackdropBlur.qml`, `ResumeWatcher.qml`, `GlassPreviewSync.qml`, `MacOSColors.qml`, and the `shaders` directory from `1-common/components/` into `contents/ui/components/` (use relative paths — check an existing package for exact depth).
+2. Symlink `LiquidGlass.qml`, `BackdropBlur.qml`, `ResumeWatcher.qml`, `GlassPreviewSync.qml`, `MacOSColors.qml`, `MacOSType.qml` (`ClockType.qml` for a clock), and the `shaders` directory from `1-common/components/` into `contents/ui/components/` (use relative paths — check an existing package for exact depth).
 3. Symlink fonts from `1-common/fonts/` into `contents/fonts/` for each font you actually use.
 4. Mirror `contents/config/main.xml` and `contents/config/config.qml` from an existing package; symlink `ConfigAppearance.qml`, `GlassAppearancePage.qml`, `SliderField.qml` and `GlassPreview.qml` from `1-common/config/` into `contents/ui/config/`; drop the entries you don't need (e.g. `firstDayOfWeek` is calendar-only).
 5. `./install.sh <name>` to register with `kpackagetool6`.
@@ -179,7 +180,7 @@ Item { id: rightPanel; width: isWide ? full.height : full.width; anchors.right: 
 - `leftPanel` should have `clip: true` to prevent content overflow.
 
 **Card component pattern (`widget/XxxCard.qml`):**
-- Thin cards with compact padding. Height ≈ `fontSize * 2.8`, radius ≈ `height * 0.25`.
+- Thin cards with compact padding. Height ≈ `fontSize * 2.8` (calendar event cards: `3.3`, see DESIGN.md), radius ≈ `height * 0.25`.
 - Background: use `colors.cardBackground` (color) + `colors.cardBackgroundOpacity` (real) — automatically resolves to white-on-dark or black-on-light. Pass these as properties; never branch on `isGlass`/`isLight` inside a card component.
 - Hover/press opacity: use `colors.cardHoverOpacity` and `colors.cardPressOpacity` tokens.
 - Left vertical pill tag (3 px wide, `radius: 1.5`, height = card inner height, colored per entry) for event/category cards. Preset cards omit the pill.
@@ -217,17 +218,16 @@ The calendar widget reads live events from KDE's calendar system and groups them
 - `DaysModel` (not directly creatable) — call `daysModel.setPluginsManager(manager)` once on `Component.onCompleted`. Then `daysModel.eventsForDate(date)` returns a `QVariantList` of `EventDataDecorator` objects. The `agendaUpdated(date)` signal fires when event data for a date changes.
 - `EventDataDecorator` properties: `title` (string), `startDateTime` (QDateTime), `endDateTime` (QDateTime), `isAllDay` (bool), `isMinor` (bool), `eventColor` (string, may be empty), `description` (string), `eventType` (string).
 
-**Multi-month lookahead:** A single `Calendar` backend only holds data for one displayed month. The calendar widget uses **three backends** (current, next, and month-after-next) to cover up to a 90-day lookahead:
+**Month boundary:** A single `Calendar` backend only holds data for one displayed month. The calendar widget uses **two backends** (current and next month). The list reaches at most the end of the current month, plus the rest of this week if the week runs into the next month:
 
 ```qml
 PlasmaCalendar.Calendar { id: calendarBackend; ... Component.onCompleted: daysModel.setPluginsManager(eventPluginsManager) }
 PlasmaCalendar.Calendar { id: nextMonthBackend; ... Component.onCompleted: { daysModel.setPluginsManager(eventPluginsManager); goToYearAndMonth(...) } }
-PlasmaCalendar.Calendar { id: thirdMonthBackend; ... Component.onCompleted: { daysModel.setPluginsManager(eventPluginsManager); goToYearAndMonth(...) } }
 ```
 
 Call `goToYearAndMonth(year, 1basedMonth)` — note month is 1-based, opposite of JS `Date.getMonth()`.
 
-**Event collection:** `_doRebuildEventsModel()` iterates dates from today through the lookahead end, calls `daysModel.eventsForDate(date)` on the backend whose displayed month matches the date, deduplicates multi-day events by `title + startDateTime.getTime()`, sorts all-day events before timed events, and groups results into three buckets: today, this week (after today), upcoming (beyond this week).
+**Event collection:** `_doRebuildEventsModel()` iterates dates from today through the end of the chosen range, calls `daysModel.eventsForDate(date)` on the backend whose displayed month matches the date, deduplicates multi-day events by `title + startDateTime.getTime()`, sorts all-day events before timed events, and groups results into three buckets: today, this week (after today), upcoming (beyond this week).
 
 **Debounce:** Multiple `agendaUpdated` signals fire in rapid succession when plugins load. Use an 80ms debounce Timer to coalesce them before calling `_doRebuildEventsModel()`.
 
@@ -239,10 +239,23 @@ Three files must stay in sync (see `contents/config/main.xml`, `contents/ui/conf
 
 | Entry | Type | Default | Meaning |
 |---|---|---|---|
-| `eventLookaheadDays` | Int | `2` | Index into `[7, 14, 30, 60]` preset days array |
+| `eventLookaheadDays` | Int | `2` | How far the list reaches: `0` this week, `1` 2 weeks, `2` the current month (the old 7 / 14 / 30 / 60 days at the same indexes; anything else is the month) |
 | `enabledCalendarPlugins` | StringList | `pimevents,holidaysevents` | Plugin IDs to load |
+| `useAkonadiHelper` | Bool | `false` | Run the optional details helper (see below) |
 
 `enabledCalendarPlugins` is a `StringList` kcfg type but QML stores/reads it as a JS array via `plasmoid.configuration.enabledCalendarPlugins`. In `ConfigCalendar.qml` it's bridged with a `cfg_` string property and helper functions that split/join on commas.
+
+### Optional details helper (participants, location, account)
+
+`EventDataDecorator` has no attendees, organizer, location, conference link or account, and no id to look them up by. Merkuro/KOrganizer keep the whole event, as iCalendar text, in Akonadi's database, so `1-common/helpers/akonadi_events.py` (Python 3 stdlib only, symlinked into `contents/helpers/`) reads it from there:
+
+- **Off by default** (`useAkonadiHelper`, General tab, under "Extra event details", where a warning says it reads more than KDE shares with widgets and a privacy notice links to this script on GitHub via `links.js`'s `akonadiHelper`; keep both accurate when the script changes). Nothing runs and nothing changes when it is off. Needs `python3` and Akonadi's **SQLite** backend (`Driver=QSQLITE` in `~/.config/akonadi/akonadiserverrc`, the default now); with MySQL it reports `unsupported-backend`, and the sheet says so.
+- **Read only.** The database is opened `mode=ro`; nothing is written, cached or sent. Resource account names come from `~/.config/akonadi_<resource>rc` (`Account=`, the Google address) or the agent's name.
+- **Run:** `python3 akonadi_events.py --from <ms> --to <ms>` prints one JSON object (`{ok, events}` or `{ok: false, error}`, always exit 0). The widget starts it through the same `executable` DataSource engine as the launcher actions, from the rebuild debounce, and rebuilds the model when it answers.
+- **Matching:** the plugin's occurrences and the helper's events share no id, so `_matchDetails()` matches by title plus the same start, or for a repeating event the same time of day. A repeating event comes back once, not expanded.
+- **Video-call link:** KDE's Google resource keeps the Meet link in `X-KDE-LIBKGAPI-EventHangoutLink`, not the description (so without the helper no Join button appears for those). The helper also reads `CONFERENCE`, `X-GOOGLE-CONFERENCE` and the Microsoft meeting properties.
+- Holidays and astronomical events are not in Akonadi, so they never get details.
+- To read more fields, extend `to_record()` in the script and the `detailsJson` row field in `main.qml`; keep the script free of non-stdlib imports.
 
 ### Event colors
 
@@ -261,9 +274,11 @@ If `eventType` is unrecognised, `colors.accent` (#0a84ff) is used. Collection co
 
 - **"Events today"** — `startDate == today`. `timeLabel` = `Qt.formatDateTime(ev.startDateTime, "h:mm AP")` or `"All day"`.
 - **"This week"** — after today, before start of next week. `timeLabel` = `Qt.formatDateTime(d, "ddd d")` (e.g. "Wed 7").
-- **"Upcoming"** — beyond this week, within lookahead. `timeLabel` = `Qt.formatDateTime(d, "MMM d")` (e.g. "May 15").
+- **"Upcoming"** — beyond this week, within the chosen range, and never past the end of the current month. `timeLabel` = `Qt.formatDateTime(d, "MMM d")` (e.g. "May 15").
 - **Empty state** — when `eventsModel.count === 0`, show `"No upcoming events"` centered in `leftPanel` at 45% opacity.
 - Section headers that are not the first item get extra `topPadding` to visually separate groups.
+- **Clicking an event card** opens a details sheet over the left panel (`full.detail`, a copy of the model row, set by `showEvent(index)`): title, date, time range and `description`. The list fades out while it is open and a tap anywhere closes it. The calendar API gives no event id, so a click cannot open that event in Merkuro or KOrganizer.
+- **Event kinds and meetings** come from the shared `1-common/components/eventInfo.js` (a `.pragma library`, symlinked into `components/` and imported as `EventInfo`), so any widget that shows events classifies them the same way: `findMeeting(description)` finds a Zoom / Google Meet / Teams / Webex / Jitsi / GoTo / Whereby / FaceTime link, `kind(ev)` returns `meeting`, `birthday`, `anniversary`, `holiday`, `task`, `journal` or `event`, and `linkify(text)` turns a description into escaped rich text with clickable http(s) links. The library returns ids only; the calendar translates the labels ("Meeting on %1", "Birthday", …). To support another service or kind, add it there, not in a widget. The sheet shows the kind under the title and a "Join" button for a meeting.
 
 ### Plugin config pages (collection picker)
 

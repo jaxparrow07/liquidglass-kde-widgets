@@ -1,4 +1,5 @@
 import QtQuick
+import "../components"
 import QtQuick.Layouts
 
 Item {
@@ -6,7 +7,6 @@ Item {
 
     required property QtObject colors
     property string fontFamily: ""
-    property string fontFamilyThin: ""
     property string track: ""
     property string artist: ""
     property string albumArt: ""
@@ -38,6 +38,8 @@ Item {
     signal seek(real positionUs)
     signal toggleLyrics()
     signal retryLyrics()
+
+    MacOSType { id: type; family: layout.fontFamily; base: Math.max(9, Math.round(layout._s * 0.05)) }
 
     readonly property real _m: Math.round(width * 0.08)
     readonly property real _s: width
@@ -96,9 +98,7 @@ Item {
                     width: parent.width
                     height: Math.round(layout._s * 0.08) + 4
                     text: layout.track || "Not Playing"
-                    fontSize: Math.max(11, Math.round(layout._s * 0.065))
-                    fontWeight: Font.DemiBold
-                    fontFamily: layout.fontFamily
+                    textFont: type.mediaTitle
                     textColor: layout.colors.foreground
                 }
 
@@ -106,9 +106,7 @@ Item {
                     width: parent.width
                     height: Math.max(10, Math.round(layout._s * 0.055)) + 4
                     text: layout.artist || "—"
-                    fontSize: Math.max(9, Math.round(layout._s * 0.05))
-                    fontWeight: Font.Medium
-                    fontFamily: layout.fontFamily
+                    textFont: type.mediaArtist
                     textColor: layout.colors.foreground
                     textOpacity: 0.55
                 }
@@ -125,8 +123,7 @@ Item {
                 fillColor: layout.accentColor
                 trackColor: layout.colors.foreground
                 timeLabelColor: layout.colors.foreground
-                fontFamily: layout.fontFamily
-                fontSize: Math.max(8, Math.round(layout._s * 0.038))
+                timeFont: type.micro
                 formatTime: layout.formatTime
                 onSeek: function(pos) { layout.seek(pos) }
             }
@@ -158,9 +155,7 @@ Item {
                 height: Math.max(16, Math.round(layout._s * 0.07))
                 visible: layout.lyricsActive && layout.showTrackTitleInLyrics && layout.track !== ""
                 text: layout.track
-                fontSize: Math.max(12, Math.round(layout._s * 0.055))
-                fontWeight: Font.DemiBold
-                fontFamily: layout.fontFamily
+                textFont: type.strong
                 textColor: layout.colors.foreground
                 horizontalAlignment: Text.AlignHCenter
             }
@@ -220,9 +215,7 @@ Item {
                 Text {
                     text: i18n("Lyrics")
                     color: "#ffffff"
-                    font.pixelSize: Math.max(7, Math.round(layout._s * 0.038))
-                    font.weight: Font.Medium
-                    font.family: layout.fontFamily
+                    font: type.micro
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }

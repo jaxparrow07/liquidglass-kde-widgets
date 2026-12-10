@@ -83,8 +83,9 @@ PlasmoidItem {
     }
     readonly property var colorTokens: colors
 
-    FontLoader { id: sfThin;    source: Qt.resolvedUrl("../fonts/sf_pro_display_thin.otf") }
     FontLoader { id: sfRegular; source: Qt.resolvedUrl("../fonts/sf_pro_display_regular.otf") }
+    FontLoader { id: sfMedium;  source: Qt.resolvedUrl("../fonts/sf_pro_display_medium.otf") }
+    FontLoader { id: sfBold;    source: Qt.resolvedUrl("../fonts/sf_pro_display_bold.otf") }
     // ── MPRIS ─────────────────────────────────────────────────────────────
 
     Mpris.Mpris2Model { id: mpris2Model }
@@ -608,7 +609,6 @@ PlasmoidItem {
                 cornerRadius: plasmoid.configuration.cornerRadius
                 roundness: plasmoid.configuration.roundnessX10 / 10
                 fontFamily: sfRegular.name
-                fontFamilyThin: sfThin.name
                 track: root.track
                 artist: root.artist
                 albumArt: root.albumArt
@@ -647,7 +647,6 @@ PlasmoidItem {
                 lyricsInactiveOpacity: plasmoid.configuration.lyricsInactiveOpacity / 100
                 lyricsFontSizeFactor: plasmoid.configuration.lyricsFontSizeTall / 1000
                 fontFamily: sfRegular.name
-                fontFamilyThin: sfThin.name
                 track: root.track
                 artist: root.artist
                 albumArt: root.albumArt
@@ -687,7 +686,6 @@ PlasmoidItem {
                 lyricsInactiveOpacity: plasmoid.configuration.lyricsInactiveOpacity / 100
                 lyricsFontSizeFactor: plasmoid.configuration.lyricsFontSizeWide / 1000
                 fontFamily: sfRegular.name
-                fontFamilyThin: sfThin.name
                 track: root.track
                 artist: root.artist
                 albumArt: root.albumArt
@@ -716,7 +714,6 @@ PlasmoidItem {
                 cornerRadius: plasmoid.configuration.cornerRadius
                 flipDirection: root._flipDirection
                 fontFamily: sfRegular.name
-                fontFamilyThin: sfThin.name
                 track: root.track
                 artist: root.artist
                 albumArt: root.albumArt

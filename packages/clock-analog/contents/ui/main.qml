@@ -197,6 +197,8 @@ PlasmoidItem {
             }
 
             // --- Hour numbers ---
+            ClockType { id: faceType; family: sfProRounded.name; radius: face.r }
+
             Repeater {
                 model: 12
 
@@ -209,11 +211,9 @@ PlasmoidItem {
                     x: face.cx + Math.sin(angle) * dist - width  / 2
                     y: face.cy - Math.cos(angle) * dist - height / 2
                     text: num.toString()
-                    font.family: sfProRounded.name
-                    font.pixelSize: Math.max(8, face.r * 0.17)
-                    font.weight: Font.Medium
+                    font: faceType.numeral
                     color: colors.foreground
-                    opacity: colors.isGlass ? 0.85 : 1.0
+                    opacity: colors.clockNumeralOpacity
                 }
             }
 
@@ -267,7 +267,7 @@ PlasmoidItem {
 
                     const handColor = Qt.rgba(
                         colors.foreground.r, colors.foreground.g, colors.foreground.b,
-                        colors.isGlass ? 0.92 : 1.0
+                        colors.clockHandOpacity
                     )
 
                     const tickW   = r * 0.020

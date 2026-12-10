@@ -217,7 +217,7 @@ Item {
         opacity: 0.45
         font.family: root.labelFontFamily !== "" ? root.labelFontFamily : root.fontFamily
         font.pixelSize: root._itemHeight * 0.52
-        font.weight: Font.Regular
+        font.weight: Font.Normal
         renderType: Text.NativeRendering
     }
 }

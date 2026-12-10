@@ -4,11 +4,9 @@ Item {
     id: marquee
 
     property string text: ""
-    property real fontSize: 14
-    property bool bold: false
-    property int fontWeight: bold ? Font.DemiBold : Font.Regular
+    // From the widget's MacOSType (mediaTitle, mediaArtist, strong).
+    property font textFont
     property color textColor: "#ffffff"
-    property string fontFamily: ""
     property real textOpacity: 1.0
     property int scrollSpeed: 45
     property int initialPause: 5000
@@ -32,9 +30,7 @@ Item {
         id: label
         text: marquee.text
         textFormat: Text.PlainText
-        font.pixelSize: marquee.fontSize
-        font.weight: marquee.fontWeight
-        font.family: marquee.fontFamily
+        font: marquee.textFont
         color: marquee.textColor
         opacity: marquee.textOpacity
         elide: needsScrolling ? Text.ElideNone : Text.ElideRight

@@ -32,8 +32,9 @@ Item {
     readonly property string minuteText: minute < 10 ? "0" + minute : String(minute)
 
     // Weight and width, shared by the digits and the width probe.
-    readonly property real digitWeight: 520
-    readonly property real digitFontWidth: 45
+    ClockType { id: clockType }
+    readonly property real digitWeight: clockType.timeWeight
+    readonly property real digitFontWidth: clockType.timeWidth
 
     // sf_pro_clock.ttf at that weight and width, in em: the digits' height
     // (overshoot included), how far below the top of a Text line they start,

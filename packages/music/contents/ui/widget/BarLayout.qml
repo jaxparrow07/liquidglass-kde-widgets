@@ -1,4 +1,5 @@
 import QtQuick
+import "../components"
 import QtQuick.Layouts
 
 Item {
@@ -6,7 +7,6 @@ Item {
 
     required property QtObject colors
     property string fontFamily: ""
-    property string fontFamilyThin: ""
     property string track: ""
     property string artist: ""
     property string albumArt: ""
@@ -26,6 +26,8 @@ Item {
     signal nextTrack()
     signal previousTrack()
     signal seek(real positionUs)
+
+    MacOSType { id: type; family: layout.fontFamily; base: Math.max(6, Math.round(layout._h * 0.14)) }
 
     readonly property real _h: height
     readonly property real _pad: Math.round(_h * 0.12)
@@ -66,9 +68,7 @@ Item {
                 width: parent.width
                 height: Math.round(layout._h * 0.26) + 2
                 text: layout.track || "Not Playing"
-                fontSize: Math.max(8, Math.round(layout._h * 0.19))
-                fontWeight: Font.DemiBold
-                fontFamily: layout.fontFamily
+                textFont: type.mediaTitle
                 textColor: layout.colors.foreground
                 scrollEnabled: false
             }
@@ -77,9 +77,7 @@ Item {
                 width: parent.width
                 height: Math.max(8, Math.round(layout._h * 0.15)) + 2
                 text: layout.artist || "—"
-                fontSize: Math.max(6, Math.round(layout._h * 0.14))
-                fontWeight: Font.Medium
-                fontFamily: layout.fontFamily
+                textFont: type.mediaArtist
                 textColor: layout.colors.foreground
                 textOpacity: 0.55
                 scrollEnabled: false

@@ -12,8 +12,12 @@ Item {
     property real secondaryOpacity: 0.65
     property color rangeBarBg: Qt.rgba(1, 1, 1, 0.12)
     property color rangeBarFill: Qt.rgba(1, 1, 1, 0.50)
-    property string fontFamily: ""
-    property real fontSize: 12
+    // Fonts from the widget's MacOSType: `body` for the figures, `label` for
+    // the day names. fontSize is only what the row height and the icon and
+    // range bar are sized from.
+    property font bodyFont
+    property font labelFont
+    readonly property real fontSize: bodyFont.pixelSize
     property real rowSpacing: Math.round(df.height * 0.02)
     property bool centerContentVertically: false
     // 0 = from the row and text size (the panel's look); else this many px.
@@ -53,9 +57,7 @@ Item {
                     width: parent.width * 0.13
                     text: entry ? entry.day : "--"
                     color: df.textColor
-                    font.family: df.fontFamily
-                    font.pixelSize: df.fontSize
-                    font.weight: Font.Medium
+                    font: df.labelFont
                 }
 
                 WeatherIcon {
@@ -77,8 +79,7 @@ Item {
                     text: entry ? entry.low + "°" : "--"
                     color: df.secondaryColor
                     opacity: df.secondaryOpacity
-                    font.family: df.fontFamily
-                    font.pixelSize: df.fontSize
+                    font: df.bodyFont
                     horizontalAlignment: Text.AlignRight
                 }
 
@@ -120,8 +121,7 @@ Item {
                     width: parent.width * 0.08
                     text: entry ? entry.high + "°" : "--"
                     color: df.textColor
-                    font.family: df.fontFamily
-                    font.pixelSize: df.fontSize
+                    font: df.bodyFont
                     horizontalAlignment: Text.AlignLeft
                 }
             }

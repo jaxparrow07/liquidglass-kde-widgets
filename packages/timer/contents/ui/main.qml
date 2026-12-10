@@ -41,6 +41,7 @@ PlasmoidItem {
 
     FontLoader { id: sfThin;    source: Qt.resolvedUrl("../fonts/sf_pro_display_thin.otf") }
     FontLoader { id: sfRegular; source: Qt.resolvedUrl("../fonts/sf_pro_display_regular.otf") }
+    FontLoader { id: sfMedium;  source: Qt.resolvedUrl("../fonts/sf_pro_display_medium.otf") }
 
     // ── State ─────────────────────────────────────────────────────────────
     // 0 = IDLE, 1 = RUNNING, 2 = PAUSED, 3 = FINISHED
@@ -306,6 +307,9 @@ PlasmoidItem {
             solidColorBottom: colors.solidBackgroundBottom
         }
 
+        // Preset list text (and the weight the pickers use).
+        MacOSType { id: cardType; family: sfRegular.name; base: leftPanel._cardSize }
+
         // ── Left panel: Presets (wide mode only) ──────────────────────────
         Item {
             id: leftPanel
@@ -334,11 +338,8 @@ PlasmoidItem {
                 }
                 text: i18n("Presets")
                 color: colors.foreground
-                font.family: sfRegular.name
-                font.pixelSize: Math.max(10, Math.round(full.height * 0.058))
-                font.weight: Font.Regular
-                opacity: 0.55
-                font.letterSpacing: 0.5
+                font: cardType.section
+                opacity: cardType.tertiary
             }
 
             ListView {
@@ -362,8 +363,7 @@ PlasmoidItem {
                     label: model.label
                     pillColor: model.pillColor
                     textColor: colors.foreground
-                    fontFamily: sfRegular.name
-                    fontSize: leftPanel._cardSize
+                    textFont: cardType.body
                     cardBg: colors.cardBackground
                     cardBgOpacity: colors.cardBackgroundOpacity
                     cardHoverOpacity: colors.cardHoverOpacity
@@ -419,7 +419,7 @@ PlasmoidItem {
                     labelFontFamily: sfRegular.name
                     textColor: colors.foreground
                     separatorColor: colors.foreground
-                    fontWeight: Font.Medium
+                    fontWeight: cardType.medium
                     fontSizeScale: 0.82
                     height: pickerArea.height * 0.86
                     width: full._minSide * 0.22
@@ -434,7 +434,7 @@ PlasmoidItem {
                     labelFontFamily: sfRegular.name
                     textColor: colors.foreground
                     separatorColor: colors.foreground
-                    fontWeight: Font.Medium
+                    fontWeight: cardType.medium
                     fontSizeScale: 0.82
                     height: pickerArea.height * 0.86
                     width: full._minSide * 0.22

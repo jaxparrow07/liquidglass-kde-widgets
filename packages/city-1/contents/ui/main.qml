@@ -134,24 +134,22 @@ PlasmoidItem {
                 discColor: colors.isGlass ? Qt.rgba(1, 1, 1, 0.20)
                                           : (root._realLight ? "#ffffff" : "#343436")
                 markColor: colors.foreground
-                numeralOpacity:   colors.isGlass ? 0.85 : 1.0
-                handOpacity:      colors.isGlass ? 0.92 : 1.0
+                numeralOpacity:   colors.clockNumeralOpacity
+                handOpacity:      colors.clockHandOpacity
             }
 
             // Code above the hinge, offset (number only, e.g. "+12") below it —
             // centered as a group, same color/opacity as the dial numerals.
-            readonly property real _annoFont: Math.max(8, singleView._r * 0.16)
+            ClockType { id: singleType; family: sfProRounded.name; radius: singleView._r }
             readonly property real _annoInset: singleView._r * 0.40
             // Match City Digital's lowered annotation opacity (both modes).
-            readonly property real _annoOpacity: (colors.isGlass ? 0.55 : 1.0) * 0.55
+            readonly property real _annoOpacity: colors.clockAnnotationOpacity
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: parent.height / 2 - singleView._annoInset - height / 2
                 text: singleView.e ? singleView.e.code : ""
-                font.family: sfProRounded.name
-                font.pixelSize: singleView._annoFont
-                font.weight: Font.Medium
+                font: singleType.annotation
                 color: colors.foreground
                 opacity: singleView._annoOpacity
             }
@@ -160,9 +158,7 @@ PlasmoidItem {
                 y: parent.height / 2 + singleView._annoInset - height / 2
                 // Number only, no "HRS".
                 text: singleView.e ? singleView.e.offsetLabel.replace("HRS", "") : ""
-                font.family: sfProRounded.name
-                font.pixelSize: singleView._annoFont
-                font.weight: Font.Medium
+                font: singleType.annotation
                 color: colors.foreground
                 opacity: singleView._annoOpacity
             }
@@ -240,17 +236,17 @@ PlasmoidItem {
                             handOpacity: 0.92
                         }
 
+ClockType { id: cellType; family: sfProRounded.name; radius: 0; cell: cell.faceSize }
+
                         // City code INSIDE the face, toward the TOP (same edge
                         // margin the bottom placement used), code only.
                         Text {
                             anchors.horizontalCenter: gridFace.horizontalCenter
                             y: gridFace.y + cell.faceSize * 0.30 - height / 2
                             text: cell.modelData.code
-                            font.family: sfProRounded.name
-                            font.pixelSize: Math.max(7, cell.faceSize * 0.13)
-                            font.weight: Font.Medium
+                            font: cellType.cityName
                             color: full._markColor(cell.modelData.isDay)
-                            opacity: (colors.isGlass ? 0.55 : 1.0) * 0.55
+                            opacity: colors.clockAnnotationOpacity
                         }
 
                         // Wide (4x2) only: NAME + day word + offset below the face.
@@ -263,7 +259,8 @@ PlasmoidItem {
                             anchors.right: parent.right
                             height: fullContentHeight
                             mode: "full"
-                            fontFamily: sfProRounded.name
+                            nameFont: cellType.cityName
+                            detailFont: cellType.cityDetail
                             code: cell.modelData.code
                             // Prefer the user's typed label; it already falls
                             // back to the resolved city name when left blank.
@@ -273,7 +270,6 @@ PlasmoidItem {
                             textColor: colors.foreground
                             primaryOpacity:   1.0
                             secondaryOpacity: colors.isGlass ? 0.85 : 0.6
-                            baseFontSize: Math.max(8, cell.faceSize * 0.13)
                         }
                     }
                 }

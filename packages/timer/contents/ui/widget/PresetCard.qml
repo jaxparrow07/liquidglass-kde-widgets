@@ -6,8 +6,9 @@ Item {
     property string label: ""
     property color pillColor: "#4ECDC4"
     property color textColor: "#ffffff"
-    property string fontFamily: ""
-    property real fontSize: 11
+    // The widget's MacOSType `body` font.
+    property font textFont
+    readonly property real fontSize: textFont.pixelSize
     property color cardBg: "#ffffff"
     property real cardBgOpacity: 0.10
     property real cardHoverOpacity: 0.17
@@ -40,8 +41,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: card.label
         color: card.textColor
-        font.family: card.fontFamily
-        font.pixelSize: card.fontSize
+        font: card.textFont
     }
 
     MouseArea {

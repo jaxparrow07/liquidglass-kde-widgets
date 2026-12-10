@@ -5,6 +5,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.workspace.calendar 2.0 as PlasmaCalendar
 import org.kde.plasma.plasma5support as P5Support
 import "components"
+import "components/eventInfo.js" as EventInfo
 import "widget"
 
 PlasmoidItem {
@@ -22,6 +23,86 @@ PlasmoidItem {
         connectedSources: []
         onNewData: (source, data) => disconnectSource(source)
         function run(cmd) { connectSource(cmd) }
+    }
+
+    // ── Optional details (participants, location, account) ────────────────
+    // Plasma's calendar API doesn't pass these on, so when the user turns it
+    // on, a small Python script (1-common/helpers/akonadi_events.py) reads
+    // them from Akonadi's database. Its events are matched to the ones the
+    // plugin gives us by title and time; nothing changes when it is off.
+    readonly property bool useHelper: plasmoid.configuration.useAkonadiHelper
+    // "" when it works (or is off); else why not: "python", "unsupported-backend",
+    // "no-database" or "failed".
+    property string helperError: ""
+    property var _helperByTitle: ({})
+    property int _helperRun: 0
+    readonly property string _helperPath:
+        Qt.resolvedUrl("../helpers/akonadi_events.py").toString().replace(/^file:\/\//, "")
+
+    P5Support.DataSource {
+        id: helperSource
+        engine: "executable"
+        connectedSources: []
+        onNewData: (source, data) => {
+            disconnectSource(source);
+            root._helperDone(data);
+        }
+    }
+
+    onUseHelperChanged: {
+        _refreshHelper();
+        _scheduleRebuildEvents();
+    }
+
+    function _refreshHelper() {
+        if (!useHelper) {
+            helperError = "";
+            _helperByTitle = ({});
+            return;
+        }
+        var from = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+        // The counter keeps each run a new command, so the engine runs it again.
+        helperSource.connectSource("python3 '" + _helperPath.replace(/'/g, "'\\''")
+            + "' --from " + from + " --to " + (from + 45 * 86400000) + " #" + (++_helperRun));
+    }
+
+    function _helperDone(data) {
+        var res = null;
+        try { res = JSON.parse(data["stdout"] || ""); } catch (e) { res = null; }
+        var byTitle = {};
+        if (!res) {
+            helperError = data["exit code"] === 127 ? "python" : "failed";
+        } else if (!res.ok) {
+            helperError = res.error;
+        } else {
+            helperError = "";
+            for (var i = 0; i < res.events.length; i++) {
+                var k = res.events[i].title.trim().toLowerCase();
+                (byTitle[k] = byTitle[k] || []).push(res.events[i]);
+            }
+        }
+        _helperByTitle = byTitle;
+        _doRebuildEventsModel();
+    }
+
+    // The helper's record for one of the plugin's events: the same title and
+    // the same start, or, for a repeating event, the same time of day.
+    function _matchDetails(ev) {
+        var list = _helperByTitle[(ev.title || "").trim().toLowerCase()];
+        if (!list) return null;
+        var t = ev.startDateTime.getTime();
+        var recurring = null;
+        for (var i = 0; i < list.length; i++) {
+            var r = list[i];
+            if (r.start === t) return r;
+            if (r.recurring && !recurring) {
+                var a = new Date(r.start), b = ev.startDateTime;
+                if (r.allDay ? ev.isAllDay
+                             : (a.getHours() === b.getHours() && a.getMinutes() === b.getMinutes()))
+                    recurring = r;
+            }
+        }
+        return recurring;
     }
 
     PlasmaCore.Action {
@@ -147,13 +228,15 @@ PlasmoidItem {
         midnightTimer.start();
     }
 
-    // --- Event lookahead preset ---
-    readonly property var _lookaheadPresets: [7, 14, 30, 60]
-    readonly property int effectiveLookahead: {
+    // --- How far the event list reaches ---
+    // 0 = this week, 1 = 2 weeks, 2 = the current month. The entry used to be
+    // 7 / 14 / 30 / 60 days at the same indexes, so a saved choice keeps its
+    // meaning; anything else (the old 60 days) is the month.
+    readonly property int eventRange: {
         var idx = plasmoid.configuration.eventLookaheadDays;
-        return (idx >= 0 && idx < _lookaheadPresets.length) ? _lookaheadPresets[idx] : 30;
+        return (idx >= 0 && idx <= 2) ? idx : 2;
     }
-    onEffectiveLookaheadChanged: _scheduleRebuildEvents()
+    onEventRangeChanged: _scheduleRebuildEvents()
 
     // --- Plasma Calendar backends ---
     PlasmaCalendar.EventPluginsManager {
@@ -178,7 +261,7 @@ PlasmoidItem {
         }
     }
 
-    // Next-month backend for lookahead spanning the month boundary
+    // Next-month backend, for a week that runs over the month boundary
     PlasmaCalendar.Calendar {
         id: nextMonthBackend
         days: 7
@@ -192,25 +275,9 @@ PlasmoidItem {
         }
     }
 
-    // Third backend: covers the month after next (for 60-day lookahead starting late in a month)
-    PlasmaCalendar.Calendar {
-        id: thirdMonthBackend
-        days: 7
-        weeks: 6
-        firstDayOfWeek: root.firstDow
-        today: root.today
-        Component.onCompleted: {
-            daysModel.setPluginsManager(eventPluginsManager);
-            var d = new Date(root.viewYear, root.viewMonth + 2, 1);
-            goToYearAndMonth(d.getFullYear(), d.getMonth() + 1);
-        }
-    }
-
     function _syncCalendarBackends() {
         var d1 = new Date(viewYear, viewMonth + 1, 1);
         nextMonthBackend.goToYearAndMonth(d1.getFullYear(), d1.getMonth() + 1);
-        var d2 = new Date(viewYear, viewMonth + 2, 1);
-        thirdMonthBackend.goToYearAndMonth(d2.getFullYear(), d2.getMonth() + 1);
     }
 
     // Pick the right DaysModel for a given date
@@ -220,7 +287,7 @@ PlasmoidItem {
         if (y === viewYear && m === viewMonth) return calendarBackend.daysModel;
         var nextD = new Date(viewYear, viewMonth + 1, 1);
         if (y === nextD.getFullYear() && m === nextD.getMonth()) return nextMonthBackend.daysModel;
-        return thirdMonthBackend.daysModel;
+        return null;
     }
 
     Connections {
@@ -231,17 +298,16 @@ PlasmoidItem {
         target: nextMonthBackend.daysModel
         function onAgendaUpdated() { root._scheduleRebuildEvents(); }
     }
-    Connections {
-        target: thirdMonthBackend.daysModel
-        function onAgendaUpdated() { root._scheduleRebuildEvents(); }
-    }
 
     // Debounce rapid re-build signals
     Timer {
         id: rebuildDebounce
         interval: 80
         repeat: false
-        onTriggered: root._doRebuildEventsModel()
+        onTriggered: {
+            root._doRebuildEventsModel();
+            root._refreshHelper();
+        }
     }
     function _scheduleRebuildEvents() {
         rebuildDebounce.restart();
@@ -268,9 +334,9 @@ PlasmoidItem {
         return tc ? tc : "#0a84ff";
     }
 
-    function _formatTime(ev) {
-        if (ev.isAllDay) return i18n("All day");
-        return Qt.formatDateTime(ev.startDateTime, "h:mm AP");
+    // A time as the card draws it: "4:30" and a small "PM" after it.
+    function _clock(dt) {
+        return { time: Qt.formatDateTime(dt, "h:mm"), suffix: Qt.formatDateTime(dt, "AP") };
     }
 
     function _formatWeekDate(d) {
@@ -281,6 +347,51 @@ PlasmoidItem {
         return Qt.formatDateTime(d, "MMM d");
     }
 
+    // The details sheet's "when" line: "All day", "4:30 PM – 4:45 PM", or both
+    // ends with their dates when the event runs past midnight.
+    function _whenLabel(ev) {
+        if (ev.isAllDay) return i18n("All day");
+        var st = ev.startDateTime, en = ev.endDateTime;
+        if (!en || en.getTime() <= st.getTime())
+            return st.toLocaleTimeString(Qt.locale(), Locale.ShortFormat);
+        var sameDay = st.getFullYear() === en.getFullYear() && st.getMonth() === en.getMonth()
+                      && st.getDate() === en.getDate();
+        if (sameDay)
+            return i18nc("time range, from start to end", "%1 – %2",
+                         st.toLocaleTimeString(Qt.locale(), Locale.ShortFormat),
+                         en.toLocaleTimeString(Qt.locale(), Locale.ShortFormat));
+        return i18nc("time range, from start to end", "%1 – %2",
+                     st.toLocaleString(Qt.locale(), Locale.ShortFormat),
+                     en.toLocaleString(Qt.locale(), Locale.ShortFormat));
+    }
+    // What the details sheet calls an event's kind; "" for a plain event.
+    function _kindLabel(kind, meetingName) {
+        switch (kind) {
+        case "meeting": return meetingName !== "" ? i18n("Meeting on %1", meetingName) : i18n("Meeting");
+        case "birthday": return i18n("Birthday");
+        case "anniversary": return i18n("Anniversary");
+        case "holiday": return i18n("Holiday");
+        case "task": return i18n("Task");
+        case "journal": return i18n("Journal entry");
+        }
+        return "";
+    }
+    function _helperErrorLabel(code) {
+        switch (code) {
+        case "python": return i18n("Details need Python 3, which isn't installed.");
+        case "unsupported-backend": return i18n("Details need Akonadi's SQLite database, and yours uses another one.");
+        case "no-database": return i18n("Akonadi's database wasn't found.");
+        }
+        return i18n("Couldn't read the calendar database.");
+    }
+    function _statusMark(status) {
+        switch (status) {
+        case "ACCEPTED": return "✓";
+        case "DECLINED": return "✕";
+        case "TENTATIVE": return "?";
+        }
+        return "–";
+    }
     function _doRebuildEventsModel() {
         eventsModel.clear();
 
@@ -301,7 +412,15 @@ PlasmoidItem {
         }
         var weekEnd = new Date(todayStart.getTime() + daysUntilNextWeek * 86400000);
 
-        var lookaheadEnd = new Date(todayStart.getTime() + effectiveLookahead * 86400000);
+        // The list's end. "This week" stops at the week's end; "2 weeks" at 14
+        // days. Upcoming (past this week) never goes beyond this month, so the
+        // month caps the other two; only the rest of this week may run into
+        // the next month (late in the month, the week can).
+        var monthEnd = new Date(todayStart.getFullYear(), todayStart.getMonth() + 1, 1);
+        var rangeEnd = eventRange === 0 ? weekEnd
+            : eventRange === 1 ? new Date(todayStart.getTime() + 14 * 86400000)
+            : monthEnd;
+        var lookaheadEnd = new Date(Math.max(weekEnd.getTime(), Math.min(rangeEnd.getTime(), monthEnd.getTime())));
 
         var todayEvents = [];
         var weekEvents = [];
@@ -310,6 +429,7 @@ PlasmoidItem {
 
         for (var d = new Date(todayStart); d < lookaheadEnd; d = new Date(d.getTime() + 86400000)) {
             var dm = _daysModelForDate(d);
+            if (!dm) continue;
             var rawEvents = dm.eventsForDate(d);
             if (!rawEvents || rawEvents.length === 0) continue;
 
@@ -330,19 +450,48 @@ PlasmoidItem {
                 if (seen[key]) continue;
                 seen[key] = true;
 
+                var det = _matchDetails(ev);
+                // The link may be a field of its own (Google's Meet link), not in the text.
+                var meeting = EventInfo.findMeeting((det ? det.meetingUrl + "\n" + det.location + "\n" : "") + ev.description);
+                if (!meeting && det && det.meetingUrl !== "")
+                    meeting = { id: "link", name: "", url: det.meetingUrl };
                 var entry = {
                     isHeader: false,
                     title: ev.title,
                     pillColor: _pillColorFor(ev),
                     isAllDay: ev.isAllDay,
-                    timeLabel: ""
+                    timeLabel: "",
+                    timeSuffix: "",
+                    endLabel: "",
+                    endSuffix: "",
+                    dateLabel: ev.startDateTime.toLocaleDateString(Qt.locale(), Locale.LongFormat),
+                    whenLabel: _whenLabel(ev),
+                    description: ev.description || "",
+                    kind: EventInfo.kind({ title: ev.title, description: ev.description, eventType: ev.eventType, meeting: meeting }),
+                    meetingName: meeting ? meeting.name : "",
+                    meetingUrl: meeting ? meeting.url : "",
+                    detailsJson: det ? JSON.stringify({ location: det.location, organizer: det.organizer,
+                                                        attendees: det.attendees, account: det.account,
+                                                        calendar: det.calendar }) : ""
                 };
 
                 var dTime = d.getTime();
                 var todayTime = todayStart.getTime();
 
                 if (dTime === todayTime) {
-                    entry.timeLabel = _formatTime(ev);
+                    if (ev.isAllDay) {
+                        entry.timeLabel = i18n("All day");
+                    } else {
+                        var st = _clock(ev.startDateTime);
+                        entry.timeLabel = st.time;
+                        entry.timeSuffix = st.suffix;
+                        // The end under the start, when the event has one.
+                        if (ev.endDateTime && ev.endDateTime.getTime() > ev.startDateTime.getTime()) {
+                            var en = _clock(ev.endDateTime);
+                            entry.endLabel = en.time;
+                            entry.endSuffix = en.suffix;
+                        }
+                    }
                     todayEvents.push(entry);
                 } else if (d < weekEnd) {
                     entry.timeLabel = _formatWeekDate(d);
@@ -355,15 +504,15 @@ PlasmoidItem {
         }
 
         if (todayEvents.length > 0) {
-            eventsModel.append({ isHeader: true, title: i18n("Events today"), pillColor: "", timeLabel: "", isAllDay: false });
+            eventsModel.append({ isHeader: true, title: i18n("Events today"), pillColor: "", timeLabel: "", timeSuffix: "", endLabel: "", endSuffix: "", dateLabel: "", whenLabel: "", description: "", kind: "", meetingName: "", meetingUrl: "", detailsJson: "", isAllDay: false });
             for (var ti = 0; ti < todayEvents.length; ti++) eventsModel.append(todayEvents[ti]);
         }
         if (weekEvents.length > 0) {
-            eventsModel.append({ isHeader: true, title: i18n("This week"), pillColor: "", timeLabel: "", isAllDay: false });
+            eventsModel.append({ isHeader: true, title: i18n("This week"), pillColor: "", timeLabel: "", timeSuffix: "", endLabel: "", endSuffix: "", dateLabel: "", whenLabel: "", description: "", kind: "", meetingName: "", meetingUrl: "", detailsJson: "", isAllDay: false });
             for (var wi = 0; wi < weekEvents.length; wi++) eventsModel.append(weekEvents[wi]);
         }
         if (upcomingEvents.length > 0) {
-            eventsModel.append({ isHeader: true, title: i18n("Upcoming"), pillColor: "", timeLabel: "", isAllDay: false });
+            eventsModel.append({ isHeader: true, title: i18n("Upcoming"), pillColor: "", timeLabel: "", timeSuffix: "", endLabel: "", endSuffix: "", dateLabel: "", whenLabel: "", description: "", kind: "", meetingName: "", meetingUrl: "", detailsJson: "", isAllDay: false });
             for (var ui = 0; ui < upcomingEvents.length; ui++) eventsModel.append(upcomingEvents[ui]);
         }
 
@@ -378,31 +527,36 @@ PlasmoidItem {
 
         readonly property bool isWide: full.width >= full.height * 2
 
-        // Type scale. Either everything grows with the widget (the original
-        // behaviour, kept as the default) or the sizes are pinned to what the
-        // user configured.
-        //
-        // Pinning is the point of the option: the event list is a ListView
-        // filling the left panel, so once its text stops growing with the
-        // widget, making the widget taller fits *more* cards instead of the
-        // same few, larger. The paddings below have to be pinned along with
-        // the text or they eat the space the extra cards would have used.
-        readonly property bool autoFont: plasmoid.configuration.autoFontSize
+        // The event whose details are open (a copy of its model row), or null.
+        property var detail: null
+        function showEvent(i) {
+            if (i < 0 || i >= eventsModel.count) return;
+            var e = eventsModel.get(i);
+            var more = e.detailsJson !== "" ? JSON.parse(e.detailsJson)
+                : { location: "", organizer: null, attendees: [], account: "", calendar: "" };
+            full.detail = { title: e.title, pill: e.pillColor, date: e.dateLabel,
+                            when: e.whenLabel, description: e.description,
+                            kindLabel: root._kindLabel(e.kind, e.meetingName),
+                            meetingName: e.meetingName, meetingUrl: e.meetingUrl,
+                            location: more.location, organizer: more.organizer,
+                            attendees: more.attendees, account: more.account,
+                            calendar: more.calendar };
+        }
+        onIsWideChanged: detail = null
 
+        // Type scale: everything grows with the widget.
         // Grid, dialogs and tooltips.
-        readonly property real labelSize: autoFont
-            ? Math.max(10, Math.round(full.height * 0.062))
-            : plasmoid.configuration.gridFontSize
+        readonly property real labelSize: Math.max(10, Math.round(full.height * 0.062))
         // Event card text.
-        readonly property real eventSize: autoFont
-            ? Math.max(10, Math.round(full.height * 0.055))
-            : plasmoid.configuration.eventFontSize
+        readonly property real eventSize: Math.max(10, Math.round(full.height * 0.055))
         // Section headers sit a touch above the card text.
         readonly property real eventHeaderSize: Math.round(full.eventSize * 1.12)
 
-        readonly property real wideGap: autoFont
-            ? Math.round(full.height * 0.04)
-            : Math.round(full.labelSize * 0.69)
+        readonly property real wideGap: Math.round(full.height * 0.04)
+
+        // Type scales: the grid's, and the event list's.
+        MacOSType { id: gridType;  family: sfRegular.name; base: full.labelSize }
+        MacOSType { id: eventType; family: sfRegular.name; base: full.eventSize }
 
         StyleFade { styleColors: colors; duration: plasmoid.configuration.styleFadeMs }
 
@@ -444,12 +598,8 @@ PlasmoidItem {
             }
 
             readonly property real _cardSize: full.eventSize
-            readonly property real _margin: full.autoFont
-                ? Math.round(full.height * 0.09)
-                : Math.round(full.eventSize * 1.73)
-            readonly property real _cardSpacing: full.autoFont
-                ? Math.round(full.height * 0.025)
-                : Math.round(full.eventSize * 0.48)
+            readonly property real _margin: Math.round(full.height * 0.09)
+            readonly property real _cardSpacing: Math.round(full.height * 0.025)
 
             // Empty state
             Text {
@@ -457,10 +607,8 @@ PlasmoidItem {
                 visible: eventsModel.count === 0
                 text: i18n("No upcoming events")
                 color: colors.foreground
-                font.family: sfRegular.name
-                font.pixelSize: full.eventHeaderSize
-                font.weight: Font.Regular
-                opacity: 0.45
+                font: eventType.section
+                opacity: eventType.quaternary
                 horizontalAlignment: Text.AlignHCenter
             }
 
@@ -477,7 +625,9 @@ PlasmoidItem {
                     rightMargin: leftPanel._margin
                     bottomMargin: leftPanel._margin
                 }
-                visible: eventsModel.count > 0
+                visible: eventsModel.count > 0 && opacity > 0
+                opacity: full.detail ? 0 : 1
+                Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                 model: eventsModel
                 spacing: leftPanel._cardSpacing
                 clip: true
@@ -498,6 +648,10 @@ PlasmoidItem {
                             } else {
                                 item.cardTitle = model.title;
                                 item.cardTime = model.timeLabel;
+                                item.cardTimeSuffix = model.timeSuffix;
+                                item.cardEnd = model.endLabel;
+                                item.cardIndex = index;
+                                item.cardEndSuffix = model.endSuffix;
                                 item.cardPill = model.pillColor;
                             }
                         }
@@ -513,11 +667,8 @@ PlasmoidItem {
 
                     text: headerTitle
                     color: colors.foreground
-                    font.family: sfRegular.name
-                    font.pixelSize: full.eventHeaderSize
-                    font.weight: Font.Regular
-                    opacity: 0.55
-                    font.letterSpacing: 0.5
+                    font: eventType.section
+                    opacity: eventType.tertiary
                     topPadding: isFirstHeader ? 0 : leftPanel._cardSpacing
                     height: Math.round(font.pixelSize * 1.4) + topPadding
                 }
@@ -528,17 +679,249 @@ PlasmoidItem {
                 EventCard {
                     property string cardTitle: ""
                     property string cardTime: ""
+                    property string cardTimeSuffix: ""
+                    property string cardEnd: ""
+                    property string cardEndSuffix: ""
                     property string cardPill: ""
+                    property int cardIndex: -1
 
                     width: parent ? parent.width : 0
                     title: cardTitle
                     timeLabel: cardTime
+                    timeSuffix: cardTimeSuffix
+                    endLabel: cardEnd
+                    endSuffix: cardEndSuffix
                     pillColor: cardPill
-                    textColor: colors.foreground
-                    fontFamily: sfRegular.name
-                    fontSize: leftPanel._cardSize
-                    cardBg: colors.cardBackground
-                    cardBgOpacity: colors.cardBackgroundOpacity
+                    titleFont: eventType.label
+                    timeFont: eventType.body
+                    tintOpacity: colors.eventCardTintOpacity
+                    tintHoverOpacity: colors.eventCardHoverOpacity
+                    tintPressOpacity: colors.eventCardPressOpacity
+                    onClicked: full.showEvent(cardIndex)
+                }
+            }
+
+            // ── Details of the tapped event: replaces the list; a tap anywhere closes it ──
+            Item {
+                id: detailSheet
+                anchors.fill: parent
+                opacity: full.detail ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+
+                TapHandler { onTapped: full.detail = null }
+
+                // Kept after the sheet closes, so the text doesn't go blank mid-fade.
+                property var _d: ({ title: "", pill: "", date: "", when: "", description: "",
+                                    kindLabel: "", meetingName: "", meetingUrl: "", location: "",
+                                    organizer: null, attendees: [], account: "", calendar: "" })
+                Connections {
+                    target: full
+                    function onDetailChanged() { if (full.detail) detailSheet._d = full.detail }
+                }
+                // Where the event is from: the calendar, and the account when there is one.
+                readonly property string _source: {
+                    var c = _d.calendar, a = _d.account;
+                    if (c !== "" && a !== "" && c !== a) return i18nc("calendar name and account", "%1 · %2", c, a);
+                    return c !== "" ? c : a;
+                }
+                readonly property int _shown: Math.min(_d.attendees.length, 8)
+
+                Rectangle {
+                    id: sheetPill
+                    x: leftPanel._margin
+                    y: leftPanel._margin + Math.round(eventType.base * 0.15)
+                    width: 3
+                    height: sheetTitle.height - Math.round(eventType.base * 0.3)
+                    radius: 1.5
+                    color: detailSheet._d.pill
+                }
+
+                Text {
+                    id: sheetTitle
+                    anchors.left: sheetPill.right
+                    anchors.leftMargin: 8
+                    anchors.right: parent.right
+                    anchors.rightMargin: leftPanel._margin
+                    y: leftPanel._margin
+                    text: detailSheet._d.title
+                    color: detailSheet._d.pill
+                    font: eventType.title
+                    wrapMode: Text.WordWrap
+                    maximumLineCount: 3
+                    elide: Text.ElideRight
+                }
+
+                // Everything under the title scrolls together.
+                Flickable {
+                    anchors.left: sheetTitle.left
+                    anchors.right: sheetTitle.right
+                    anchors.top: sheetTitle.bottom
+                    anchors.topMargin: leftPanel._cardSpacing
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: leftPanel._margin
+                    clip: true
+                    contentWidth: width
+                    contentHeight: sheetBody.implicitHeight
+                    interactive: contentHeight > height
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    Column {
+                        id: sheetBody
+                        width: parent.width
+                        spacing: Math.round(eventType.base * 0.25)
+
+                        Text {
+                            width: parent.width
+                            visible: text !== ""
+                            text: detailSheet._d.kindLabel
+                            color: detailSheet._d.pill
+                            opacity: eventType.emphasis
+                            font: eventType.caption
+                            wrapMode: Text.WordWrap
+                        }
+                        Text {
+                            width: parent.width
+                            text: detailSheet._d.date
+                            color: colors.foreground
+                            opacity: eventType.emphasis
+                            font: eventType.label
+                            wrapMode: Text.WordWrap
+                        }
+                        Text {
+                            width: parent.width
+                            text: detailSheet._d.when
+                            color: colors.foreground
+                            opacity: eventType.secondary
+                            font: eventType.body
+                            wrapMode: Text.WordWrap
+                        }
+
+                        // Join: the meeting's own link, as a card-style button.
+                        Item {
+                            visible: detailSheet._d.meetingUrl !== ""
+                            width: parent.width
+                            height: visible ? Math.round(eventType.base * 2.6) + leftPanel._cardSpacing : 0
+
+                            Rectangle {
+                                id: joinButton
+                                y: leftPanel._cardSpacing
+                                width: Math.min(parent.width, joinText.implicitWidth + Math.round(eventType.base * 2))
+                                height: Math.round(eventType.base * 2.6)
+                                radius: Math.round(height * 0.3)
+                                color: detailSheet._d.pill
+                                opacity: joinArea.pressed ? colors.eventCardPressOpacity
+                                       : joinArea.containsMouse ? colors.eventCardHoverOpacity
+                                       : colors.eventCardTintOpacity
+                                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                            }
+                            Text {
+                                id: joinText
+                                anchors.centerIn: joinButton
+                                text: detailSheet._d.meetingName !== ""
+                                    ? i18n("Join %1", detailSheet._d.meetingName) : i18n("Join meeting")
+                                color: detailSheet._d.pill
+                                font: eventType.label
+                                elide: Text.ElideRight
+                                width: Math.min(implicitWidth, joinButton.width - Math.round(eventType.base))
+                            }
+                            MouseArea {
+                                id: joinArea
+                                anchors.fill: joinButton
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Qt.openUrlExternally(detailSheet._d.meetingUrl)
+                            }
+                        }
+
+                        Text {
+                            width: parent.width
+                            visible: detailSheet._d.location !== ""
+                            text: detailSheet._d.location
+                            color: colors.foreground
+                            opacity: eventType.secondary
+                            font: eventType.body
+                            wrapMode: Text.WordWrap
+                        }
+                        Text {
+                            width: parent.width
+                            visible: text !== ""
+                            text: detailSheet._source
+                            color: colors.foreground
+                            opacity: eventType.tertiary
+                            font: eventType.caption
+                            wrapMode: Text.WordWrap
+                        }
+                        Text {
+                            width: parent.width
+                            visible: root.useHelper && root.helperError !== ""
+                            text: root._helperErrorLabel(root.helperError)
+                            color: colors.foreground
+                            opacity: eventType.tertiary
+                            font: eventType.caption
+                            wrapMode: Text.WordWrap
+                        }
+
+                        // Participants: the organizer, then each attendee with their answer.
+                        Text {
+                            width: parent.width
+                            topPadding: leftPanel._cardSpacing
+                            visible: detailSheet._d.attendees.length > 0
+                            text: i18np("%1 participant", "%1 participants", detailSheet._d.attendees.length)
+                            color: colors.foreground
+                            opacity: eventType.emphasis
+                            font: eventType.label
+                        }
+                        Text {
+                            width: parent.width
+                            visible: detailSheet._d.organizer !== null && detailSheet._d.attendees.length > 0
+                            text: detailSheet._d.organizer
+                                ? i18n("Organized by %1", detailSheet._d.organizer.name || detailSheet._d.organizer.email) : ""
+                            color: colors.foreground
+                            opacity: eventType.tertiary
+                            font: eventType.caption
+                            elide: Text.ElideRight
+                        }
+                        Repeater {
+                            model: detailSheet._shown
+                            Text {
+                                required property int index
+                                readonly property var a: detailSheet._d.attendees[index]
+                                width: sheetBody.width
+                                text: a ? root._statusMark(a.status) + "  "
+                                          + (a.me ? i18nc("a participant's name, and that it is you", "%1 (you)", a.name || a.email)
+                                                  : (a.name || a.email)) : ""
+                                color: colors.foreground
+                                opacity: a && a.status === "DECLINED" ? eventType.quaternary : eventType.secondary
+                                font: eventType.body
+                                elide: Text.ElideRight
+                            }
+                        }
+                        Text {
+                            width: parent.width
+                            visible: detailSheet._d.attendees.length > detailSheet._shown
+                            text: i18np("and %1 more", "and %1 more", detailSheet._d.attendees.length - detailSheet._shown)
+                            color: colors.foreground
+                            opacity: eventType.tertiary
+                            font: eventType.caption
+                        }
+
+                        Text {
+                            id: sheetDescription
+                            width: parent.width
+                            topPadding: leftPanel._cardSpacing
+                            visible: detailSheet._d.description !== ""
+                            // The text is escaped; only http(s) addresses become links.
+                            text: EventInfo.linkify(detailSheet._d.description)
+                            textFormat: Text.RichText
+                            linkColor: detailSheet._d.pill
+                            onLinkActivated: link => Qt.openUrlExternally(link)
+                            color: colors.foreground
+                            opacity: eventType.tertiary
+                            font: eventType.body
+                            wrapMode: Text.Wrap
+                        }
+                    }
                 }
             }
         }
@@ -590,8 +973,7 @@ PlasmoidItem {
             // around it), which sets where the left and right border falls.
             TextMetrics {
                 id: numMetrics
-                font.family: sfRegular.name
-                font.pixelSize: full.labelSize
+                font: gridType.body
                 text: "20"
             }
 
@@ -604,8 +986,7 @@ PlasmoidItem {
 
                 TextMetrics {
                     id: sMetrics
-                    font.family: sfRegular.name
-                    font.pixelSize: full.labelSize
+                    font: gridType.body
                     text: root.weekdayShort[0]
                 }
 
@@ -614,10 +995,7 @@ PlasmoidItem {
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.monthNames[root.viewMonth].toUpperCase()
                     color: colors.todayAccent
-                    font.family: sfRegular.name
-                    font.pixelSize: full.labelSize
-                    font.weight: Font.Regular
-                    font.letterSpacing: 1
+                    font: gridType.overline
                 }
             }
 
@@ -637,10 +1015,8 @@ PlasmoidItem {
                                 anchors.centerIn: parent
                                 text: root.weekdayShort[index]
                                 color: colors.foreground
-                                opacity: root.isWeekendCol(index) ? 0.45 : 0.75
-                                font.family: sfRegular.name
-                                font.pixelSize: full.labelSize
-                                font.weight: Font.Regular
+                                opacity: root.isWeekendCol(index) ? gridType.quaternary : gridType.secondary
+                                font: gridType.body
                             }
                         }
                     }
@@ -679,10 +1055,8 @@ PlasmoidItem {
                                 visible: !empty && !isCurrent
                                 text: day
                                 color: colors.foreground
-                                opacity: isWeekend ? 0.45 : 1.0
-                                font.family: sfRegular.name
-                                font.pixelSize: full.labelSize
-                                font.weight: Font.Regular
+                                opacity: isWeekend ? gridType.quaternary : 1.0
+                                font: gridType.body
                             }
 
                             TodayBadge {

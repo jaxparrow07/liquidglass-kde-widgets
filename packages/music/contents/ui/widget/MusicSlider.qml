@@ -10,8 +10,8 @@ Item {
     property real trackOpacity: 0.20
     property color timeLabelColor: "#ffffff"
     property real timeLabelOpacity: 0.50
-    property string fontFamily: ""
-    property real fontSize: 10
+    // The widget's MacOSType `micro` font.
+    property font timeFont
     property bool showTimeLabels: true
     property var formatTime: function(us) { return "" }
 
@@ -90,8 +90,7 @@ Item {
             text: slider.formatTime(slider.position)
             color: slider.timeLabelColor
             opacity: slider.timeLabelOpacity
-            font.family: slider.fontFamily
-            font.pixelSize: slider.fontSize
+            font: slider.timeFont
         }
 
         Text {
@@ -100,8 +99,7 @@ Item {
             text: slider.formatTime(slider.length)
             color: slider.timeLabelColor
             opacity: slider.timeLabelOpacity
-            font.family: slider.fontFamily
-            font.pixelSize: slider.fontSize
+            font: slider.timeFont
         }
     }
 }

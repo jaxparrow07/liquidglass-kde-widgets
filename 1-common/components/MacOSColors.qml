@@ -188,6 +188,16 @@ QtObject {
     readonly property real  cardBackgroundOpacity: _cardLight ? 0.08 : 0.10
     readonly property real  cardHoverOpacity:      _cardLight ? 0.14 : 0.17
     readonly property real  cardPressOpacity:      _cardLight ? 0.20 : 0.22
+    // Event cards: the event's own colour, made this transparent, is the card.
+    readonly property real  eventCardTintOpacity:  _cardLight ? 0.12 : 0.16
+    readonly property real  eventCardHoverOpacity: _cardLight ? 0.18 : 0.23
+    readonly property real  eventCardPressOpacity: _cardLight ? 0.24 : 0.30
+
+    // Clock faces: the numerals and digits are slightly see-through on glass,
+    // the hands a little less, and the city code and offset more so.
+    readonly property real clockNumeralOpacity:    isGlass ? 0.85 : 1.0
+    readonly property real clockHandOpacity:       isGlass ? 0.92 : 1.0
+    readonly property real clockAnnotationOpacity: (isGlass ? 0.55 : 1.0) * 0.55
 
     // Timer action colors — solid-filled in glass, tinted in solid.
     readonly property color countdownText:  isGlass ? (glassIsLight ? "#FF8B00" : "#ffffff") : "#FF8B00"
