@@ -4,9 +4,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: plasma_applet_com.jaxparrow07.macoswidgets.music 1.5\n"
+"Project-Id-Version: plasma_applet_com.jaxparrow07.macoswidgets.music 1.6\n"
 "Report-Msgid-Bugs-To: https://github.com/jaxparrow07/macos-widgets/issues\n"
-"POT-Creation-Date: 2026-11-26 12:12+0530\n"
+"POT-Creation-Date: 2026-12-11 00:48+0530\n"
 "PO-Revision-Date: 2025-01-01 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -28,346 +28,461 @@ msgstr ""
 msgid "More & Support"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:128
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:252
 msgid "Style applied. Press Apply to keep it."
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:130
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:254
 msgid "The clipboard doesn't contain a copied style."
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:157
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:282
 msgid "Style"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:158
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:175
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:283
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:329
 msgid "Glass"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:159
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:284
+msgid "Edge"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:285
 msgid "Blur & performance"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:174
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:328
 msgid "Style:"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:175
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:329
 msgid "Solid"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:181
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:336
 msgid "Switch automatically"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:189
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:344
 msgid "Solid when the desktop is focused, Glass when a window is focused."
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:199
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:354
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:495
 msgid "Advanced"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:204
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:359
 msgid "Automatic switch fade:"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:207
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:390
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:362
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:657
 msgid "Off"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:207
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:362
 msgctxt "milliseconds"
 msgid "%1 ms"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:212
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:367
 msgid "Appearance:"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:213
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:368
 msgid "Dark"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:213
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:368
 msgid "Light"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:213
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:368
 msgid "Follow system"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:218
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:373
+msgid "Shape"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:379
+msgid "Corner radius:"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:382
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:584
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:657
+msgctxt "pixels"
+msgid "%1 px"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:387
+msgid "Corner smoothness:"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:406
+msgid "Share"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:410
+msgid "Style preset:"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:415
+msgid "Copy style"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:420
+msgid "Copied. Paste it into another Liquid Glass widget."
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:426
+msgid "Paste style"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:455
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:571
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:644
+msgid "These settings only apply to the Glass style."
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:467
+msgid "Material Presets:"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:468
+msgctxt "glass preset"
+msgid "Clear"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:468
+msgctxt "glass preset"
+msgid "Regular"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:469
+msgctxt "glass preset"
+msgid "Frosted"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:469
+msgctxt "glass preset"
+msgid "Tinted"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:470
+msgctxt "glass preset"
+msgid "Classic"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:470
+msgctxt "glass preset"
+msgid "Custom"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:482
 msgid "Glass tint:"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:221
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:329
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:343
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:350
-#: packages/music/contents/ui/config/ConfigMusic.qml:209
-#: packages/music/contents/ui/config/ConfigMusic.qml:216
-#: packages/music/contents/ui/config/ConfigMusic.qml:229
-#: packages/music/contents/ui/config/ConfigMusic.qml:236
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:485
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:503
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:519
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:527
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:605
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:613
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:622
+#: packages/music/contents/ui/config/ConfigMusic.qml:210
+#: packages/music/contents/ui/config/ConfigMusic.qml:217
+#: packages/music/contents/ui/config/ConfigMusic.qml:230
+#: packages/music/contents/ui/config/ConfigMusic.qml:237
 #, javascript-format
 msgctxt "percentage"
 msgid "%1%"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:226
-msgid "Shape"
-msgstr ""
-
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:232
-msgid "Corner radius:"
-msgstr ""
-
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:235
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:322
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:390
-msgctxt "pixels"
-msgid "%1 px"
-msgstr ""
-
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:240
-msgid "Corner smoothness:"
-msgstr ""
-
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:259
-msgid "Share"
-msgstr ""
-
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:263
-msgid "Style preset:"
-msgstr ""
-
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:268
-msgid "Copy style"
-msgstr ""
-
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:273
-msgid "Copied. Paste it into another Liquid Glass widget."
-msgstr ""
-
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:279
-msgid "Paste style"
-msgstr ""
-
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:308
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:377
-msgid "These settings only apply to the Glass style."
-msgstr ""
-
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:320
-msgid "Edge thickness:"
-msgstr ""
-
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:327
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:501
 msgid "Refraction strength:"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:334
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:509
 msgid "Refraction index:"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:341
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:517
 msgid "Color fringing:"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:348
-msgid "Edge highlight:"
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:525
+msgid "Vibrancy:"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:355
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:534
 msgid "Reset glass settings"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:388
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:556
+msgid "The Tinted preset comes closest to the macOS 27 widgets."
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:582
+msgid "Edge thickness:"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:589
+msgid "Highlight"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:596
+msgid "Highlight style:"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:597
+msgctxt "glass edge highlight"
+msgid "Light from above"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:598
+msgctxt "glass edge highlight"
+msgid "Follows the cursor"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:603
+msgid "Highlight strength:"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:611
+msgid "Highlight width:"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:620
+msgid "Edge depth:"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:627
+msgid "Reset edge settings"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:655
 msgid "Blur radius:"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:395
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:662
+msgid "Preview:"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:663
+msgid "Show only the blur"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:668
 msgid "Blur quality:"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:396
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:669
 msgid "Performance (Dual Kawase)"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:396
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:669
 msgid "Quality (Gaussian)"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:404
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:677
 msgid "Smoother blur, but uses more GPU."
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:409
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:682
 msgid "Animated wallpapers:"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:410
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:683
 msgid "Update the glass every frame"
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:418
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:691
 msgid ""
 "Runs at about 60 FPS and can noticeably increase CPU/GPU usage. Only needed "
 "for video or animated wallpapers."
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:419
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:692
 msgid ""
 "Only needed for video or animated wallpapers. Static wallpapers and "
 "slideshows update automatically."
 msgstr ""
 
-#: packages/music/contents/ui/config/GlassAppearancePage.qml:424
+#: packages/music/contents/ui/config/GlassAppearancePage.qml:697
 msgid "Reset blur settings"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:69
-msgid "Players"
+#: packages/music/contents/ui/config/GlassPreview.qml:354
+msgctxt "preview shape"
+msgid "Rectangle"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassPreview.qml:355
+msgctxt "preview shape"
+msgid "Square"
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassPreview.qml:404
+msgid ""
+"Actual size, on your wallpaper where the widget is. Drag to move the glass. "
+"Changes show before you apply them."
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassPreview.qml:405
+msgid ""
+"Drag the glass to move it. The preview follows your changes before you apply "
+"them."
+msgstr ""
+
+#: packages/music/contents/ui/config/GlassPreview.qml:410
+msgid "Reset the glass position"
 msgstr ""
 
 #: packages/music/contents/ui/config/ConfigMusic.qml:70
+msgid "Players"
+msgstr ""
+
+#: packages/music/contents/ui/config/ConfigMusic.qml:71
 #: packages/music/contents/ui/widget/WideLayout.qml:258
 #: packages/music/contents/ui/widget/TallWideLayout.qml:221
 msgid "Lyrics"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:85
+#: packages/music/contents/ui/config/ConfigMusic.qml:86
 msgid "Players:"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:86
+#: packages/music/contents/ui/config/ConfigMusic.qml:87
 msgid "Only show the checked players"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:93
+#: packages/music/contents/ui/config/ConfigMusic.qml:94
 msgid "Hide the checked players"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:101
+#: packages/music/contents/ui/config/ConfigMusic.qml:102
 msgid "Checked players are ignored by the widget."
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:102
+#: packages/music/contents/ui/config/ConfigMusic.qml:103
 msgid "When nothing is checked, every player is shown."
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:106
+#: packages/music/contents/ui/config/ConfigMusic.qml:107
 msgid "Detected players:"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:108
+#: packages/music/contents/ui/config/ConfigMusic.qml:109
 msgid "Refresh"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:128
+#: packages/music/contents/ui/config/ConfigMusic.qml:129
 msgid "No media players are running. Start one, then press Refresh."
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:134
+#: packages/music/contents/ui/config/ConfigMusic.qml:135
 msgid "When idle"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:139
+#: packages/music/contents/ui/config/ConfigMusic.qml:140
 msgid "Auto-hide:"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:140
+#: packages/music/contents/ui/config/ConfigMusic.qml:141
 msgid "Hide the widget when nothing is playing"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:145
+#: packages/music/contents/ui/config/ConfigMusic.qml:146
 msgid "Hide after:"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:150
+#: packages/music/contents/ui/config/ConfigMusic.qml:151
 msgctxt "seconds"
 msgid "%1 s"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:151
+#: packages/music/contents/ui/config/ConfigMusic.qml:152
 msgctxt "minutes"
 msgid "%1 min"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:152
+#: packages/music/contents/ui/config/ConfigMusic.qml:153
 msgctxt "minutes and seconds"
 msgid "%1 min %2 s"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:157
+#: packages/music/contents/ui/config/ConfigMusic.qml:158
 msgid "Album art"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:162
+#: packages/music/contents/ui/config/ConfigMusic.qml:163
 msgid "Cover refresh:"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:163
+#: packages/music/contents/ui/config/ConfigMusic.qml:164
 msgid "Briefly pause and resume on track change"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:170
+#: packages/music/contents/ui/config/ConfigMusic.qml:171
 msgid ""
 "Helps players that don't update the cover on their own. Causes a short "
 "playback hiccup."
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:183
+#: packages/music/contents/ui/config/ConfigMusic.qml:184
 msgid "Track title:"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:184
+#: packages/music/contents/ui/config/ConfigMusic.qml:185
 msgid "Show the track title above the lyrics"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:189
+#: packages/music/contents/ui/config/ConfigMusic.qml:190
 msgid "Upcoming lines:"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:190
+#: packages/music/contents/ui/config/ConfigMusic.qml:191
 msgid "Blur them"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:197
+#: packages/music/contents/ui/config/ConfigMusic.qml:198
 msgid "Turn off on slower hardware."
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:202
+#: packages/music/contents/ui/config/ConfigMusic.qml:203
 msgid "Opacity"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:207
+#: packages/music/contents/ui/config/ConfigMusic.qml:208
 msgid "Current line:"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:214
+#: packages/music/contents/ui/config/ConfigMusic.qml:215
 msgid "Other lines:"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:221
+#: packages/music/contents/ui/config/ConfigMusic.qml:222
 msgid "Text size"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:227
+#: packages/music/contents/ui/config/ConfigMusic.qml:228
 msgid "Wide layout:"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:234
+#: packages/music/contents/ui/config/ConfigMusic.qml:235
 msgid "Tall layout:"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:241
+#: packages/music/contents/ui/config/ConfigMusic.qml:242
 msgid "Source"
 msgstr ""
 
-#: packages/music/contents/ui/config/ConfigMusic.qml:259
+#: packages/music/contents/ui/config/ConfigMusic.qml:260
 msgid ""
 "Lyrics come from <a href=\"%1\">LRCLIB</a> (lrclib.net), a free, nonprofit "
 "database of user-contributed lyrics. No account or API key is needed."
@@ -451,19 +566,19 @@ msgid ""
 "Tap to retry"
 msgstr ""
 
-#: packages/music/contents/ui/main.qml:19
+#: packages/music/contents/ui/main.qml:28
 msgid "Pause"
 msgstr ""
 
-#: packages/music/contents/ui/main.qml:19
+#: packages/music/contents/ui/main.qml:28
 msgid "Play"
 msgstr ""
 
-#: packages/music/contents/ui/main.qml:26
+#: packages/music/contents/ui/main.qml:35
 msgid "Next Track"
 msgstr ""
 
-#: packages/music/contents/ui/main.qml:33
+#: packages/music/contents/ui/main.qml:42
 msgid "Previous Track"
 msgstr ""
 

@@ -5,9 +5,9 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: plasma_applet_com.jaxparrow07.macoswidgets.clock-glass-"
-"text 1.0\n"
+"text 1.1\n"
 "Report-Msgid-Bugs-To: https://github.com/jaxparrow07/macos-widgets/issues\n"
-"POT-Creation-Date: 2026-11-26 12:12+0530\n"
+"POT-Creation-Date: 2026-12-11 00:48+0530\n"
 "PO-Revision-Date: 2025-01-01 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -17,245 +17,372 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: packages/clock-glass-text/contents/config/config.qml:6
-msgid "Appearance"
+msgid "General"
 msgstr ""
 
 #: packages/clock-glass-text/contents/config/config.qml:11
+msgid "Appearance"
+msgstr ""
+
+#: packages/clock-glass-text/contents/config/config.qml:16
 msgid "More & Support"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:28
+#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:35
 msgid "Digit font:"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:30
+#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:37
 msgid "SF Pro Soft"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:30
+#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:37
 msgid "SF Pro Rounded"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:31
+#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:38
 msgid "SF Pro Rails"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:31
+#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:38
 msgid "New York"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:31
+#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:38
 msgid "SF Pro Stencil"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:35
+#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:42
 msgid "Text overlay"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:39
+#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:46
 msgid "Text tint:"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:42
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:207
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:390
+#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:49
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:362
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:657
 msgid "Off"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:42
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:221
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:329
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:343
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:350
+#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:49
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:485
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:503
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:519
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:527
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:605
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:613
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:622
 #, javascript-format
 msgctxt "percentage"
 msgid "%1%"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:46
+#: packages/clock-glass-text/contents/ui/config/ConfigAppearance.qml:53
 msgid "Text color:"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:128
+#: packages/clock-glass-text/contents/ui/config/ConfigGeneral.qml:11
+msgid "24-hour clock:"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/ConfigGeneral.qml:12
+msgid "Show hours from 00 to 23"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:252
 msgid "Style applied. Press Apply to keep it."
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:130
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:254
 msgid "The clipboard doesn't contain a copied style."
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:157
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:282
 msgid "Style"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:158
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:175
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:283
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:329
 msgid "Glass"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:159
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:284
+msgid "Edge"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:285
 msgid "Blur & performance"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:174
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:328
 msgid "Style:"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:175
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:329
 msgid "Solid"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:181
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:336
 msgid "Switch automatically"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:189
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:344
 msgid "Solid when the desktop is focused, Glass when a window is focused."
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:199
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:354
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:495
 msgid "Advanced"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:204
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:359
 msgid "Automatic switch fade:"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:207
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:362
 msgctxt "milliseconds"
 msgid "%1 ms"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:212
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:367
 msgid "Appearance:"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:213
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:368
 msgid "Dark"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:213
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:368
 msgid "Light"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:213
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:368
 msgid "Follow system"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:218
-msgid "Glass tint:"
-msgstr ""
-
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:226
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:373
 msgid "Shape"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:232
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:379
 msgid "Corner radius:"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:235
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:322
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:390
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:382
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:584
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:657
 msgctxt "pixels"
 msgid "%1 px"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:240
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:387
 msgid "Corner smoothness:"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:259
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:406
 msgid "Share"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:263
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:410
 msgid "Style preset:"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:268
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:415
 msgid "Copy style"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:273
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:420
 msgid "Copied. Paste it into another Liquid Glass widget."
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:279
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:426
 msgid "Paste style"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:308
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:377
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:455
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:571
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:644
 msgid "These settings only apply to the Glass style."
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:320
-msgid "Edge thickness:"
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:467
+msgid "Material Presets:"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:327
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:468
+msgctxt "glass preset"
+msgid "Clear"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:468
+msgctxt "glass preset"
+msgid "Regular"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:469
+msgctxt "glass preset"
+msgid "Frosted"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:469
+msgctxt "glass preset"
+msgid "Tinted"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:470
+msgctxt "glass preset"
+msgid "Classic"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:470
+msgctxt "glass preset"
+msgid "Custom"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:482
+msgid "Glass tint:"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:501
 msgid "Refraction strength:"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:334
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:509
 msgid "Refraction index:"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:341
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:517
 msgid "Color fringing:"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:348
-msgid "Edge highlight:"
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:525
+msgid "Vibrancy:"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:355
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:534
 msgid "Reset glass settings"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:388
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:556
+msgid "The Tinted preset comes closest to the macOS 27 widgets."
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:582
+msgid "Edge thickness:"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:589
+msgid "Highlight"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:596
+msgid "Highlight style:"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:597
+msgctxt "glass edge highlight"
+msgid "Light from above"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:598
+msgctxt "glass edge highlight"
+msgid "Follows the cursor"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:603
+msgid "Highlight strength:"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:611
+msgid "Highlight width:"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:620
+msgid "Edge depth:"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:627
+msgid "Reset edge settings"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:655
 msgid "Blur radius:"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:395
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:662
+msgid "Preview:"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:663
+msgid "Show only the blur"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:668
 msgid "Blur quality:"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:396
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:669
 msgid "Performance (Dual Kawase)"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:396
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:669
 msgid "Quality (Gaussian)"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:404
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:677
 msgid "Smoother blur, but uses more GPU."
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:409
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:682
 msgid "Animated wallpapers:"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:410
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:683
 msgid "Update the glass every frame"
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:418
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:691
 msgid ""
 "Runs at about 60 FPS and can noticeably increase CPU/GPU usage. Only needed "
 "for video or animated wallpapers."
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:419
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:692
 msgid ""
 "Only needed for video or animated wallpapers. Static wallpapers and "
 "slideshows update automatically."
 msgstr ""
 
-#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:424
+#: packages/clock-glass-text/contents/ui/config/GlassAppearancePage.qml:697
 msgid "Reset blur settings"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassPreview.qml:354
+msgctxt "preview shape"
+msgid "Rectangle"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassPreview.qml:355
+msgctxt "preview shape"
+msgid "Square"
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassPreview.qml:404
+msgid ""
+"Actual size, on your wallpaper where the widget is. Drag to move the glass. "
+"Changes show before you apply them."
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassPreview.qml:405
+msgid ""
+"Drag the glass to move it. The preview follows your changes before you apply "
+"them."
+msgstr ""
+
+#: packages/clock-glass-text/contents/ui/config/GlassPreview.qml:410
+msgid "Reset the glass position"
 msgstr ""
 
 #: packages/clock-glass-text/contents/ui/config/ConfigAbout.qml:39

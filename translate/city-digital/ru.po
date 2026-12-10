@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: plasma_applet_com.jaxparrow07.macoswidgets.city-digital "
 "1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/jaxparrow07/macos-widgets/issues\n"
-"POT-Creation-Date: 2026-11-26 12:12+0530\n"
+"POT-Creation-Date: 2026-12-11 00:48+0530\n"
 "PO-Revision-Date: 2026-06-14 18:01+0530\n"
 "Last-Translator: Russian translation contributors\n"
 "Language-Team: Russian\n"
@@ -29,212 +29,331 @@ msgstr "Оформление"
 msgid "More & Support"
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/ConfigGeneral.qml:152
+#: packages/city-digital/contents/ui/config/ConfigGeneral.qml:153
 msgid "Pick the city this clock shows."
 msgstr "Выберите город, время которого будут показывать эти часы."
 
-#: packages/city-digital/contents/ui/config/ConfigGeneral.qml:216
+#: packages/city-digital/contents/ui/config/ConfigGeneral.qml:217
 msgid "Label"
 msgstr "Подпись"
 
-#: packages/city-digital/contents/ui/config/ConfigGeneral.qml:231
+#: packages/city-digital/contents/ui/config/ConfigGeneral.qml:232
 msgid "Add city"
 msgstr "Добавить город"
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:128
+#: packages/city-digital/contents/ui/config/ConfigGeneral.qml:239
+msgid "Show hours from 00 to 23"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:252
 msgid "Style applied. Press Apply to keep it."
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:130
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:254
 msgid "The clipboard doesn't contain a copied style."
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:157
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:282
 msgid "Style"
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:158
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:175
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:283
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:329
 msgid "Glass"
 msgstr "Стекло"
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:159
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:284
+msgid "Edge"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:285
 msgid "Blur & performance"
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:174
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:328
 msgid "Style:"
 msgstr "Стиль:"
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:175
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:329
 msgid "Solid"
 msgstr "Сплошной"
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:181
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:336
 msgid "Switch automatically"
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:189
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:344
 msgid "Solid when the desktop is focused, Glass when a window is focused."
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:199
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:354
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:495
 msgid "Advanced"
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:204
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:359
 msgid "Automatic switch fade:"
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:207
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:390
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:362
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:657
 msgid "Off"
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:207
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:362
 msgctxt "milliseconds"
 msgid "%1 ms"
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:212
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:367
 msgid "Appearance:"
 msgstr "Оформление:"
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:213
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:368
 msgid "Dark"
 msgstr "Тёмное"
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:213
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:368
 msgid "Light"
 msgstr "Светлое"
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:213
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:368
 msgid "Follow system"
 msgstr "Как в системе"
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:218
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:373
+msgid "Shape"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:379
+msgid "Corner radius:"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:382
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:584
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:657
+msgctxt "pixels"
+msgid "%1 px"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:387
+msgid "Corner smoothness:"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:406
+msgid "Share"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:410
+msgid "Style preset:"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:415
+msgid "Copy style"
+msgstr "Копировать стиль"
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:420
+msgid "Copied. Paste it into another Liquid Glass widget."
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:426
+msgid "Paste style"
+msgstr "Вставить стиль"
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:455
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:571
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:644
+msgid "These settings only apply to the Glass style."
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:467
+msgid "Material Presets:"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:468
+msgctxt "glass preset"
+msgid "Clear"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:468
+msgctxt "glass preset"
+msgid "Regular"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:469
+msgctxt "glass preset"
+msgid "Frosted"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:469
+msgctxt "glass preset"
+msgid "Tinted"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:470
+msgctxt "glass preset"
+msgid "Classic"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:470
+msgctxt "glass preset"
+msgid "Custom"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:482
 msgid "Glass tint:"
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:221
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:329
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:343
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:350
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:485
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:503
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:519
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:527
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:605
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:613
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:622
 #, javascript-format
 msgctxt "percentage"
 msgid "%1%"
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:226
-msgid "Shape"
-msgstr ""
-
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:232
-msgid "Corner radius:"
-msgstr ""
-
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:235
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:322
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:390
-msgctxt "pixels"
-msgid "%1 px"
-msgstr ""
-
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:240
-msgid "Corner smoothness:"
-msgstr ""
-
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:259
-msgid "Share"
-msgstr ""
-
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:263
-msgid "Style preset:"
-msgstr ""
-
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:268
-msgid "Copy style"
-msgstr "Копировать стиль"
-
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:273
-msgid "Copied. Paste it into another Liquid Glass widget."
-msgstr ""
-
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:279
-msgid "Paste style"
-msgstr "Вставить стиль"
-
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:308
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:377
-msgid "These settings only apply to the Glass style."
-msgstr ""
-
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:320
-msgid "Edge thickness:"
-msgstr ""
-
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:327
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:501
 msgid "Refraction strength:"
 msgstr "Сила преломления:"
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:334
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:509
 msgid "Refraction index:"
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:341
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:517
 msgid "Color fringing:"
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:348
-msgid "Edge highlight:"
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:525
+msgid "Vibrancy:"
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:355
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:534
 msgid "Reset glass settings"
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:388
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:556
+msgid "The Tinted preset comes closest to the macOS 27 widgets."
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:582
+msgid "Edge thickness:"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:589
+msgid "Highlight"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:596
+msgid "Highlight style:"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:597
+msgctxt "glass edge highlight"
+msgid "Light from above"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:598
+msgctxt "glass edge highlight"
+msgid "Follows the cursor"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:603
+msgid "Highlight strength:"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:611
+msgid "Highlight width:"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:620
+msgid "Edge depth:"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:627
+msgid "Reset edge settings"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:655
 msgid "Blur radius:"
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:395
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:662
+msgid "Preview:"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:663
+msgid "Show only the blur"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:668
 msgid "Blur quality:"
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:396
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:669
 msgid "Performance (Dual Kawase)"
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:396
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:669
 msgid "Quality (Gaussian)"
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:404
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:677
 msgid "Smoother blur, but uses more GPU."
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:409
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:682
 msgid "Animated wallpapers:"
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:410
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:683
 msgid "Update the glass every frame"
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:418
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:691
 msgid ""
 "Runs at about 60 FPS and can noticeably increase CPU/GPU usage. Only needed "
 "for video or animated wallpapers."
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:419
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:692
 msgid ""
 "Only needed for video or animated wallpapers. Static wallpapers and "
 "slideshows update automatically."
 msgstr ""
 
-#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:424
+#: packages/city-digital/contents/ui/config/GlassAppearancePage.qml:697
 msgid "Reset blur settings"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassPreview.qml:354
+msgctxt "preview shape"
+msgid "Rectangle"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassPreview.qml:355
+msgctxt "preview shape"
+msgid "Square"
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassPreview.qml:404
+msgid ""
+"Actual size, on your wallpaper where the widget is. Drag to move the glass. "
+"Changes show before you apply them."
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassPreview.qml:405
+msgid ""
+"Drag the glass to move it. The preview follows your changes before you apply "
+"them."
+msgstr ""
+
+#: packages/city-digital/contents/ui/config/GlassPreview.qml:410
+msgid "Reset the glass position"
 msgstr ""
 
 #: packages/city-digital/contents/ui/config/ConfigAbout.qml:39

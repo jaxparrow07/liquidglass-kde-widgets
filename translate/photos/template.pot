@@ -4,9 +4,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: plasma_applet_com.jaxparrow07.macoswidgets.photos 1.0\n"
+"Project-Id-Version: plasma_applet_com.jaxparrow07.macoswidgets.photos 1.1\n"
 "Report-Msgid-Bugs-To: https://github.com/jaxparrow07/macos-widgets/issues\n"
-"POT-Creation-Date: 2026-11-26 12:12+0530\n"
+"POT-Creation-Date: 2026-12-11 00:48+0530\n"
 "PO-Revision-Date: 2025-01-01 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -28,200 +28,315 @@ msgstr ""
 msgid "More & Support"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:128
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:252
 msgid "Style applied. Press Apply to keep it."
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:130
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:254
 msgid "The clipboard doesn't contain a copied style."
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:157
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:282
 msgid "Style"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:158
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:175
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:283
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:329
 msgid "Glass"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:159
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:284
+msgid "Edge"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:285
 msgid "Blur & performance"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:174
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:328
 msgid "Style:"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:175
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:329
 msgid "Solid"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:181
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:336
 msgid "Switch automatically"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:189
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:344
 msgid "Solid when the desktop is focused, Glass when a window is focused."
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:199
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:354
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:495
 msgid "Advanced"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:204
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:359
 msgid "Automatic switch fade:"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:207
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:390
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:362
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:657
 msgid "Off"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:207
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:362
 msgctxt "milliseconds"
 msgid "%1 ms"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:212
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:367
 msgid "Appearance:"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:213
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:368
 msgid "Dark"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:213
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:368
 msgid "Light"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:213
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:368
 msgid "Follow system"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:218
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:373
+msgid "Shape"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:379
+msgid "Corner radius:"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:382
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:584
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:657
+msgctxt "pixels"
+msgid "%1 px"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:387
+msgid "Corner smoothness:"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:406
+msgid "Share"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:410
+msgid "Style preset:"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:415
+msgid "Copy style"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:420
+msgid "Copied. Paste it into another Liquid Glass widget."
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:426
+msgid "Paste style"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:455
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:571
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:644
+msgid "These settings only apply to the Glass style."
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:467
+msgid "Material Presets:"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:468
+msgctxt "glass preset"
+msgid "Clear"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:468
+msgctxt "glass preset"
+msgid "Regular"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:469
+msgctxt "glass preset"
+msgid "Frosted"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:469
+msgctxt "glass preset"
+msgid "Tinted"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:470
+msgctxt "glass preset"
+msgid "Classic"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:470
+msgctxt "glass preset"
+msgid "Custom"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:482
 msgid "Glass tint:"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:221
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:329
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:343
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:350
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:485
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:503
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:519
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:527
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:605
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:613
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:622
 #, javascript-format
 msgctxt "percentage"
 msgid "%1%"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:226
-msgid "Shape"
-msgstr ""
-
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:232
-msgid "Corner radius:"
-msgstr ""
-
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:235
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:322
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:390
-msgctxt "pixels"
-msgid "%1 px"
-msgstr ""
-
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:240
-msgid "Corner smoothness:"
-msgstr ""
-
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:259
-msgid "Share"
-msgstr ""
-
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:263
-msgid "Style preset:"
-msgstr ""
-
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:268
-msgid "Copy style"
-msgstr ""
-
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:273
-msgid "Copied. Paste it into another Liquid Glass widget."
-msgstr ""
-
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:279
-msgid "Paste style"
-msgstr ""
-
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:308
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:377
-msgid "These settings only apply to the Glass style."
-msgstr ""
-
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:320
-msgid "Edge thickness:"
-msgstr ""
-
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:327
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:501
 msgid "Refraction strength:"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:334
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:509
 msgid "Refraction index:"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:341
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:517
 msgid "Color fringing:"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:348
-msgid "Edge highlight:"
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:525
+msgid "Vibrancy:"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:355
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:534
 msgid "Reset glass settings"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:388
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:556
+msgid "The Tinted preset comes closest to the macOS 27 widgets."
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:582
+msgid "Edge thickness:"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:589
+msgid "Highlight"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:596
+msgid "Highlight style:"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:597
+msgctxt "glass edge highlight"
+msgid "Light from above"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:598
+msgctxt "glass edge highlight"
+msgid "Follows the cursor"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:603
+msgid "Highlight strength:"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:611
+msgid "Highlight width:"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:620
+msgid "Edge depth:"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:627
+msgid "Reset edge settings"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:655
 msgid "Blur radius:"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:395
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:662
+msgid "Preview:"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:663
+msgid "Show only the blur"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:668
 msgid "Blur quality:"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:396
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:669
 msgid "Performance (Dual Kawase)"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:396
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:669
 msgid "Quality (Gaussian)"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:404
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:677
 msgid "Smoother blur, but uses more GPU."
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:409
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:682
 msgid "Animated wallpapers:"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:410
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:683
 msgid "Update the glass every frame"
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:418
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:691
 msgid ""
 "Runs at about 60 FPS and can noticeably increase CPU/GPU usage. Only needed "
 "for video or animated wallpapers."
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:419
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:692
 msgid ""
 "Only needed for video or animated wallpapers. Static wallpapers and "
 "slideshows update automatically."
 msgstr ""
 
-#: packages/photos/contents/ui/config/GlassAppearancePage.qml:424
+#: packages/photos/contents/ui/config/GlassAppearancePage.qml:697
 msgid "Reset blur settings"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassPreview.qml:354
+msgctxt "preview shape"
+msgid "Rectangle"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassPreview.qml:355
+msgctxt "preview shape"
+msgid "Square"
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassPreview.qml:404
+msgid ""
+"Actual size, on your wallpaper where the widget is. Drag to move the glass. "
+"Changes show before you apply them."
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassPreview.qml:405
+msgid ""
+"Drag the glass to move it. The preview follows your changes before you apply "
+"them."
+msgstr ""
+
+#: packages/photos/contents/ui/config/GlassPreview.qml:410
+msgid "Reset the glass position"
 msgstr ""
 
 #: packages/photos/contents/ui/config/ConfigAbout.qml:39
@@ -321,16 +436,20 @@ msgstr ""
 msgid "Shuffle"
 msgstr ""
 
-#: packages/photos/contents/ui/main.qml:21
+#: packages/photos/contents/ui/main.qml:22
 msgid "Next Photo"
 msgstr ""
 
-#: packages/photos/contents/ui/main.qml:29
+#: packages/photos/contents/ui/main.qml:30
 msgid "Open in Gwenview"
 msgstr ""
 
-#: packages/photos/contents/ui/main.qml:248
+#: packages/photos/contents/ui/main.qml:253
 msgid "Photos will appear here when they are finished processing"
+msgstr ""
+
+#: packages/photos/contents/ui/main.qml:312
+msgid "Click again to open"
 msgstr ""
 
 #: packages/photos/contents/ui/components/WidgetActions.qml:29
