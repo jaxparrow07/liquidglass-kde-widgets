@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
-import org.kde.plasma.clock as PlasmaClock
+import "../components"
 import "../components/cities.js" as Cities
 
 // "Clocks" config page for City Digital — a single-city picker (maxClocks 1).
@@ -44,7 +44,7 @@ ColumnLayout {
     property var _offsets: ({})
 
     // Hidden probe used to resolve every zone's current GMT offset at load.
-    PlasmaClock.Clock { id: _probe; trackSeconds: false }
+    ZoneClock { id: _probe }
 
     // Walk `_zones`, set the probe to each, and cache its `timeZoneOffset`.
     // Synchronous: timeZoneOffset updates immediately after timeZone is set.
@@ -53,7 +53,7 @@ ColumnLayout {
         for (var i = 0; i < _zones.length; i++) {
             var tz = _zones[i];
             _probe.timeZone = tz;
-            map[tz] = _probe.valid ? _probe.timeZoneOffset : "";
+            map[tz] = _probe.clock.valid ? _probe.clock.timeZoneOffset : "";
         }
         _offsets = map;
     }
