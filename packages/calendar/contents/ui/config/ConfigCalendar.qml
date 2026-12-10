@@ -55,7 +55,8 @@ KCMUtils.AbstractKCM {
     onCfg_enabledCalendarPluginsChanged: _applyPluginsToCheckboxes()
 
     // Tabs run edge to edge, like other KDE tabbed settings pages.
-    headerPaddingEnabled: false
+    // Through a Binding: Frameworks 6.0 doesn't have the property, and only warns.
+    Binding { target: root; property: "headerPaddingEnabled"; value: false }
     header: QQC2.TabBar {
         id: tabBar
         objectName: "configTabBar"

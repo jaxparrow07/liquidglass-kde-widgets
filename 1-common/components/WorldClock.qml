@@ -1,12 +1,11 @@
 import QtQuick
-import org.kde.plasma.clock as PlasmaClock
 import "cities.js" as Cities
 
 // Non-visual world-clock model for the City widgets.
 //
 // Timezone/DST math is handled entirely by the system: each configured city
-// gets an `org.kde.plasma.clock` Clock object (C++ QTimeZone-backed, signal
-// driven, DST-correct). We never compute zone offsets ourselves — we only
+// gets a ZoneClock (C++ QTimeZone-backed, signal driven, DST-correct).
+// We never compute zone offsets ourselves — we only
 // read each Clock's `dateTime` / `timeZoneOffset` and turn them into the plain
 // numbers/strings the faces and labels consume.
 //
@@ -168,12 +167,11 @@ Item {
 
         delegate: QtObject {
             required property var modelData
-            readonly property var clock: clockObj
-            property QtObject clockObj: PlasmaClock.Clock {
+            readonly property var clock: zone.clock
+            readonly property ZoneClock zone: ZoneClock {
                 timeZone: modelData.tz
                 trackSeconds: root.needsSeconds
                 onTimeChanged: root._rebuild()
-                onTimeZoneChanged: root._rebuild()
             }
         }
         onCountChanged: root._rebuild()

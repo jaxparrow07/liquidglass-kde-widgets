@@ -32,8 +32,12 @@ RowLayout {
         to: field.to
         stepSize: field.stepSize
         snapMode: QQC2.Slider.SnapAlways
-        // No tick marks: with fine steps they render as visual noise.
-        Kirigami.StyleHints.tickMarkStepSize: -1
+        // No tick marks: with fine steps they render as visual noise. Set from
+        // script because StyleHints is new in Frameworks 6.24: declared, it
+        // would stop the page from loading on anything older.
+        Component.onCompleted: {
+            if (Kirigami.StyleHints) slider.Kirigami.StyleHints.tickMarkStepSize = -1
+        }
         value: field.value
         onMoved: field.value = Math.round(value)
     }

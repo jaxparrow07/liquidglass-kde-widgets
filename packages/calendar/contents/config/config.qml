@@ -28,20 +28,22 @@ ConfigModel {
     readonly property Instantiator _pluginPages: Instantiator {
         model: configModel._epm.model
         delegate: ConfigCategory {
-            required property string display
-            required property string decoration
-            required property string configUi
-            required property string configModule
-            required property string configComponent
-            required property string pluginId
+            id: category
+            required property var model
 
-            name: display
-            icon: decoration
-            source: configUi
-            configUiModule: configModule
-            configUiComponent: configComponent
-            visible: pluginId !== "pimevents"
-                     && Plasmoid.configuration.enabledCalendarPlugins.indexOf(pluginId) > -1
+            name: model.display
+            icon: model.decoration
+            source: model.configUi ?? ""
+            visible: model.pluginId !== "pimevents"
+                     && Plasmoid.configuration.enabledCalendarPlugins.indexOf(model.pluginId) > -1
+
+            // Plasma 6.6 added pages that come from a QML module. Declared, the
+            // properties would stop the settings from opening on older versions.
+            Component.onCompleted: {
+                if (!("configUiModule" in category)) return
+                category["configUiModule"] = model.configModule ?? ""
+                category["configUiComponent"] = model.configComponent ?? ""
+            }
         }
 
         onObjectAdded: (index, object) => {

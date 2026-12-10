@@ -74,7 +74,19 @@ QtObject {
     readonly property Loader _windows: Loader {
         active: macColors._auto
         sourceComponent: TaskManager.TasksModel {
-            filterByCurrentVirtualDesktop: true
+            id: tasks
+            readonly property TaskManager.VirtualDesktopInfo _desktops: TaskManager.VirtualDesktopInfo {}
+            // filterByCurrentVirtualDesktop (aware of per-screen desktops) is
+            // new in Plasma 6.7. Never set it declaratively: on older versions
+            // the whole file, and so every widget, would fail to load.
+            Component.onCompleted: {
+                if ("filterByCurrentVirtualDesktop" in tasks) {
+                    tasks["filterByCurrentVirtualDesktop"] = true
+                } else {
+                    tasks.virtualDesktop = Qt.binding(() => tasks._desktops.currentDesktop)
+                    tasks.filterByVirtualDesktop = true
+                }
+            }
             filterByActivity: true
             filterHidden: true
             filterMinimized: true
