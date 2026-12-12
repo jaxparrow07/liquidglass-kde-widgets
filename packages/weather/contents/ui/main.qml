@@ -309,7 +309,7 @@ PlasmoidItem {
                         text: weatherData.condition
                         color: colors.weatherForeground
                         opacity: bigType.emphasis
-                        font: bigType.strong
+                        font: bigType.label
                     }
 
                     Text {
@@ -317,7 +317,7 @@ PlasmoidItem {
                         text: "H:" + weatherData.highTemp + "°  L:" + weatherData.lowTemp + "°"
                         color: colors.weatherForeground
                         opacity: bigType.secondary
-                        font: bigType.strong
+                        font: bigType.label
                     }
                 }
             }
@@ -435,7 +435,7 @@ PlasmoidItem {
                         text: weatherData.condition
                         color: colors.weatherForeground
                         opacity: wideType.emphasis
-                        font: wideType.strong
+                        font: wideType.label
                     }
 
                     Text {
@@ -443,7 +443,7 @@ PlasmoidItem {
                         text: "H:" + weatherData.highTemp + "°  L:" + weatherData.lowTemp + "°"
                         color: colors.weatherForeground
                         opacity: wideType.secondary
-                        font: wideType.strong
+                        font: wideType.label
                     }
                 }
             }

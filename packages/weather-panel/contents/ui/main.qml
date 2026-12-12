@@ -188,14 +188,14 @@ PlasmoidItem {
                     PlasmaComponents.Label {
                         anchors.right: parent.right
                         text: weatherData.condition
-                        font: type.strong
+                        font: type.label
                     }
 
                     PlasmaComponents.Label {
                         anchors.right: parent.right
                         text: "H:" + weatherData.highTemp + "°  L:" + weatherData.lowTemp + "°"
                         opacity: type.secondary
-                        font: type.strong
+                        font: type.label
                     }
                 }
             }

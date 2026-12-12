@@ -178,6 +178,10 @@ QtObject {
     // Today/highlight accent: white on dark glass, red otherwise.
     readonly property color todayAccent: isGlass ? (glassIsLight ? accentRed : "#ffffff") : accentRed
 
+    // The date widget's weekday: the today accent, but in solid dark Apple's
+    // red is a muted one (sampled from its widget).
+    readonly property color dateWeekday: (isGlass || isLight) ? todayAccent : "#EB534E"
+
     // Badge punch-out: glass uses destination-out compositing, solid uses normal text.
     readonly property bool punchOutText: isGlass
 

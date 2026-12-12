@@ -43,17 +43,20 @@ The glass follows **macOS 27**: a thick slab with a rounded bevel, not a flat sh
   else about the material moves.
 - **Dark and light glass** balance the rim automatically from the tint colour (light glass gets a
   weaker outline and a stronger highlight). Don't pass per-appearance rim values from widgets.
-- **Presets** (Appearance → Glass → Material Presets) run from clear to tinted: Clear, Regular, Frosted,
-  Tinted. Regular is the widget's own `main.xml` defaults: Clear's glass with the widget's blur
-  on top. Any other combination shows as Custom.
+- **Presets** (Appearance → Glass → Material Presets), in this order: macOS, Clear, Regular, Classic,
+  Tinted, Frosted, Custom. The order is deliberate, not alphabetical: macOS first, as the closest match
+  to Apple. Regular is the widget's own `main.xml` defaults: Clear's glass
+  with the widget's blur on top. Any other combination shows as Custom.
   A new glass setting must be added to the presets.
 - **Classic** (Appearance → Glass → Material Presets) is close to the look before macOS 27: an edge
   that mirrors the middle of the glass, and a highlight that follows the cursor. It is a preset of
   the same material, not a second one.
 - The edge's thickness, highlight style and highlight width are the user's to change
   (Appearance → Edge). Design for the defaults.
-- **Closest to macOS 27:** the Tinted preset is the nearest match to the
-  macOS 27 widgets. Use it when comparing against Apple's screenshots.
+- **Closest to macOS 27:** the macOS preset (tint 10 %, refraction 130 %, index 2.05, colour fringing
+  55 %, vibrancy 35 %, blur 6 px; the rest as Regular) is the nearest match to the macOS 27 widgets,
+  tuned by eye. It is the first preset and is not a default. Use it when comparing against
+  Apple's screenshots.
 
 ## Color tokens
 
@@ -99,6 +102,8 @@ Rules:
   `solidForeground` in solid.
 - `glassTint`, `glassTintAlpha`, `glassFallbackOpacity`: passed straight to `LiquidGlass`.
 - `todayAccent`: white on dark glass, red otherwise (calendar today badge).
+- `dateWeekday`: the date widget's weekday. `todayAccent`, except solid dark, where Apple's red is a
+  muted `#EB534E`.
 - `punchOutText`: `true` in glass. Badge text is cut out with destination-out compositing
   instead of drawn.
 - `musicSecondary`: secondary text in the music widget.
@@ -141,7 +146,8 @@ text**: pick a role.
   - **SF Pro Clock** (`sf_pro_clock.ttf`, condensed, variable): digital time readouts, through
     `1-common/components/CondensedNumber.qml`. Use tabular figures (`tnum`) for a live time, so its
     size doesn't change as the digits do.
-  - **iOS lock-screen faces** (`ios_*`): glass-text clock only.
+  - **iOS lock-screen faces** (`ios_*`): glass-text clock only, except `ios_default_sbold_soft.otf` (SF Pro Soft,
+    rounded corners), which the date widget's day number uses too, through `MacOSType.dayNumber`.
 - Load every weight a widget draws (`FontLoader` for the Medium and Bold files too): Qt picks the
   face from the family name and `font.weight`, and without the file a user who lacks SF Pro gets
   Regular or a faked bold.
@@ -168,13 +174,15 @@ Text { font: type.body; opacity: type.tertiary }
 | `title` | 1.25 (compact 1.44) | Medium | the widget's own name: a city |
 | `headline` | 1.15 | Medium | a heading over a line of detail |
 | `section` | 1.12, tracked | Regular | a list's section header |
-| `stat` | 1.1 | Bold | a small figure that carries weight: high / low |
+| `stat` | 1.1 | Medium | a small figure that carries weight: high / low |
 | `body` | 1.0 | Regular | running text, dates, forecast, event titles |
-| `label` | 1.0 | Medium | day names |
-| `strong` | 1.0 | Bold | condition, H / L, a title in a list |
+| `label` | 1.0 | Medium | day names, the weather's condition and H / L |
+| `strong` | 1.0 | Bold | the track title over lyrics, an empty-state note |
 | `caption` | 0.9 | Regular | detail beside body text: an event's time |
 | `micro` | 0.8 | Regular | marks beside a figure, small time labels |
 | `overline` | 1.0, tracked | Regular | month name over a grid |
+| `dateHeader` | 1.0 | Semibold (variable SF Pro, `wght` 600) | the date widget's weekday and month |
+| `dayNumber` | 3.75, tight | SF Pro Soft | the date widget's day number |
 | `mediaTitle` / `mediaArtist` | 1.37 / 1.0 | Bold / Medium | now playing |
 
 - Hierarchy is weight plus opacity on the same foreground, not extra sizes: `emphasis` 0.85,

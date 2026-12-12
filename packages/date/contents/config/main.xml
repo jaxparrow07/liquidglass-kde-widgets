@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+
+    <group name="General">
+        <entry name="styleMode" type="Int">
+            <default>0</default>
+        </entry>
+        <entry name="autoStyle" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="styleFadeMs" type="Int">
+            <default>150</default>
+        </entry>
+        <entry name="appearance" type="Int">
+            <default>0</default>
+        </entry>
+        <entry name="cornerRadius" type="Int">
+            <default>36</default>
+        </entry>
+        <entry name="roundnessX10" type="Int">
+            <default>30</default>
+        </entry>
+        <entry name="refractThickness" type="Int">
+            <default>29</default>
+        </entry>
+        <entry name="refractIORx100" type="Int">
+            <default>205</default>
+        </entry>
+        <entry name="refractScale" type="Int">
+            <default>130</default>
+        </entry>
+        <entry name="tintAlphaPct" type="Int">
+            <default>15</default>
+        </entry>
+        <entry name="chromaStrengthPct" type="Int">
+            <default>29</default>
+        </entry>
+        <entry name="specStrengthPct" type="Int">
+            <default>65</default>
+        </entry>
+        <entry name="rimDepthPct" type="Int">
+            <default>50</default>
+        </entry>
+        <entry name="vibrancyPct" type="Int">
+            <default>25</default>
+        </entry>
+        <entry name="highlightStyle" type="Int">
+            <label>Edge highlight: 0 = light from above, 1 = follows the cursor</label>
+            <default>0</default>
+        </entry>
+        <entry name="highlightWidthPct" type="Int">
+            <label>Edge highlight width, percent of the normal width</label>
+            <default>100</default>
+        </entry>
+        <!-- Written by the widget for the settings preview, not a setting. -->
+        <entry name="glassPreviewState" type="String">
+            <default></default>
+        </entry>
+        <entry name="blurRadiusPx" type="Int">
+            <default>12</default>
+        </entry>
+        <entry name="blurAlgorithm" type="Int">
+            <default>0</default>
+        </entry>
+        <entry name="realtimeRefraction" type="Bool">
+            <default>false</default>
+        </entry>
+    </group>
+</kcfg>

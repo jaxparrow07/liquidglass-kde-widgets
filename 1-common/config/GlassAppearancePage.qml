@@ -143,6 +143,11 @@ KCMUtils.SimpleKCM {
     // widget's own defaults (music blurs more, the glass-text clock less).
     // Order matches the combo.
     readonly property var _presets: [
+        // Tuned by eye against the macOS 27 widgets: less tint, more colour
+        // fringing and vibrancy than Regular, and a light blur.
+        { tint: 10, thickness: 29, scale: 130, ior: 205, chroma: 55,
+          spec: 65, rim: 50, vibrancy: 35, blur: 6,
+          light: 0, width: 100 },
         { tint: 25, thickness: 29, scale: 130, ior: 205, chroma: 29,
           spec: 65, rim: 50, vibrancy: 25, blur: 2,
           light: 0, width: 100 },
@@ -152,19 +157,19 @@ KCMUtils.SimpleKCM {
           rim: cfg_rimDepthPctDefault, vibrancy: cfg_vibrancyPctDefault,
           blur: cfg_blurRadiusPxDefault, light: cfg_highlightStyleDefault,
           width: cfg_highlightWidthPctDefault },
-        { tint: 24, thickness: 24, scale: 90, ior: 150, chroma: 12,
-          spec: 70, rim: 60, vibrancy: 55, blur: 32,
-          light: 0, width: 100 },
-        { tint: 55, thickness: 22, scale: 80, ior: 150, chroma: 8,
-          spec: 20, rim: 65, vibrancy: 45, blur: 28,
-          light: 0, width: 100 },
         // The look before macOS 27: an edge that mirrors the middle of the
         // glass, plain colours and a highlight that follows the cursor.
         { tint: 15, thickness: 29, scale: 300, ior: 205, chroma: 29,
           spec: 65, rim: 50, vibrancy: 0, blur: 12,
-          light: 1, width: 100 }
+          light: 1, width: 100 },
+        { tint: 55, thickness: 22, scale: 80, ior: 150, chroma: 8,
+          spec: 20, rim: 65, vibrancy: 45, blur: 28,
+          light: 0, width: 100 },
+        { tint: 24, thickness: 24, scale: 90, ior: 150, chroma: 12,
+          spec: 70, rim: 60, vibrancy: 55, blur: 32,
+          light: 0, width: 100 }
     ]
-    readonly property int _regularPreset: 1
+    readonly property int _regularPreset: 2
 
     readonly property var _presetFields: ({
         tint: tintField, thickness: thicknessField, scale: scaleField,
@@ -465,9 +470,10 @@ KCMUtils.SimpleKCM {
                 QQC2.ComboBox {
                     id: presetCombo
                     Kirigami.FormData.label: i18n("Material Presets:")
-                    model: [i18nc("glass preset", "Clear"), i18nc("glass preset", "Regular"),
-                            i18nc("glass preset", "Frosted"), i18nc("glass preset", "Tinted"),
-                            i18nc("glass preset", "Classic"), i18nc("glass preset", "Custom")]
+                    model: [i18nc("glass preset", "macOS"), i18nc("glass preset", "Clear"),
+                            i18nc("glass preset", "Regular"), i18nc("glass preset", "Classic"),
+                            i18nc("glass preset", "Tinted"), i18nc("glass preset", "Frosted"),
+                            i18nc("glass preset", "Custom")]
                     currentIndex: root._presetIndex
                     onActivated: (index) => {
                         if (index < root._presets.length) root._applyPreset(index)
@@ -553,7 +559,7 @@ KCMUtils.SimpleKCM {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     font: Kirigami.Theme.smallFont
-                    text: i18n("The Tinted preset comes closest to the macOS 27 widgets.")
+                    text: i18n("The macOS preset comes closest to the macOS 27 widgets.")
                 }
             }
         }

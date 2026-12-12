@@ -16,12 +16,16 @@ import QtQuick
 // a fraction of its height), so text still scales with resizing.
 //
 // The weights need SF Pro Display Regular, Medium and Bold loaded in the widget
-// (1-common/fonts/); Qt picks the face from the family and the weight.
+// (1-common/fonts/); Qt picks the face from the family and the weight. The
+// soft roles need SF Pro Soft (`ios_default_sbold_soft.otf`) as well.
 QtObject {
     id: type
 
     // Family name of the loaded SF Pro Display.
     property string family: ""
+    // Family name of the loaded SF Pro Soft (1-common/fonts/ios_default_sbold_soft.otf),
+    // for the roles with rounded corners (not round ends): the date's day number.
+    property string softFamily: ""
     // Body text size in px: every role is a multiple of it.
     property real base: 12
     // The small square layout: a larger hero and title, for a widget that has
@@ -58,19 +62,38 @@ QtObject {
     readonly property font section: _font(1.12, regular, 0.5)
     // A line of small tracked text over a grid: the calendar's month name.
     readonly property font overline: _font(1.0, regular, 1)
-    // A small figure that carries weight: the day's high and low.
-    readonly property font stat: _font(1.1, bold)
+    // A small figure that carries weight: the day's high and low. Medium, a
+    // little above the Regular text around it (Bold was too heavy).
+    readonly property font stat: _font(1.1, medium)
 
     // Running text: dates, forecast, event titles.
     readonly property font body: _font(1.0, regular)
-    // The same size with a little weight: the forecast's day names.
+    // The same size with a little weight: the forecast's day names, and the
+    // weather's condition and high / low.
     readonly property font label: _font(1.0, medium)
-    // The same size, emphasised: condition, high / low.
+    // The same size, emphasised: the track title over lyrics, an empty-state note.
     readonly property font strong: _font(1.0, bold)
     // Secondary detail beside body text: an event's time.
     readonly property font caption: _font(0.9, regular)
     // Marks beside a figure: the arrows by high and low.
     readonly property font micro: _font(0.8, regular)
+
+    // The date widget's weekday and month: a Semibold, between `label` and
+    // `strong`. SF Pro Display has no such file, so it is drawn from the
+    // variable SF Pro (sf_pro_clock.ttf, set as `family`), whose axes can't go
+    // through Qt.font: bind `dateHeaderAxes` to the Text's `font.variableAxes`.
+    readonly property font dateHeader: _font(1.0, Font.DemiBold)
+    readonly property var dateHeaderAxes: ({ "wght": 600, "wdth": 100 })
+    // The day number of the date widget, in SF Pro Soft (a semibold whose
+    // terminals are rounded rectangles; the file is Regular, so no weight is
+    // asked for or Qt would fake a bold): its digits are 0.454 of the tile tall
+    // (the font's are 0.70 em), and pulled together a little, as in Apple's widget.
+    readonly property font dayNumber: Qt.font({
+        family: type.softFamily,
+        pixelSize: Math.round(type.base * 3.75),
+        weight: Font.Normal,
+        letterSpacing: -type.base * 0.11
+    })
 
     // Now-playing: a track title above its artist.
     readonly property font mediaTitle: _font(1.37, bold)
