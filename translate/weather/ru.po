@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plasma_applet_com.jaxparrow07.macoswidgets.weather 1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/jaxparrow07/macos-widgets/issues\n"
-"POT-Creation-Date: 2026-12-11 00:48+0530\n"
+"POT-Creation-Date: 2026-12-12 13:23+0530\n"
 "PO-Revision-Date: 2026-06-14 18:01+0530\n"
 "Last-Translator: Russian translation contributors\n"
 "Language-Team: Russian\n"
@@ -68,314 +68,319 @@ msgid ""
 "are deleted after 90 days. See its <a href=\"%3\">Terms &amp; Privacy</a>."
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:252
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:257
 msgid "Style applied. Press Apply to keep it."
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:254
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:259
 msgid "The clipboard doesn't contain a copied style."
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:282
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:287
 msgid "Style"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:283
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:329
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:288
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:334
 msgid "Glass"
 msgstr "Стекло"
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:284
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:289
 msgid "Edge"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:285
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:290
 msgid "Blur & performance"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:328
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:333
 msgid "Style:"
 msgstr "Стиль:"
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:329
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:334
 msgid "Solid"
 msgstr "Сплошной"
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:336
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:341
 msgid "Switch automatically"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:344
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:349
 msgid "Solid when the desktop is focused, Glass when a window is focused."
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:354
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:495
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:359
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:501
 msgid "Advanced"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:359
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:364
 msgid "Automatic switch fade:"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:362
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:657
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:367
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:663
 msgid "Off"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:362
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:367
 msgctxt "milliseconds"
 msgid "%1 ms"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:367
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:372
 msgid "Appearance:"
 msgstr "Оформление:"
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:368
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:373
 msgid "Dark"
 msgstr "Тёмное"
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:368
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:373
 msgid "Light"
 msgstr "Светлое"
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:368
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:373
 msgid "Follow system"
 msgstr "Как в системе"
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:373
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:378
 msgid "Shape"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:379
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:384
 msgid "Corner radius:"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:382
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:584
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:657
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:387
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:590
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:663
 msgctxt "pixels"
 msgid "%1 px"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:387
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:392
 msgid "Corner smoothness:"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:406
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:411
 msgid "Share"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:410
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:415
 msgid "Style preset:"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:415
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:420
 msgid "Copy style"
 msgstr "Копировать стиль"
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:420
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:425
 msgid "Copied. Paste it into another Liquid Glass widget."
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:426
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:431
 msgid "Paste style"
 msgstr "Вставить стиль"
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:455
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:571
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:644
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:460
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:577
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:650
 msgid "These settings only apply to the Glass style."
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:467
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:472
 msgid "Material Presets:"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:468
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:473
+msgctxt "glass preset"
+msgid "macOS"
+msgstr ""
+
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:473
 msgctxt "glass preset"
 msgid "Clear"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:468
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:474
 msgctxt "glass preset"
 msgid "Regular"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:469
-msgctxt "glass preset"
-msgid "Frosted"
-msgstr ""
-
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:469
-msgctxt "glass preset"
-msgid "Tinted"
-msgstr ""
-
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:470
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:474
 msgctxt "glass preset"
 msgid "Classic"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:470
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:475
+msgctxt "glass preset"
+msgid "Tinted"
+msgstr ""
+
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:475
+msgctxt "glass preset"
+msgid "Frosted"
+msgstr ""
+
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:476
 msgctxt "glass preset"
 msgid "Custom"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:482
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:488
 msgid "Glass tint:"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:485
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:503
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:519
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:527
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:605
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:613
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:622
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:491
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:509
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:525
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:533
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:611
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:619
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:628
 #, javascript-format
 msgctxt "percentage"
 msgid "%1%"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:501
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:507
 msgid "Refraction strength:"
 msgstr "Сила преломления:"
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:509
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:515
 msgid "Refraction index:"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:517
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:523
 msgid "Color fringing:"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:525
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:531
 msgid "Vibrancy:"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:534
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:540
 msgid "Reset glass settings"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:556
-msgid "The Tinted preset comes closest to the macOS 27 widgets."
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:562
+msgid "The macOS preset comes closest to the macOS 27 widgets."
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:582
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:588
 msgid "Edge thickness:"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:589
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:595
 msgid "Highlight"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:596
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:602
 msgid "Highlight style:"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:597
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:603
 msgctxt "glass edge highlight"
 msgid "Light from above"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:598
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:604
 msgctxt "glass edge highlight"
 msgid "Follows the cursor"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:603
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:609
 msgid "Highlight strength:"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:611
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:617
 msgid "Highlight width:"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:620
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:626
 msgid "Edge depth:"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:627
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:633
 msgid "Reset edge settings"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:655
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:661
 msgid "Blur radius:"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:662
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:668
 msgid "Preview:"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:663
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:669
 msgid "Show only the blur"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:668
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:674
 msgid "Blur quality:"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:669
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:675
 msgid "Performance (Dual Kawase)"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:669
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:675
 msgid "Quality (Gaussian)"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:677
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:683
 msgid "Smoother blur, but uses more GPU."
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:682
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:688
 msgid "Animated wallpapers:"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:683
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:689
 msgid "Update the glass every frame"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:691
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:697
 msgid ""
 "Runs at about 60 FPS and can noticeably increase CPU/GPU usage. Only needed "
 "for video or animated wallpapers."
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:692
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:698
 msgid ""
 "Only needed for video or animated wallpapers. Static wallpapers and "
 "slideshows update automatically."
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassAppearancePage.qml:697
+#: packages/weather/contents/ui/config/GlassAppearancePage.qml:703
 msgid "Reset blur settings"
-msgstr ""
-
-#: packages/weather/contents/ui/config/GlassPreview.qml:354
-msgctxt "preview shape"
-msgid "Rectangle"
 msgstr ""
 
 #: packages/weather/contents/ui/config/GlassPreview.qml:355
 msgctxt "preview shape"
+msgid "Rectangle"
+msgstr ""
+
+#: packages/weather/contents/ui/config/GlassPreview.qml:356
+msgctxt "preview shape"
 msgid "Square"
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassPreview.qml:404
+#: packages/weather/contents/ui/config/GlassPreview.qml:405
 msgid ""
 "Actual size, on your wallpaper where the widget is. Drag to move the glass. "
 "Changes show before you apply them."
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassPreview.qml:405
+#: packages/weather/contents/ui/config/GlassPreview.qml:406
 msgid ""
 "Drag the glass to move it. The preview follows your changes before you apply "
 "them."
 msgstr ""
 
-#: packages/weather/contents/ui/config/GlassPreview.qml:410
+#: packages/weather/contents/ui/config/GlassPreview.qml:411
 msgid "Reset the glass position"
 msgstr ""
 
@@ -446,7 +451,7 @@ msgstr ""
 msgid "Refresh"
 msgstr ""
 
-#: packages/weather/contents/ui/main.qml:190
+#: packages/weather/contents/ui/main.qml:194
 msgid "Precipitation"
 msgstr "Осадки"
 
@@ -492,137 +497,137 @@ msgstr ""
 msgid "Loading..."
 msgstr "Загрузка…"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:123
+#: packages/weather/contents/ui/components/WeatherData.qml:147
 msgid "Clear"
 msgstr "Ясно"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:124
+#: packages/weather/contents/ui/components/WeatherData.qml:148
 msgid "Mainly Clear"
 msgstr "Преимущественно ясно"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:125
+#: packages/weather/contents/ui/components/WeatherData.qml:149
 msgid "Partly Cloudy"
 msgstr "Переменная облачность"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:126
+#: packages/weather/contents/ui/components/WeatherData.qml:150
 msgid "Overcast"
 msgstr "Пасмурно"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:127
+#: packages/weather/contents/ui/components/WeatherData.qml:151
 msgid "Fog"
 msgstr "Туман"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:128
+#: packages/weather/contents/ui/components/WeatherData.qml:152
 msgid "Rime Fog"
 msgstr "Туман с изморозью"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:129
+#: packages/weather/contents/ui/components/WeatherData.qml:153
 msgid "Light Drizzle"
 msgstr "Небольшая морось"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:130
+#: packages/weather/contents/ui/components/WeatherData.qml:154
 msgid "Drizzle"
 msgstr "Морось"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:131
+#: packages/weather/contents/ui/components/WeatherData.qml:155
 msgid "Dense Drizzle"
 msgstr "Сильная морось"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:132
+#: packages/weather/contents/ui/components/WeatherData.qml:156
 msgid "Freezing Drizzle"
 msgstr "Ледяная морось"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:133
+#: packages/weather/contents/ui/components/WeatherData.qml:157
 msgid "Heavy Freezing Drizzle"
 msgstr "Сильная ледяная морось"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:134
+#: packages/weather/contents/ui/components/WeatherData.qml:158
 msgid "Slight Rain"
 msgstr "Небольшой дождь"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:135
+#: packages/weather/contents/ui/components/WeatherData.qml:159
 msgid "Rain"
 msgstr "Дождь"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:136
+#: packages/weather/contents/ui/components/WeatherData.qml:160
 msgid "Heavy Rain"
 msgstr "Сильный дождь"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:137
+#: packages/weather/contents/ui/components/WeatherData.qml:161
 msgid "Freezing Rain"
 msgstr "Ледяной дождь"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:138
+#: packages/weather/contents/ui/components/WeatherData.qml:162
 msgid "Heavy Freezing Rain"
 msgstr "Сильный ледяной дождь"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:139
+#: packages/weather/contents/ui/components/WeatherData.qml:163
 msgid "Slight Snow"
 msgstr "Небольшой снег"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:140
+#: packages/weather/contents/ui/components/WeatherData.qml:164
 msgid "Snow"
 msgstr "Снег"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:141
+#: packages/weather/contents/ui/components/WeatherData.qml:165
 msgid "Heavy Snow"
 msgstr "Сильный снег"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:142
+#: packages/weather/contents/ui/components/WeatherData.qml:166
 msgid "Snow Grains"
 msgstr "Снежная крупа"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:143
+#: packages/weather/contents/ui/components/WeatherData.qml:167
 msgid "Light Showers"
 msgstr "Небольшой ливень"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:144
+#: packages/weather/contents/ui/components/WeatherData.qml:168
 msgid "Showers"
 msgstr "Ливень"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:145
+#: packages/weather/contents/ui/components/WeatherData.qml:169
 msgid "Heavy Showers"
 msgstr "Сильный ливень"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:146
+#: packages/weather/contents/ui/components/WeatherData.qml:170
 msgid "Light Snow Showers"
 msgstr "Небольшой снежный заряд"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:147
+#: packages/weather/contents/ui/components/WeatherData.qml:171
 msgid "Heavy Snow Showers"
 msgstr "Сильный снежный заряд"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:148
+#: packages/weather/contents/ui/components/WeatherData.qml:172
 msgid "Thunderstorm"
 msgstr "Гроза"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:149
+#: packages/weather/contents/ui/components/WeatherData.qml:173
 msgid "Thunderstorm with Hail"
 msgstr "Гроза с градом"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:150
+#: packages/weather/contents/ui/components/WeatherData.qml:174
 msgid "Heavy Thunderstorm"
 msgstr "Сильная гроза"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:151
+#: packages/weather/contents/ui/components/WeatherData.qml:175
 msgid "Unknown"
 msgstr "Неизвестно"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:210
+#: packages/weather/contents/ui/components/WeatherData.qml:234
 msgid "Location not found"
 msgstr "Местоположение не найдено"
 
-#: packages/weather/contents/ui/components/WeatherData.qml:356
+#: packages/weather/contents/ui/components/WeatherData.qml:386
 msgctxt "precipitation summary, short"
 msgid "Expected today"
 msgstr ""
 
-#: packages/weather/contents/ui/components/WeatherData.qml:358
+#: packages/weather/contents/ui/components/WeatherData.qml:388
 msgctxt "precipitation summary, short"
 msgid "Expected tomorrow"
 msgstr ""
 
-#: packages/weather/contents/ui/components/WeatherData.qml:361
+#: packages/weather/contents/ui/components/WeatherData.qml:391
 #, javascript-format
 msgctxt "precipitation summary, %1 is a number of days"
 msgid "None for %1d"

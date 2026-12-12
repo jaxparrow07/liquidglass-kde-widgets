@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: plasma_applet_com.jaxparrow07.macoswidgets.clock-"
 "analog-3 1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/jaxparrow07/macos-widgets/issues\n"
-"POT-Creation-Date: 2026-12-11 00:48+0530\n"
+"POT-Creation-Date: 2026-12-12 13:23+0530\n"
 "PO-Revision-Date: 2026-06-14 18:01+0530\n"
 "Last-Translator: Russian translation contributors\n"
 "Language-Team: Russian\n"
@@ -37,314 +37,319 @@ msgstr ""
 msgid "Show the second hand"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:252
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:257
 msgid "Style applied. Press Apply to keep it."
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:254
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:259
 msgid "The clipboard doesn't contain a copied style."
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:282
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:287
 msgid "Style"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:283
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:329
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:288
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:334
 msgid "Glass"
 msgstr "Стекло"
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:284
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:289
 msgid "Edge"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:285
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:290
 msgid "Blur & performance"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:328
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:333
 msgid "Style:"
 msgstr "Стиль:"
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:329
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:334
 msgid "Solid"
 msgstr "Сплошной"
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:336
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:341
 msgid "Switch automatically"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:344
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:349
 msgid "Solid when the desktop is focused, Glass when a window is focused."
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:354
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:495
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:359
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:501
 msgid "Advanced"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:359
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:364
 msgid "Automatic switch fade:"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:362
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:657
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:367
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:663
 msgid "Off"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:362
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:367
 msgctxt "milliseconds"
 msgid "%1 ms"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:367
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:372
 msgid "Appearance:"
 msgstr "Оформление:"
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:368
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:373
 msgid "Dark"
 msgstr "Тёмное"
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:368
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:373
 msgid "Light"
 msgstr "Светлое"
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:368
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:373
 msgid "Follow system"
 msgstr "Как в системе"
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:373
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:378
 msgid "Shape"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:379
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:384
 msgid "Corner radius:"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:382
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:584
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:657
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:387
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:590
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:663
 msgctxt "pixels"
 msgid "%1 px"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:387
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:392
 msgid "Corner smoothness:"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:406
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:411
 msgid "Share"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:410
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:415
 msgid "Style preset:"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:415
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:420
 msgid "Copy style"
 msgstr "Копировать стиль"
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:420
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:425
 msgid "Copied. Paste it into another Liquid Glass widget."
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:426
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:431
 msgid "Paste style"
 msgstr "Вставить стиль"
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:455
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:571
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:644
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:460
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:577
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:650
 msgid "These settings only apply to the Glass style."
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:467
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:472
 msgid "Material Presets:"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:468
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:473
+msgctxt "glass preset"
+msgid "macOS"
+msgstr ""
+
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:473
 msgctxt "glass preset"
 msgid "Clear"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:468
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:474
 msgctxt "glass preset"
 msgid "Regular"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:469
-msgctxt "glass preset"
-msgid "Frosted"
-msgstr ""
-
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:469
-msgctxt "glass preset"
-msgid "Tinted"
-msgstr ""
-
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:470
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:474
 msgctxt "glass preset"
 msgid "Classic"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:470
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:475
+msgctxt "glass preset"
+msgid "Tinted"
+msgstr ""
+
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:475
+msgctxt "glass preset"
+msgid "Frosted"
+msgstr ""
+
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:476
 msgctxt "glass preset"
 msgid "Custom"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:482
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:488
 msgid "Glass tint:"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:485
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:503
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:519
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:527
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:605
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:613
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:622
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:491
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:509
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:525
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:533
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:611
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:619
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:628
 #, javascript-format
 msgctxt "percentage"
 msgid "%1%"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:501
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:507
 msgid "Refraction strength:"
 msgstr "Сила преломления:"
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:509
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:515
 msgid "Refraction index:"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:517
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:523
 msgid "Color fringing:"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:525
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:531
 msgid "Vibrancy:"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:534
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:540
 msgid "Reset glass settings"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:556
-msgid "The Tinted preset comes closest to the macOS 27 widgets."
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:562
+msgid "The macOS preset comes closest to the macOS 27 widgets."
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:582
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:588
 msgid "Edge thickness:"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:589
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:595
 msgid "Highlight"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:596
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:602
 msgid "Highlight style:"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:597
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:603
 msgctxt "glass edge highlight"
 msgid "Light from above"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:598
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:604
 msgctxt "glass edge highlight"
 msgid "Follows the cursor"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:603
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:609
 msgid "Highlight strength:"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:611
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:617
 msgid "Highlight width:"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:620
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:626
 msgid "Edge depth:"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:627
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:633
 msgid "Reset edge settings"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:655
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:661
 msgid "Blur radius:"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:662
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:668
 msgid "Preview:"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:663
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:669
 msgid "Show only the blur"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:668
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:674
 msgid "Blur quality:"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:669
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:675
 msgid "Performance (Dual Kawase)"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:669
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:675
 msgid "Quality (Gaussian)"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:677
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:683
 msgid "Smoother blur, but uses more GPU."
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:682
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:688
 msgid "Animated wallpapers:"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:683
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:689
 msgid "Update the glass every frame"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:691
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:697
 msgid ""
 "Runs at about 60 FPS and can noticeably increase CPU/GPU usage. Only needed "
 "for video or animated wallpapers."
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:692
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:698
 msgid ""
 "Only needed for video or animated wallpapers. Static wallpapers and "
 "slideshows update automatically."
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:697
+#: packages/clock-analog-3/contents/ui/config/GlassAppearancePage.qml:703
 msgid "Reset blur settings"
-msgstr ""
-
-#: packages/clock-analog-3/contents/ui/config/GlassPreview.qml:354
-msgctxt "preview shape"
-msgid "Rectangle"
 msgstr ""
 
 #: packages/clock-analog-3/contents/ui/config/GlassPreview.qml:355
 msgctxt "preview shape"
+msgid "Rectangle"
+msgstr ""
+
+#: packages/clock-analog-3/contents/ui/config/GlassPreview.qml:356
+msgctxt "preview shape"
 msgid "Square"
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassPreview.qml:404
+#: packages/clock-analog-3/contents/ui/config/GlassPreview.qml:405
 msgid ""
 "Actual size, on your wallpaper where the widget is. Drag to move the glass. "
 "Changes show before you apply them."
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassPreview.qml:405
+#: packages/clock-analog-3/contents/ui/config/GlassPreview.qml:406
 msgid ""
 "Drag the glass to move it. The preview follows your changes before you apply "
 "them."
 msgstr ""
 
-#: packages/clock-analog-3/contents/ui/config/GlassPreview.qml:410
+#: packages/clock-analog-3/contents/ui/config/GlassPreview.qml:411
 msgid "Reset the glass position"
 msgstr ""
 

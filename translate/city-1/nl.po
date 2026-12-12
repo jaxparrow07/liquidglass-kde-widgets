@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plasma_applet_com.jaxparrow07.macoswidgets.city-1 1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/jaxparrow07/macos-widgets/issues\n"
-"POT-Creation-Date: 2026-12-11 00:48+0530\n"
+"POT-Creation-Date: 2026-12-12 13:23+0530\n"
 "PO-Revision-Date: 2026-06-17 18:29+0200\n"
 "Last-Translator: Heimen Stoffels <vistausss@fastmail.com>\n"
 "Language-Team: \n"
@@ -56,314 +56,319 @@ msgstr "Plaats toevoegen"
 msgid "Show the second hand"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:252
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:257
 msgid "Style applied. Press Apply to keep it."
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:254
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:259
 msgid "The clipboard doesn't contain a copied style."
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:282
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:287
 msgid "Style"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:283
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:329
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:288
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:334
 msgid "Glass"
 msgstr "Glas"
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:284
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:289
 msgid "Edge"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:285
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:290
 msgid "Blur & performance"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:328
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:333
 msgid "Style:"
 msgstr "Stijl:"
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:329
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:334
 msgid "Solid"
 msgstr "Vlakke kleur"
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:336
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:341
 msgid "Switch automatically"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:344
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:349
 msgid "Solid when the desktop is focused, Glass when a window is focused."
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:354
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:495
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:359
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:501
 msgid "Advanced"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:359
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:364
 msgid "Automatic switch fade:"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:362
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:657
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:367
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:663
 msgid "Off"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:362
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:367
 msgctxt "milliseconds"
 msgid "%1 ms"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:367
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:372
 msgid "Appearance:"
 msgstr "Vormgeving:"
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:368
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:373
 msgid "Dark"
 msgstr "Donker thema"
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:368
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:373
 msgid "Light"
 msgstr "Licht thema"
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:368
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:373
 msgid "Follow system"
 msgstr "Systeemthema"
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:373
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:378
 msgid "Shape"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:379
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:384
 msgid "Corner radius:"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:382
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:584
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:657
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:387
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:590
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:663
 msgctxt "pixels"
 msgid "%1 px"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:387
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:392
 msgid "Corner smoothness:"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:406
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:411
 msgid "Share"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:410
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:415
 msgid "Style preset:"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:415
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:420
 msgid "Copy style"
 msgstr "Stijl kopiëren"
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:420
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:425
 msgid "Copied. Paste it into another Liquid Glass widget."
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:426
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:431
 msgid "Paste style"
 msgstr "Stijl plakken"
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:455
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:571
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:644
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:460
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:577
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:650
 msgid "These settings only apply to the Glass style."
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:467
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:472
 msgid "Material Presets:"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:468
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:473
+msgctxt "glass preset"
+msgid "macOS"
+msgstr ""
+
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:473
 msgctxt "glass preset"
 msgid "Clear"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:468
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:474
 msgctxt "glass preset"
 msgid "Regular"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:469
-msgctxt "glass preset"
-msgid "Frosted"
-msgstr ""
-
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:469
-msgctxt "glass preset"
-msgid "Tinted"
-msgstr ""
-
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:470
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:474
 msgctxt "glass preset"
 msgid "Classic"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:470
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:475
+msgctxt "glass preset"
+msgid "Tinted"
+msgstr ""
+
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:475
+msgctxt "glass preset"
+msgid "Frosted"
+msgstr ""
+
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:476
 msgctxt "glass preset"
 msgid "Custom"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:482
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:488
 msgid "Glass tint:"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:485
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:503
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:519
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:527
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:605
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:613
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:622
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:491
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:509
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:525
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:533
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:611
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:619
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:628
 #, javascript-format
 msgctxt "percentage"
 msgid "%1%"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:501
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:507
 msgid "Refraction strength:"
 msgstr "Weerspiegelingssterkte:"
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:509
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:515
 msgid "Refraction index:"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:517
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:523
 msgid "Color fringing:"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:525
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:531
 msgid "Vibrancy:"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:534
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:540
 msgid "Reset glass settings"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:556
-msgid "The Tinted preset comes closest to the macOS 27 widgets."
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:562
+msgid "The macOS preset comes closest to the macOS 27 widgets."
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:582
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:588
 msgid "Edge thickness:"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:589
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:595
 msgid "Highlight"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:596
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:602
 msgid "Highlight style:"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:597
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:603
 msgctxt "glass edge highlight"
 msgid "Light from above"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:598
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:604
 msgctxt "glass edge highlight"
 msgid "Follows the cursor"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:603
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:609
 msgid "Highlight strength:"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:611
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:617
 msgid "Highlight width:"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:620
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:626
 msgid "Edge depth:"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:627
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:633
 msgid "Reset edge settings"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:655
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:661
 msgid "Blur radius:"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:662
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:668
 msgid "Preview:"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:663
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:669
 msgid "Show only the blur"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:668
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:674
 msgid "Blur quality:"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:669
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:675
 msgid "Performance (Dual Kawase)"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:669
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:675
 msgid "Quality (Gaussian)"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:677
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:683
 msgid "Smoother blur, but uses more GPU."
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:682
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:688
 msgid "Animated wallpapers:"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:683
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:689
 msgid "Update the glass every frame"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:691
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:697
 msgid ""
 "Runs at about 60 FPS and can noticeably increase CPU/GPU usage. Only needed "
 "for video or animated wallpapers."
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:692
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:698
 msgid ""
 "Only needed for video or animated wallpapers. Static wallpapers and "
 "slideshows update automatically."
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:697
+#: packages/city-1/contents/ui/config/GlassAppearancePage.qml:703
 msgid "Reset blur settings"
-msgstr ""
-
-#: packages/city-1/contents/ui/config/GlassPreview.qml:354
-msgctxt "preview shape"
-msgid "Rectangle"
 msgstr ""
 
 #: packages/city-1/contents/ui/config/GlassPreview.qml:355
 msgctxt "preview shape"
+msgid "Rectangle"
+msgstr ""
+
+#: packages/city-1/contents/ui/config/GlassPreview.qml:356
+msgctxt "preview shape"
 msgid "Square"
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassPreview.qml:404
+#: packages/city-1/contents/ui/config/GlassPreview.qml:405
 msgid ""
 "Actual size, on your wallpaper where the widget is. Drag to move the glass. "
 "Changes show before you apply them."
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassPreview.qml:405
+#: packages/city-1/contents/ui/config/GlassPreview.qml:406
 msgid ""
 "Drag the glass to move it. The preview follows your changes before you apply "
 "them."
 msgstr ""
 
-#: packages/city-1/contents/ui/config/GlassPreview.qml:410
+#: packages/city-1/contents/ui/config/GlassPreview.qml:411
 msgid "Reset the glass position"
 msgstr ""
 
