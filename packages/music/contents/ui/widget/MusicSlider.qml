@@ -19,7 +19,9 @@ Item {
 
     implicitHeight: showTimeLabels ? (barArea.height + timeRow.height + 2) : barArea.height
 
-    property bool _active: barMouse.containsMouse || barMouse.pressed
+    // False while a window has focus: the bar stays in its resting state.
+    property bool hoverEnabled: true
+    property bool _active: (barMouse.containsMouse && slider.hoverEnabled) || barMouse.pressed
 
     Item {
         id: barArea

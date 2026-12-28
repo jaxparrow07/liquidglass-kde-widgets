@@ -14,6 +14,8 @@ Item {
     property real cardHoverOpacity: 0.17
     property real cardPressOpacity: 0.22
     property bool active: true
+    // False while a window has focus (MacOSColors.showMotion): no hover wash.
+    property bool hoverActive: true
 
     signal clicked()
 
@@ -48,7 +50,7 @@ Item {
         id: mouseArea
         anchors.fill: parent
         enabled: card.active
-        hoverEnabled: true
+        hoverEnabled: card.hoverActive
         onClicked: card.clicked()
     }
 }

@@ -27,6 +27,7 @@ PlasmoidItem {
         id: colors
         styleMode: plasmoid.configuration.styleMode
         autoStyle: plasmoid.configuration.autoStyle
+        dimInactive: plasmoid.configuration.dimInactive
         appearance: plasmoid.configuration.appearance
     }
 
@@ -109,16 +110,19 @@ PlasmoidItem {
             solidColorBottom: colors.solidBackgroundBottom
         }
 
-        DateFace {
-            anchors.fill: parent
-            typeScale: type
-            weekday: root.locale.dayName(root.today.getDay(), Locale.ShortFormat)
-            month: root.locale.monthName(root.today.getMonth(), Locale.ShortFormat)
-            day: root.today.getDate()
-            weekdayColor: colors.dateWeekday
-            textColor: colors.foreground
-            monthOpacity: type.tertiary
-            dayOpacity: type.emphasis
+        DimLayer {
+            styleColors: colors
+            DateFace {
+                anchors.fill: parent
+                typeScale: type
+                weekday: root.locale.dayName(root.today.getDay(), Locale.ShortFormat)
+                month: root.locale.monthName(root.today.getMonth(), Locale.ShortFormat)
+                day: root.today.getDate()
+                weekdayColor: colors.dateWeekday
+                textColor: colors.foreground
+                monthOpacity: type.tertiary
+                dayOpacity: type.emphasis
+            }
         }
     }
 }

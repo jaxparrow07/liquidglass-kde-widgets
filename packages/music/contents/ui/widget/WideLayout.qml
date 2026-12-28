@@ -60,6 +60,7 @@ Item {
 
             MusicSlider {
                 id: slider
+                hoverEnabled: layout.colors.showMotion
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
@@ -114,6 +115,8 @@ Item {
                             spacing: 2
 
                             MarqueeText {
+
+                                motion: layout.colors.showMotion
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 width: parent.width
                                 height: Math.round(layout._s * 0.09) + 4
@@ -124,6 +127,8 @@ Item {
                             }
 
                             MarqueeText {
+
+                                motion: layout.colors.showMotion
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 width: parent.width
                                 height: Math.max(11, Math.round(layout._s * 0.059)) + 4
@@ -189,6 +194,8 @@ Item {
         Behavior on scale   { NumberAnimation { duration: 280; easing.type: Easing.OutQuart } }
 
         MarqueeText {
+
+            motion: layout.colors.showMotion
             id: lyricsTitle
             anchors.top: parent.top
             anchors.left: parent.left

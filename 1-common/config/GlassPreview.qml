@@ -17,6 +17,7 @@
 
 import QtQuick
 import QtQuick.Controls as QQC2
+import QtQuick.Effects
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "../components"
@@ -48,6 +49,11 @@ ColumnLayout {
     property var textConfig: ({})
     // Show the Solid style (no wallpaper behind the shape), as the widget would.
     property bool solid: false
+    // The page's style settings, passed on to the same MacOSColors the widget
+    // uses, so Switch automatically and Dim play out here exactly as there.
+    property int styleMode: 0
+    property bool autoStyle: false
+    property bool dimInactive: false
     // Strip the refraction and edge so only the blur shows.
     property bool blurOnly: false
     // Preview shapes this widget offers, "square" and/or "rectangle"; the
@@ -71,11 +77,61 @@ ColumnLayout {
 
     spacing: Kirigami.Units.smallSpacing
 
+    // Off the Style tab the preview is for the glass alone: always Glass,
+    // never dimmed, whatever the style settings say.
+    readonly property bool _glassOnly: !focusDemo
+    // The page's style fade, so the preview switches the way the widget does.
+    property int styleFadeMs: 200
+
     MacOSColors {
         id: colors
-        styleMode: preview.solid ? 1 : 0
-        autoStyle: false
+        styleMode: preview._glassOnly ? 0 : preview.solid ? 1 : preview.styleMode
+        autoStyle: preview.autoStyle && !preview.solid && !preview._glassOnly
+        dimInactive: preview.dimInactive && !preview._glassOnly
         appearance: preview.appearance
+        // The Out of focus switch: on, a window has focus.
+        focusOverride: !preview._focusWindow
+    }
+
+    // ── Focus preview ────────────────────────────────────────────────────
+    // On the Style tab a switch shows the widget out of focus. Turned on, a
+    // skeleton appears on the glass, then the focus goes: it dims, its sheen
+    // stops, and Switch automatically turns it to Glass. Turned off, the focus
+    // comes back first, then the skeleton fades away.
+    // Off the Style tab (focusDemo false) the preview is the glass alone.
+    property bool focusDemo: true
+    property bool outOfFocus: false
+    // Whether a window has focus: what the widget's colours see.
+    property bool _focusWindow: false
+    // The skeleton on the glass.
+    property bool _sampleVisible: false
+
+    onOutOfFocusChanged: {
+        enterAnim.stop(); exitAnim.stop()
+        if (outOfFocus) enterAnim.start()
+        else exitAnim.start()
+    }
+    onFocusDemoChanged: {
+        if (focusDemo) return
+        outOfFocus = false
+        enterAnim.stop(); exitAnim.stop()
+        _focusWindow = false
+        _sampleVisible = false
+    }
+
+    // The skeleton fades in (280 ms) before the focus goes, and the focus comes
+    // back before it fades out, so each change is seen on its own.
+    SequentialAnimation {
+        id: enterAnim
+        ScriptAction { script: preview._sampleVisible = true }
+        PauseAnimation { duration: 450 }
+        ScriptAction { script: preview._focusWindow = true }
+    }
+    SequentialAnimation {
+        id: exitAnim
+        ScriptAction { script: preview._focusWindow = false }
+        PauseAnimation { duration: 900 }
+        ScriptAction { script: preview._sampleVisible = false }
     }
 
     readonly property var _state: {
@@ -119,8 +175,8 @@ ColumnLayout {
         id: frame
         Layout.fillWidth: true
         // 1:1 on the wallpaper, with some of it around the glass.
-        Layout.preferredHeight: Math.max(Kirigami.Units.gridUnit * 10,
-                                         preview._glassH + Kirigami.Units.gridUnit * 3)
+        Layout.preferredHeight: Math.max(Kirigami.Units.gridUnit * 13,
+                                         preview._glassH + Kirigami.Units.gridUnit * 5)
         radius: Kirigami.Units.cornerRadius
         color: "transparent"
         border.color: Kirigami.ColorUtils.linearInterpolation(
@@ -294,6 +350,114 @@ ColumnLayout {
                         item.backdropSource = backdrop
                     }
                 }
+
+                // Cross-fades Solid and Glass, as on the desktop.
+                StyleFade { styleColors: colors; duration: preview.styleFadeMs }
+
+                // Stand-in content, so the focus change has something to
+                // show: the skeleton of a small widget (a label, a large
+                // value, an icon and two lines of falling emphasis). A soft
+                // sheen sweeps across it as the decorative motion, which
+                // fades out and stops while a window has focus. Preview
+                // chrome, so it sizes itself from the glass.
+                Item {
+                    id: sample
+                    anchors.fill: parent
+                    opacity: preview._sampleVisible ? 1 : 0
+                    visible: opacity > 0
+                    Behavior on opacity { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+
+                    readonly property real unit: Math.min(width, height) * 0.1
+                    readonly property real pad: unit * 1.4
+                    // x, y, width, height and corner radius in units (x and y
+                    // from the near edges; negative counts from the far
+                    // ones), and the block's opacity.
+                    readonly property var blocks: [
+                        { x: 0,    y: 0,    w: 3.6, h: 0.75, r: 0.375, o: 0.35 },
+                        { x: 0,    y: 1.3,  w: 4.4, h: 2.6,  r: 0.7,   o: 0.6  },
+                        { x: -1.6, y: 0,    w: 1.6, h: 1.6,  r: 0.45,  o: 0.4  },
+                        { x: 0,    y: -1.9, w: 5.4, h: 0.7,  r: 0.35,  o: 0.32 },
+                        { x: 0,    y: -0.7, w: 3.6, h: 0.7,  r: 0.35,  o: 0.2  }
+                    ]
+                    function bx(b) { return b.x < 0 ? width - pad + b.x * unit : pad + b.x * unit }
+                    function by(b) { return b.y < 0 ? height - pad + b.y * unit : pad + b.y * unit }
+
+                    DimLayer {
+                        styleColors: colors
+
+                        Repeater {
+                            model: sample.blocks
+                            Rectangle {
+                                required property var modelData
+                                x: sample.bx(modelData)
+                                y: sample.by(modelData)
+                                width: modelData.w * sample.unit
+                                height: modelData.h * sample.unit
+                                radius: modelData.r * sample.unit
+                                color: colors.foreground
+                                opacity: modelData.o
+                            }
+                        }
+
+                        // The same blocks at full strength: where the sheen shows.
+                        Item {
+                            id: sheenMask
+                            anchors.fill: parent
+                            visible: false
+                            layer.enabled: true
+                            Repeater {
+                                model: sample.blocks
+                                Rectangle {
+                                    required property var modelData
+                                    x: sample.bx(modelData)
+                                    y: sample.by(modelData)
+                                    width: modelData.w * sample.unit
+                                    height: modelData.h * sample.unit
+                                    radius: modelData.r * sample.unit
+                                }
+                            }
+                        }
+
+                        // A tilted band of light that crosses the glass, then rests.
+                        Item {
+                            id: sheen
+                            anchors.fill: parent
+                            visible: false
+                            layer.enabled: true
+                            property real p: 0
+                            Rectangle {
+                                readonly property real band: sample.width * 0.45
+                                width: band
+                                height: sample.height * 2
+                                y: -sample.height * 0.5
+                                x: -band * 1.5 + (sample.width + band * 2) * sheen.p
+                                rotation: 18
+                                gradient: Gradient {
+                                    orientation: Gradient.Horizontal
+                                    GradientStop { position: 0.0; color: "transparent" }
+                                    GradientStop { position: 0.5; color: colors.foreground }
+                                    GradientStop { position: 1.0; color: "transparent" }
+                                }
+                            }
+                            SequentialAnimation on p {
+                                running: sample.visible && (colors.showMotion || sheenEffect.opacity > 0)
+                                loops: Animation.Infinite
+                                NumberAnimation { from: 0; to: 1; duration: 1600; easing.type: Easing.InOutSine }
+                                PauseAnimation { duration: 700 }
+                            }
+                        }
+                        MultiEffect {
+                            id: sheenEffect
+                            anchors.fill: parent
+                            source: sheen
+                            maskEnabled: true
+                            maskSource: sheenMask
+                            // Eases away rather than cutting off mid-sweep.
+                            opacity: colors.showMotion ? 0.45 : 0
+                            Behavior on opacity { NumberAnimation { duration: 450; easing.type: Easing.InOutQuad } }
+                        }
+                    }
+                }
             }
         }
 
@@ -325,9 +489,36 @@ ColumnLayout {
             }
         }
 
+        // The out-of-focus switch, on the Style tab only.
+        Rectangle {
+            z: 10
+            visible: preview.focusDemo
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.margins: Kirigami.Units.smallSpacing
+            width: focusSwitch.implicitWidth + Kirigami.Units.largeSpacing * 2
+            height: Math.round(Kirigami.Units.gridUnit * 1.6) + Kirigami.Units.smallSpacing
+            radius: height / 2
+            color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g,
+                           Kirigami.Theme.backgroundColor.b, 0.85)
+
+            QQC2.Switch {
+                id: focusSwitch
+                x: Kirigami.Units.largeSpacing
+                anchors.verticalCenter: parent.verticalCenter
+                text: i18n("Out of focus")
+                checked: preview.outOfFocus
+                onToggled: preview.outOfFocus = checked
+                QQC2.ToolTip.text: i18n("Show how the widget looks while a window has focus")
+                QQC2.ToolTip.visible: hovered
+                QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+            }
+        }
+
         // Preview shape, inside the preview so the page around it doesn't
         // change. Only for widgets with more than one layout.
         Rectangle {
+            z: 10
             anchors.top: parent.top
             anchors.right: parent.right
             anchors.margins: Kirigami.Units.smallSpacing

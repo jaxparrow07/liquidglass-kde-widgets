@@ -33,6 +33,7 @@ PlasmoidItem {
         id: colors
         styleMode: plasmoid.configuration.styleMode
         autoStyle: plasmoid.configuration.autoStyle
+        dimInactive: plasmoid.configuration.dimInactive
         appearance: plasmoid.configuration.appearance
     }
 
@@ -55,7 +56,7 @@ PlasmoidItem {
             id: world
             clocks: plasmoid.configuration.clocks
             // Seconds sweep in every mode (single + grid faces share the setting).
-            needsSeconds: plasmoid.configuration.showSeconds
+            needsSeconds: (plasmoid.configuration.showSeconds && colors.showMotion)
             active: full.visible
         }
 
@@ -94,156 +95,160 @@ PlasmoidItem {
             solidColorBottom: colors.opaqueDarkBottom
         }
 
-        // ==================== SINGLE (1x1) ====================
-        Item {
-            id: singleView
-            anchors.fill: parent
-            visible: full._single
-
-            readonly property var e: world.entries.length ? world.entries[0] : null
-            readonly property real _r: Math.min(width, height) * 0.42
-
-            ClockFace {
+        // Everything below is content: it dims while a window has focus (DimLayer).
+        DimLayer {
+            styleColors: colors
+            // ==================== SINGLE (1x1) ====================
+            Item {
+                id: singleView
                 anchors.fill: parent
-                anchors.margins: Math.min(full.width, full.height) * 0.08
-                showSeconds: plasmoid.configuration.showSeconds
-                hourAngle:   singleView.e ? singleView.e.hourAngle : 0
-                minuteAngle: singleView.e ? singleView.e.minuteAngle : 0
-                secondAngle: world.sweepAngle
-                discVisible: true
-                discColor: colors.isGlass ? Qt.rgba(1, 1, 1, 0.20)
-                                          : (root._realLight ? "#ffffff" : "#343436")
-                markColor: colors.foreground
-                markOpacity: 0.75
-                handOpacity: colors.clockHandOpacity
+                visible: full._single
+
+                readonly property var e: world.entries.length ? world.entries[0] : null
+                readonly property real _r: Math.min(width, height) * 0.42
+
+                ClockFace {
+                    anchors.fill: parent
+                    anchors.margins: Math.min(full.width, full.height) * 0.08
+                    showSeconds: (plasmoid.configuration.showSeconds && colors.showMotion)
+                    hourAngle:   singleView.e ? singleView.e.hourAngle : 0
+                    minuteAngle: singleView.e ? singleView.e.minuteAngle : 0
+                    secondAngle: world.sweepAngle
+                    discVisible: true
+                    discColor: colors.isGlass ? Qt.rgba(1, 1, 1, 0.20)
+                                              : (root._realLight ? "#ffffff" : "#343436")
+                    markColor: colors.foreground
+                    markOpacity: 0.75
+                    handOpacity: colors.clockHandOpacity
+                }
+
+                // Code above the hinge, offset (number only, e.g. "+12") below it —
+                // centered as a group, same color/opacity as the dial marks.
+                ClockType { id: singleType; family: sfProRounded.name; radius: singleView._r }
+                readonly property real _annoInset: singleView._r * 0.40
+                // Match City Digital's lowered annotation opacity (both modes).
+                readonly property real _annoOpacity: colors.clockAnnotationOpacity
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: parent.height / 2 - singleView._annoInset - height / 2
+                    text: singleView.e ? singleView.e.code : ""
+                    font: singleType.annotation
+                    color: colors.foreground
+                    opacity: singleView._annoOpacity
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: parent.height / 2 + singleView._annoInset - height / 2
+                    text: singleView.e ? singleView.e.offsetLabel.replace("HRS", "") : ""
+                    font: singleType.annotation
+                    color: colors.foreground
+                    opacity: singleView._annoOpacity
+                }
             }
 
-            // Code above the hinge, offset (number only, e.g. "+12") below it —
-            // centered as a group, same color/opacity as the dial marks.
-            ClockType { id: singleType; family: sfProRounded.name; radius: singleView._r }
-            readonly property real _annoInset: singleView._r * 0.40
-            // Match City Digital's lowered annotation opacity (both modes).
-            readonly property real _annoOpacity: colors.clockAnnotationOpacity
+            // ==================== GRID (2x2) / ROW (4x2) ====================
+            GridLayout {
+                id: grid
+                anchors.fill: parent
+                anchors.margins: Math.round(Math.min(full.width, full.height) * 0.06)
+                visible: !full._single
+                columns: full._cols
+                // Tighter gap between clocks than the outer padding.
+                rowSpacing: Math.round(anchors.margins * 0.4)
+                columnSpacing: Math.round(anchors.margins * 0.4)
 
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: parent.height / 2 - singleView._annoInset - height / 2
-                text: singleView.e ? singleView.e.code : ""
-                font: singleType.annotation
-                color: colors.foreground
-                opacity: singleView._annoOpacity
-            }
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: parent.height / 2 + singleView._annoInset - height / 2
-                text: singleView.e ? singleView.e.offsetLabel.replace("HRS", "") : ""
-                font: singleType.annotation
-                color: colors.foreground
-                opacity: singleView._annoOpacity
-            }
-        }
+                Repeater {
+                    // Bind to a stable COUNT, not the entries array. `world.entries`
+                    // is reassigned wholesale every second, which would tear down and
+                    // recreate every delegate (Canvas faces vanish/reappear → the
+                    // "blinking"). With an int model the delegates persist and only
+                    // the live `modelData` binding below re-evaluates.
+                    model: full._single ? 0 : world.count
 
-        // ==================== GRID (2x2) / ROW (4x2) ====================
-        GridLayout {
-            id: grid
-            anchors.fill: parent
-            anchors.margins: Math.round(Math.min(full.width, full.height) * 0.06)
-            visible: !full._single
-            columns: full._cols
-            // Tighter gap between clocks than the outer padding.
-            rowSpacing: Math.round(anchors.margins * 0.4)
-            columnSpacing: Math.round(anchors.margins * 0.4)
+                    delegate: Item {
+                        id: cell
+                        required property int index
+                        readonly property var modelData: world.entries[index] || ({})
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
 
-            Repeater {
-                // Bind to a stable COUNT, not the entries array. `world.entries`
-                // is reassigned wholesale every second, which would tear down and
-                // recreate every delegate (Canvas faces vanish/reappear → the
-                // "blinking"). With an int model the delegates persist and only
-                // the live `modelData` binding below re-evaluates.
-                model: full._single ? 0 : world.count
+                        readonly property bool wide: full._wide
+                        readonly property real infoH: wide ? Math.round(height * 0.34) : 0
+                        // Inset between the face and its cell edges: 10px in the 2x2
+                        // grid, and a small wide-mode inset so adjacent 4x2 faces don't
+                        // crowd each other (margin between faces — faces stay full size).
+                        readonly property real _faceInset: wide ? Math.round(width * 0.08) : 10
+                        readonly property real faceSize: Math.max(0, Math.min(width - _faceInset, height - infoH))
 
-                delegate: Item {
-                    id: cell
-                    required property int index
-                    readonly property var modelData: world.entries[index] || ({})
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-
-                    readonly property bool wide: full._wide
-                    readonly property real infoH: wide ? Math.round(height * 0.34) : 0
-                    // Inset between the face and its cell edges: 10px in the 2x2
-                    // grid, and a small wide-mode inset so adjacent 4x2 faces don't
-                    // crowd each other (margin between faces — faces stay full size).
-                    readonly property real _faceInset: wide ? Math.round(width * 0.08) : 10
-                    readonly property real faceSize: Math.max(0, Math.min(width - _faceInset, height - infoH))
-
-                    // Group the face + (wide) label and center it in the cell. The
-                    // group height is the face plus the label's REAL content height
-                    // (not the infoH reservation) so centerIn centers the visible
-                    // block instead of leaving dead space below the text.
-                    Item {
-                        id: group
-                        width: cell.faceSize
-                        height: cell.faceSize + (cell.wide ? cityLabel.fullContentHeight
-                                                                 + Math.round(cell.faceSize * 0.04)
-                                                           : 0)
-                        anchors.centerIn: parent
-
-                        ClockFace {
-                            id: gridFace
+                        // Group the face + (wide) label and center it in the cell. The
+                        // group height is the face plus the label's REAL content height
+                        // (not the infoH reservation) so centerIn centers the visible
+                        // block instead of leaving dead space below the text.
+                        Item {
+                            id: group
                             width: cell.faceSize
-                            height: cell.faceSize
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            anchors.top: parent.top
-                            showSeconds: plasmoid.configuration.showSeconds
-                            thickSecond: true
-                            // Grid faces step the second hand once per second
-                            // (per-city secondAngle), not the 60fps sweep — the
-                            // simultaneous per-frame Canvas repaints across all
-                            // faces is what caused the blinking.
-                            secondAngle: cell.modelData.secondAngle
-                            hourAngle:   cell.modelData.hourAngle
-                            minuteAngle: cell.modelData.minuteAngle
-                            discVisible: true
-                            discColor: full._discColor(cell.modelData.isDay)
-                            markColor: full._markColor(cell.modelData.isDay)
-                            markOpacity: 0.75
-                            handOpacity: 0.92
-                        }
+                            height: cell.faceSize + (cell.wide ? cityLabel.fullContentHeight
+                                                                     + Math.round(cell.faceSize * 0.04)
+                                                               : 0)
+                            anchors.centerIn: parent
 
-ClockType { id: cellType; family: sfProRounded.name; radius: 0; cell: cell.faceSize }
+                            ClockFace {
+                                id: gridFace
+                                width: cell.faceSize
+                                height: cell.faceSize
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                anchors.top: parent.top
+                                showSeconds: (plasmoid.configuration.showSeconds && colors.showMotion)
+                                thickSecond: true
+                                // Grid faces step the second hand once per second
+                                // (per-city secondAngle), not the 60fps sweep — the
+                                // simultaneous per-frame Canvas repaints across all
+                                // faces is what caused the blinking.
+                                secondAngle: cell.modelData.secondAngle
+                                hourAngle:   cell.modelData.hourAngle
+                                minuteAngle: cell.modelData.minuteAngle
+                                discVisible: true
+                                discColor: full._discColor(cell.modelData.isDay)
+                                markColor: full._markColor(cell.modelData.isDay)
+                                markOpacity: 0.75
+                                handOpacity: 0.92
+                            }
 
-                        // City code INSIDE the face, toward the TOP (same edge
-                        // margin the bottom placement used), code only.
-                        Text {
-                            anchors.horizontalCenter: gridFace.horizontalCenter
-                            y: gridFace.y + cell.faceSize * 0.30 - height / 2
-                            text: cell.modelData.code
-                            font: cellType.cityName
-                            color: full._markColor(cell.modelData.isDay)
-                            opacity: colors.clockAnnotationOpacity
-                        }
+    ClockType { id: cellType; family: sfProRounded.name; radius: 0; cell: cell.faceSize }
 
-                        CityLabel {
-                            id: cityLabel
-                            visible: cell.wide
-                            anchors.top: gridFace.bottom
-                            anchors.topMargin: Math.round(cell.faceSize * 0.04)
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            height: fullContentHeight
-                            mode: "full"
-                            nameFont: cellType.cityName
-                            detailFont: cellType.cityDetail
-                            code: cell.modelData.code
-                            // Prefer the user's typed label; it already falls
-                            // back to the resolved city name when left blank.
-                            name: cell.modelData.label
-                            dayWord: cell.modelData.dayWord
-                            offsetLabel: cell.modelData.offsetLabel
-                            textColor: colors.foreground
-                            primaryOpacity:   1.0
-                            secondaryOpacity: colors.isGlass ? 0.85 : 0.6
+                            // City code INSIDE the face, toward the TOP (same edge
+                            // margin the bottom placement used), code only.
+                            Text {
+                                anchors.horizontalCenter: gridFace.horizontalCenter
+                                y: gridFace.y + cell.faceSize * 0.30 - height / 2
+                                text: cell.modelData.code
+                                font: cellType.cityName
+                                color: full._markColor(cell.modelData.isDay)
+                                opacity: colors.clockAnnotationOpacity
+                            }
+
+                            CityLabel {
+                                id: cityLabel
+                                visible: cell.wide
+                                anchors.top: gridFace.bottom
+                                anchors.topMargin: Math.round(cell.faceSize * 0.04)
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                height: fullContentHeight
+                                mode: "full"
+                                nameFont: cellType.cityName
+                                detailFont: cellType.cityDetail
+                                code: cell.modelData.code
+                                // Prefer the user's typed label; it already falls
+                                // back to the resolved city name when left blank.
+                                name: cell.modelData.label
+                                dayWord: cell.modelData.dayWord
+                                offsetLabel: cell.modelData.offsetLabel
+                                textColor: colors.foreground
+                                primaryOpacity:   1.0
+                                secondaryOpacity: colors.isGlass ? 0.85 : 0.6
+                            }
                         }
                     }
                 }

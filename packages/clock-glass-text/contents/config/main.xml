@@ -9,6 +9,10 @@
         <entry name="styleMode" type="Int">
             <default>0</default>
         </entry>
+        <entry name="dimInactive" type="Bool">
+            <label>Dim the widget and stop decorative motion while a window has focus</label>
+            <default>true</default>
+        </entry>
         <entry name="appearance" type="Int">
             <default>0</default>
         </entry>

@@ -5,6 +5,7 @@
 const KEYS = {
     s: "styleMode",
     as: "autoStyle",
+    di: "dimInactive",
     a: "appearance",
     cr: "cornerRadius",
     rn: "roundnessX10",

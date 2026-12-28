@@ -130,6 +130,7 @@ PlasmoidItem {
         id: colors
         styleMode: plasmoid.configuration.styleMode
         autoStyle: plasmoid.configuration.autoStyle
+        dimInactive: plasmoid.configuration.dimInactive
         appearance: plasmoid.configuration.appearance
     }
 
@@ -585,495 +586,500 @@ PlasmoidItem {
             solidColorBottom: colors.solidBackgroundBottom
         }
 
-        // ── Left panel: Events (wide mode only) ───────────────────────────
-        Item {
-            id: leftPanel
-            visible: full.isWide
-            anchors {
-                top: parent.top
-                left: parent.left
-                bottom: parent.bottom
-                right: rightPanel.left
-                rightMargin: full.wideGap
-            }
-
-            readonly property real _cardSize: full.eventSize
-            readonly property real _margin: Math.round(full.height * 0.09)
-            readonly property real _cardSpacing: Math.round(full.height * 0.025)
-
-            // Empty state
-            Text {
-                anchors.centerIn: parent
-                visible: eventsModel.count === 0
-                text: i18n("No upcoming events")
-                color: colors.foreground
-                font: eventType.section
-                opacity: eventType.quaternary
-                horizontalAlignment: Text.AlignHCenter
-            }
-
-            // Section headers + event cards
-            ListView {
-                id: eventsList
+        // Everything below is content: it dims while a window has focus (DimLayer).
+        DimLayer {
+            styleColors: colors
+            // ── Left panel: Events (wide mode only) ───────────────────────────
+            Item {
+                id: leftPanel
+                visible: full.isWide
                 anchors {
                     top: parent.top
                     left: parent.left
-                    right: parent.right
                     bottom: parent.bottom
-                    topMargin: leftPanel._margin
-                    leftMargin: leftPanel._margin
-                    rightMargin: leftPanel._margin
-                    bottomMargin: leftPanel._margin
+                    right: rightPanel.left
+                    rightMargin: full.wideGap
                 }
-                visible: eventsModel.count > 0 && opacity > 0
-                opacity: full.detail ? 0 : 1
-                Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-                model: eventsModel
-                spacing: leftPanel._cardSpacing
-                clip: true
-                interactive: contentHeight > height
 
-                delegate: Item {
-                    width: eventsList.width
-                    height: loader.height
+                readonly property real _cardSize: full.eventSize
+                readonly property real _margin: Math.round(full.height * 0.09)
+                readonly property real _cardSpacing: Math.round(full.height * 0.025)
 
-                    Loader {
-                        id: loader
-                        width: parent.width
-                        sourceComponent: model.isHeader ? sectionHeaderComponent : eventCardComponent
-                        onLoaded: {
-                            if (model.isHeader) {
-                                item.headerTitle = model.title;
-                                item.isFirstHeader = (index === 0);
-                            } else {
-                                item.cardTitle = model.title;
-                                item.cardTime = model.timeLabel;
-                                item.cardTimeSuffix = model.timeSuffix;
-                                item.cardEnd = model.endLabel;
-                                item.cardIndex = index;
-                                item.cardEndSuffix = model.endSuffix;
-                                item.cardPill = model.pillColor;
-                            }
-                        }
-                    }
-                }
-            }
-
-            Component {
-                id: sectionHeaderComponent
+                // Empty state
                 Text {
-                    property string headerTitle: ""
-                    property bool isFirstHeader: false
-
-                    text: headerTitle
+                    anchors.centerIn: parent
+                    visible: eventsModel.count === 0
+                    text: i18n("No upcoming events")
                     color: colors.foreground
                     font: eventType.section
-                    opacity: eventType.tertiary
-                    topPadding: isFirstHeader ? 0 : leftPanel._cardSpacing
-                    height: Math.round(font.pixelSize * 1.4) + topPadding
-                }
-            }
-
-            Component {
-                id: eventCardComponent
-                EventCard {
-                    property string cardTitle: ""
-                    property string cardTime: ""
-                    property string cardTimeSuffix: ""
-                    property string cardEnd: ""
-                    property string cardEndSuffix: ""
-                    property string cardPill: ""
-                    property int cardIndex: -1
-
-                    width: parent ? parent.width : 0
-                    title: cardTitle
-                    timeLabel: cardTime
-                    timeSuffix: cardTimeSuffix
-                    endLabel: cardEnd
-                    endSuffix: cardEndSuffix
-                    pillColor: cardPill
-                    titleFont: eventType.label
-                    timeFont: eventType.body
-                    tintOpacity: colors.eventCardTintOpacity
-                    tintHoverOpacity: colors.eventCardHoverOpacity
-                    tintPressOpacity: colors.eventCardPressOpacity
-                    onClicked: full.showEvent(cardIndex)
-                }
-            }
-
-            // ── Details of the tapped event: replaces the list; a tap anywhere closes it ──
-            Item {
-                id: detailSheet
-                anchors.fill: parent
-                opacity: full.detail ? 1 : 0
-                visible: opacity > 0
-                Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-
-                TapHandler { onTapped: full.detail = null }
-
-                // Kept after the sheet closes, so the text doesn't go blank mid-fade.
-                property var _d: ({ title: "", pill: "", date: "", when: "", description: "",
-                                    kindLabel: "", meetingName: "", meetingUrl: "", location: "",
-                                    organizer: null, attendees: [], account: "", calendar: "" })
-                Connections {
-                    target: full
-                    function onDetailChanged() { if (full.detail) detailSheet._d = full.detail }
-                }
-                // Where the event is from: the calendar, and the account when there is one.
-                readonly property string _source: {
-                    var c = _d.calendar, a = _d.account;
-                    if (c !== "" && a !== "" && c !== a) return i18nc("calendar name and account", "%1 · %2", c, a);
-                    return c !== "" ? c : a;
-                }
-                readonly property int _shown: Math.min(_d.attendees.length, 8)
-
-                Rectangle {
-                    id: sheetPill
-                    x: leftPanel._margin
-                    y: leftPanel._margin + Math.round(eventType.base * 0.15)
-                    width: 3
-                    height: sheetTitle.height - Math.round(eventType.base * 0.3)
-                    radius: 1.5
-                    color: detailSheet._d.pill
+                    opacity: eventType.quaternary
+                    horizontalAlignment: Text.AlignHCenter
                 }
 
-                Text {
-                    id: sheetTitle
-                    anchors.left: sheetPill.right
-                    anchors.leftMargin: 8
-                    anchors.right: parent.right
-                    anchors.rightMargin: leftPanel._margin
-                    y: leftPanel._margin
-                    text: detailSheet._d.title
-                    color: detailSheet._d.pill
-                    font: eventType.title
-                    wrapMode: Text.WordWrap
-                    maximumLineCount: 3
-                    elide: Text.ElideRight
-                }
-
-                // Everything under the title scrolls together.
-                Flickable {
-                    anchors.left: sheetTitle.left
-                    anchors.right: sheetTitle.right
-                    anchors.top: sheetTitle.bottom
-                    anchors.topMargin: leftPanel._cardSpacing
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: leftPanel._margin
+                // Section headers + event cards
+                ListView {
+                    id: eventsList
+                    anchors {
+                        top: parent.top
+                        left: parent.left
+                        right: parent.right
+                        bottom: parent.bottom
+                        topMargin: leftPanel._margin
+                        leftMargin: leftPanel._margin
+                        rightMargin: leftPanel._margin
+                        bottomMargin: leftPanel._margin
+                    }
+                    visible: eventsModel.count > 0 && opacity > 0
+                    opacity: full.detail ? 0 : 1
+                    Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                    model: eventsModel
+                    spacing: leftPanel._cardSpacing
                     clip: true
-                    contentWidth: width
-                    contentHeight: sheetBody.implicitHeight
                     interactive: contentHeight > height
-                    boundsBehavior: Flickable.StopAtBounds
 
-                    Column {
-                        id: sheetBody
-                        width: parent.width
-                        spacing: Math.round(eventType.base * 0.25)
+                    delegate: Item {
+                        width: eventsList.width
+                        height: loader.height
 
-                        Text {
+                        Loader {
+                            id: loader
                             width: parent.width
-                            visible: text !== ""
-                            text: detailSheet._d.kindLabel
-                            color: detailSheet._d.pill
-                            opacity: eventType.emphasis
-                            font: eventType.caption
-                            wrapMode: Text.WordWrap
+                            sourceComponent: model.isHeader ? sectionHeaderComponent : eventCardComponent
+                            onLoaded: {
+                                if (model.isHeader) {
+                                    item.headerTitle = model.title;
+                                    item.isFirstHeader = (index === 0);
+                                } else {
+                                    item.cardTitle = model.title;
+                                    item.cardTime = model.timeLabel;
+                                    item.cardTimeSuffix = model.timeSuffix;
+                                    item.cardEnd = model.endLabel;
+                                    item.cardIndex = index;
+                                    item.cardEndSuffix = model.endSuffix;
+                                    item.cardPill = model.pillColor;
+                                }
+                            }
                         }
-                        Text {
-                            width: parent.width
-                            text: detailSheet._d.date
-                            color: colors.foreground
-                            opacity: eventType.emphasis
-                            font: eventType.label
-                            wrapMode: Text.WordWrap
-                        }
-                        Text {
-                            width: parent.width
-                            text: detailSheet._d.when
-                            color: colors.foreground
-                            opacity: eventType.secondary
-                            font: eventType.body
-                            wrapMode: Text.WordWrap
-                        }
+                    }
+                }
 
-                        // Join: the meeting's own link, as a card-style button.
-                        Item {
-                            visible: detailSheet._d.meetingUrl !== ""
-                            width: parent.width
-                            height: visible ? Math.round(eventType.base * 2.6) + leftPanel._cardSpacing : 0
+                Component {
+                    id: sectionHeaderComponent
+                    Text {
+                        property string headerTitle: ""
+                        property bool isFirstHeader: false
 
-                            Rectangle {
-                                id: joinButton
-                                y: leftPanel._cardSpacing
-                                width: Math.min(parent.width, joinText.implicitWidth + Math.round(eventType.base * 2))
-                                height: Math.round(eventType.base * 2.6)
-                                radius: Math.round(height * 0.3)
+                        text: headerTitle
+                        color: colors.foreground
+                        font: eventType.section
+                        opacity: eventType.tertiary
+                        topPadding: isFirstHeader ? 0 : leftPanel._cardSpacing
+                        height: Math.round(font.pixelSize * 1.4) + topPadding
+                    }
+                }
+
+                Component {
+                    id: eventCardComponent
+                    EventCard {
+                        property string cardTitle: ""
+                        property string cardTime: ""
+                        property string cardTimeSuffix: ""
+                        property string cardEnd: ""
+                        property string cardEndSuffix: ""
+                        property string cardPill: ""
+                        property int cardIndex: -1
+
+                        hoverActive: colors.showMotion
+                        width: parent ? parent.width : 0
+                        title: cardTitle
+                        timeLabel: cardTime
+                        timeSuffix: cardTimeSuffix
+                        endLabel: cardEnd
+                        endSuffix: cardEndSuffix
+                        pillColor: cardPill
+                        titleFont: eventType.label
+                        timeFont: eventType.body
+                        tintOpacity: colors.eventCardTintOpacity
+                        tintHoverOpacity: colors.eventCardHoverOpacity
+                        tintPressOpacity: colors.eventCardPressOpacity
+                        onClicked: full.showEvent(cardIndex)
+                    }
+                }
+
+                // ── Details of the tapped event: replaces the list; a tap anywhere closes it ──
+                Item {
+                    id: detailSheet
+                    anchors.fill: parent
+                    opacity: full.detail ? 1 : 0
+                    visible: opacity > 0
+                    Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+
+                    TapHandler { onTapped: full.detail = null }
+
+                    // Kept after the sheet closes, so the text doesn't go blank mid-fade.
+                    property var _d: ({ title: "", pill: "", date: "", when: "", description: "",
+                                        kindLabel: "", meetingName: "", meetingUrl: "", location: "",
+                                        organizer: null, attendees: [], account: "", calendar: "" })
+                    Connections {
+                        target: full
+                        function onDetailChanged() { if (full.detail) detailSheet._d = full.detail }
+                    }
+                    // Where the event is from: the calendar, and the account when there is one.
+                    readonly property string _source: {
+                        var c = _d.calendar, a = _d.account;
+                        if (c !== "" && a !== "" && c !== a) return i18nc("calendar name and account", "%1 · %2", c, a);
+                        return c !== "" ? c : a;
+                    }
+                    readonly property int _shown: Math.min(_d.attendees.length, 8)
+
+                    Rectangle {
+                        id: sheetPill
+                        x: leftPanel._margin
+                        y: leftPanel._margin + Math.round(eventType.base * 0.15)
+                        width: 3
+                        height: sheetTitle.height - Math.round(eventType.base * 0.3)
+                        radius: 1.5
+                        color: detailSheet._d.pill
+                    }
+
+                    Text {
+                        id: sheetTitle
+                        anchors.left: sheetPill.right
+                        anchors.leftMargin: 8
+                        anchors.right: parent.right
+                        anchors.rightMargin: leftPanel._margin
+                        y: leftPanel._margin
+                        text: detailSheet._d.title
+                        color: detailSheet._d.pill
+                        font: eventType.title
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 3
+                        elide: Text.ElideRight
+                    }
+
+                    // Everything under the title scrolls together.
+                    Flickable {
+                        anchors.left: sheetTitle.left
+                        anchors.right: sheetTitle.right
+                        anchors.top: sheetTitle.bottom
+                        anchors.topMargin: leftPanel._cardSpacing
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: leftPanel._margin
+                        clip: true
+                        contentWidth: width
+                        contentHeight: sheetBody.implicitHeight
+                        interactive: contentHeight > height
+                        boundsBehavior: Flickable.StopAtBounds
+
+                        Column {
+                            id: sheetBody
+                            width: parent.width
+                            spacing: Math.round(eventType.base * 0.25)
+
+                            Text {
+                                width: parent.width
+                                visible: text !== ""
+                                text: detailSheet._d.kindLabel
                                 color: detailSheet._d.pill
-                                opacity: joinArea.pressed ? colors.eventCardPressOpacity
-                                       : joinArea.containsMouse ? colors.eventCardHoverOpacity
-                                       : colors.eventCardTintOpacity
-                                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                                opacity: eventType.emphasis
+                                font: eventType.caption
+                                wrapMode: Text.WordWrap
                             }
                             Text {
-                                id: joinText
-                                anchors.centerIn: joinButton
-                                text: detailSheet._d.meetingName !== ""
-                                    ? i18n("Join %1", detailSheet._d.meetingName) : i18n("Join meeting")
-                                color: detailSheet._d.pill
+                                width: parent.width
+                                text: detailSheet._d.date
+                                color: colors.foreground
+                                opacity: eventType.emphasis
                                 font: eventType.label
-                                elide: Text.ElideRight
-                                width: Math.min(implicitWidth, joinButton.width - Math.round(eventType.base))
+                                wrapMode: Text.WordWrap
                             }
-                            MouseArea {
-                                id: joinArea
-                                anchors.fill: joinButton
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: Qt.openUrlExternally(detailSheet._d.meetingUrl)
-                            }
-                        }
-
-                        Text {
-                            width: parent.width
-                            visible: detailSheet._d.location !== ""
-                            text: detailSheet._d.location
-                            color: colors.foreground
-                            opacity: eventType.secondary
-                            font: eventType.body
-                            wrapMode: Text.WordWrap
-                        }
-                        Text {
-                            width: parent.width
-                            visible: text !== ""
-                            text: detailSheet._source
-                            color: colors.foreground
-                            opacity: eventType.tertiary
-                            font: eventType.caption
-                            wrapMode: Text.WordWrap
-                        }
-                        Text {
-                            width: parent.width
-                            visible: root.useHelper && root.helperError !== ""
-                            text: root._helperErrorLabel(root.helperError)
-                            color: colors.foreground
-                            opacity: eventType.tertiary
-                            font: eventType.caption
-                            wrapMode: Text.WordWrap
-                        }
-
-                        // Participants: the organizer, then each attendee with their answer.
-                        Text {
-                            width: parent.width
-                            topPadding: leftPanel._cardSpacing
-                            visible: detailSheet._d.attendees.length > 0
-                            text: i18np("%1 participant", "%1 participants", detailSheet._d.attendees.length)
-                            color: colors.foreground
-                            opacity: eventType.emphasis
-                            font: eventType.label
-                        }
-                        Text {
-                            width: parent.width
-                            visible: detailSheet._d.organizer !== null && detailSheet._d.attendees.length > 0
-                            text: detailSheet._d.organizer
-                                ? i18n("Organized by %1", detailSheet._d.organizer.name || detailSheet._d.organizer.email) : ""
-                            color: colors.foreground
-                            opacity: eventType.tertiary
-                            font: eventType.caption
-                            elide: Text.ElideRight
-                        }
-                        Repeater {
-                            model: detailSheet._shown
                             Text {
-                                required property int index
-                                readonly property var a: detailSheet._d.attendees[index]
-                                width: sheetBody.width
-                                text: a ? root._statusMark(a.status) + "  "
-                                          + (a.me ? i18nc("a participant's name, and that it is you", "%1 (you)", a.name || a.email)
-                                                  : (a.name || a.email)) : ""
+                                width: parent.width
+                                text: detailSheet._d.when
                                 color: colors.foreground
-                                opacity: a && a.status === "DECLINED" ? eventType.quaternary : eventType.secondary
+                                opacity: eventType.secondary
                                 font: eventType.body
+                                wrapMode: Text.WordWrap
+                            }
+
+                            // Join: the meeting's own link, as a card-style button.
+                            Item {
+                                visible: detailSheet._d.meetingUrl !== ""
+                                width: parent.width
+                                height: visible ? Math.round(eventType.base * 2.6) + leftPanel._cardSpacing : 0
+
+                                Rectangle {
+                                    id: joinButton
+                                    y: leftPanel._cardSpacing
+                                    width: Math.min(parent.width, joinText.implicitWidth + Math.round(eventType.base * 2))
+                                    height: Math.round(eventType.base * 2.6)
+                                    radius: Math.round(height * 0.3)
+                                    color: detailSheet._d.pill
+                                    opacity: joinArea.pressed ? colors.eventCardPressOpacity
+                                           : joinArea.containsMouse ? colors.eventCardHoverOpacity
+                                           : colors.eventCardTintOpacity
+                                    Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                                }
+                                Text {
+                                    id: joinText
+                                    anchors.centerIn: joinButton
+                                    text: detailSheet._d.meetingName !== ""
+                                        ? i18n("Join %1", detailSheet._d.meetingName) : i18n("Join meeting")
+                                    color: detailSheet._d.pill
+                                    font: eventType.label
+                                    elide: Text.ElideRight
+                                    width: Math.min(implicitWidth, joinButton.width - Math.round(eventType.base))
+                                }
+                                MouseArea {
+                                    id: joinArea
+                                    anchors.fill: joinButton
+                                    hoverEnabled: colors.showMotion
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: Qt.openUrlExternally(detailSheet._d.meetingUrl)
+                                }
+                            }
+
+                            Text {
+                                width: parent.width
+                                visible: detailSheet._d.location !== ""
+                                text: detailSheet._d.location
+                                color: colors.foreground
+                                opacity: eventType.secondary
+                                font: eventType.body
+                                wrapMode: Text.WordWrap
+                            }
+                            Text {
+                                width: parent.width
+                                visible: text !== ""
+                                text: detailSheet._source
+                                color: colors.foreground
+                                opacity: eventType.tertiary
+                                font: eventType.caption
+                                wrapMode: Text.WordWrap
+                            }
+                            Text {
+                                width: parent.width
+                                visible: root.useHelper && root.helperError !== ""
+                                text: root._helperErrorLabel(root.helperError)
+                                color: colors.foreground
+                                opacity: eventType.tertiary
+                                font: eventType.caption
+                                wrapMode: Text.WordWrap
+                            }
+
+                            // Participants: the organizer, then each attendee with their answer.
+                            Text {
+                                width: parent.width
+                                topPadding: leftPanel._cardSpacing
+                                visible: detailSheet._d.attendees.length > 0
+                                text: i18np("%1 participant", "%1 participants", detailSheet._d.attendees.length)
+                                color: colors.foreground
+                                opacity: eventType.emphasis
+                                font: eventType.label
+                            }
+                            Text {
+                                width: parent.width
+                                visible: detailSheet._d.organizer !== null && detailSheet._d.attendees.length > 0
+                                text: detailSheet._d.organizer
+                                    ? i18n("Organized by %1", detailSheet._d.organizer.name || detailSheet._d.organizer.email) : ""
+                                color: colors.foreground
+                                opacity: eventType.tertiary
+                                font: eventType.caption
                                 elide: Text.ElideRight
                             }
-                        }
-                        Text {
-                            width: parent.width
-                            visible: detailSheet._d.attendees.length > detailSheet._shown
-                            text: i18np("and %1 more", "and %1 more", detailSheet._d.attendees.length - detailSheet._shown)
-                            color: colors.foreground
-                            opacity: eventType.tertiary
-                            font: eventType.caption
-                        }
+                            Repeater {
+                                model: detailSheet._shown
+                                Text {
+                                    required property int index
+                                    readonly property var a: detailSheet._d.attendees[index]
+                                    width: sheetBody.width
+                                    text: a ? root._statusMark(a.status) + "  "
+                                              + (a.me ? i18nc("a participant's name, and that it is you", "%1 (you)", a.name || a.email)
+                                                      : (a.name || a.email)) : ""
+                                    color: colors.foreground
+                                    opacity: a && a.status === "DECLINED" ? eventType.quaternary : eventType.secondary
+                                    font: eventType.body
+                                    elide: Text.ElideRight
+                                }
+                            }
+                            Text {
+                                width: parent.width
+                                visible: detailSheet._d.attendees.length > detailSheet._shown
+                                text: i18np("and %1 more", "and %1 more", detailSheet._d.attendees.length - detailSheet._shown)
+                                color: colors.foreground
+                                opacity: eventType.tertiary
+                                font: eventType.caption
+                            }
 
-                        Text {
-                            id: sheetDescription
-                            width: parent.width
-                            topPadding: leftPanel._cardSpacing
-                            visible: detailSheet._d.description !== ""
-                            // The text is escaped; only http(s) addresses become links.
-                            text: EventInfo.linkify(detailSheet._d.description)
-                            textFormat: Text.RichText
-                            linkColor: detailSheet._d.pill
-                            onLinkActivated: link => Qt.openUrlExternally(link)
-                            color: colors.foreground
-                            opacity: eventType.tertiary
-                            font: eventType.body
-                            wrapMode: Text.Wrap
+                            Text {
+                                id: sheetDescription
+                                width: parent.width
+                                topPadding: leftPanel._cardSpacing
+                                visible: detailSheet._d.description !== ""
+                                // The text is escaped; only http(s) addresses become links.
+                                text: EventInfo.linkify(detailSheet._d.description)
+                                textFormat: Text.RichText
+                                linkColor: detailSheet._d.pill
+                                onLinkActivated: link => Qt.openUrlExternally(link)
+                                color: colors.foreground
+                                opacity: eventType.tertiary
+                                font: eventType.body
+                                wrapMode: Text.Wrap
+                            }
                         }
                     }
                 }
             }
-        }
 
-        // ── Right panel: Calendar grid ────────────────────────────────────
-        Item {
-            id: rightPanel
-            width: full.isWide ? full.height : full.width
-            anchors {
-                top: parent.top
-                right: parent.right
-                bottom: parent.bottom
-            }
-        }
-
-        ColumnLayout {
-            id: calColumn
-            parent: rightPanel
-            anchors.fill: parent
-
-            // The month name, the weekday letters and the date rows (4 to 6, as
-            // the month needs) are one group. The rows are all the same
-            // distance apart (rowGap), and the same border (border) is left
-            // around the group on the left, right and bottom. The top gets a
-            // little more, as the month name sits up in the rounded corner.
-            // Gaps are measured to the figures, not to their text boxes:
-            //   height = (weeks + 2) * figure + (weeks + 1) * rowGap
-            //            + topBorder + border
-            //   width  = 6 * colPitch + dateInk + 2 * border
-            // The digits are 0.76 em tall (measured on the bundled font).
-            readonly property real _figure: full.labelSize * 0.76
-            readonly property real _borderPerGap: 1.3     // border = 1.3 * rowGap
-            readonly property real _topExtra: 1.12        // top border = 1.12 * border
-            // Week rows, eased so changing month doesn't jump.
-            property real _weeks: root.weekRows
-            Behavior on _weeks { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-            readonly property real _rowGap: (parent.height - (_weeks + 2) * _figure)
-                / (_weeks + 1 + _borderPerGap * (1 + _topExtra))
-            readonly property real _rowPitch: _figure + _rowGap
-            readonly property real _border: _rowGap * _borderPerGap
-            readonly property real _colPitch: (parent.width - 2 * _border - numMetrics.tightBoundingRect.width) / 6
-            // A row's cell has half a row gap above and below its figure.
-            anchors.leftMargin: _border - (_colPitch - numMetrics.tightBoundingRect.width) / 2
-            anchors.rightMargin: anchors.leftMargin
-            anchors.topMargin: _border * _topExtra - _rowGap / 2
-            anchors.bottomMargin: _border - _rowGap / 2
-
-            // A two-digit date's ink (not its advance, which has side space
-            // around it), which sets where the left and right border falls.
-            TextMetrics {
-                id: numMetrics
-                font: gridType.body
-                text: "20"
-            }
-
-            spacing: 0
-
-            // --- Month header ---
+            // ── Right panel: Calendar grid ────────────────────────────────────
             Item {
-                Layout.fillWidth: true
-                Layout.preferredHeight: calColumn._rowPitch
+                id: rightPanel
+                width: full.isWide ? full.height : full.width
+                anchors {
+                    top: parent.top
+                    right: parent.right
+                    bottom: parent.bottom
+                }
+            }
 
+            ColumnLayout {
+                id: calColumn
+                parent: rightPanel
+                anchors.fill: parent
+
+                // The month name, the weekday letters and the date rows (4 to 6, as
+                // the month needs) are one group. The rows are all the same
+                // distance apart (rowGap), and the same border (border) is left
+                // around the group on the left, right and bottom. The top gets a
+                // little more, as the month name sits up in the rounded corner.
+                // Gaps are measured to the figures, not to their text boxes:
+                //   height = (weeks + 2) * figure + (weeks + 1) * rowGap
+                //            + topBorder + border
+                //   width  = 6 * colPitch + dateInk + 2 * border
+                // The digits are 0.76 em tall (measured on the bundled font).
+                readonly property real _figure: full.labelSize * 0.76
+                readonly property real _borderPerGap: 1.3     // border = 1.3 * rowGap
+                readonly property real _topExtra: 1.12        // top border = 1.12 * border
+                // Week rows, eased so changing month doesn't jump.
+                property real _weeks: root.weekRows
+                Behavior on _weeks { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                readonly property real _rowGap: (parent.height - (_weeks + 2) * _figure)
+                    / (_weeks + 1 + _borderPerGap * (1 + _topExtra))
+                readonly property real _rowPitch: _figure + _rowGap
+                readonly property real _border: _rowGap * _borderPerGap
+                readonly property real _colPitch: (parent.width - 2 * _border - numMetrics.tightBoundingRect.width) / 6
+                // A row's cell has half a row gap above and below its figure.
+                anchors.leftMargin: _border - (_colPitch - numMetrics.tightBoundingRect.width) / 2
+                anchors.rightMargin: anchors.leftMargin
+                anchors.topMargin: _border * _topExtra - _rowGap / 2
+                anchors.bottomMargin: _border - _rowGap / 2
+
+                // A two-digit date's ink (not its advance, which has side space
+                // around it), which sets where the left and right border falls.
                 TextMetrics {
-                    id: sMetrics
+                    id: numMetrics
                     font: gridType.body
-                    text: root.weekdayShort[0]
+                    text: "20"
                 }
 
-                Text {
-                    x: parent.width / 7 / 2 - sMetrics.width / 2
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: root.monthNames[root.viewMonth].toUpperCase()
-                    color: colors.todayAccent
-                    font: gridType.overline
+                spacing: 0
+
+                // --- Month header ---
+                Item {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: calColumn._rowPitch
+
+                    TextMetrics {
+                        id: sMetrics
+                        font: gridType.body
+                        text: root.weekdayShort[0]
+                    }
+
+                    Text {
+                        x: parent.width / 7 / 2 - sMetrics.width / 2
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.monthNames[root.viewMonth].toUpperCase()
+                        color: colors.todayAccent
+                        font: gridType.overline
+                    }
                 }
-            }
 
-            // --- Weekday header (S M T W T F S) ---
-            Item {
-                Layout.fillWidth: true
-                Layout.preferredHeight: calColumn._rowPitch
+                // --- Weekday header (S M T W T F S) ---
+                Item {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: calColumn._rowPitch
 
-                Row {
-                    anchors.fill: parent
-                    Repeater {
-                        model: 7
-                        delegate: Item {
-                            width: parent.width / 7
-                            height: parent.height
-                            Text {
-                                anchors.centerIn: parent
-                                text: root.weekdayShort[index]
-                                color: colors.foreground
-                                opacity: root.isWeekendCol(index) ? gridType.quaternary : gridType.secondary
-                                font: gridType.body
+                    Row {
+                        anchors.fill: parent
+                        Repeater {
+                            model: 7
+                            delegate: Item {
+                                width: parent.width / 7
+                                height: parent.height
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: root.weekdayShort[index]
+                                    color: colors.foreground
+                                    opacity: root.isWeekendCol(index) ? gridType.quaternary : gridType.secondary
+                                    font: gridType.body
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            // --- Day grid: 6 rows × 7 columns ---
-            Item {
-                id: gridWrap
-                Layout.fillWidth: true
-                Layout.fillHeight: true
+                // --- Day grid: 6 rows × 7 columns ---
+                Item {
+                    id: gridWrap
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
 
-                readonly property real cellW: width / 7
-                readonly property real cellH: height / calColumn._weeks
-                readonly property real badgeDiameter: Math.min(cellW, cellH) * 1.02
+                    readonly property real cellW: width / 7
+                    readonly property real cellH: height / calColumn._weeks
+                    readonly property real badgeDiameter: Math.min(cellW, cellH) * 1.02
 
-                Grid {
-                    id: dayGrid
-                    anchors.fill: parent
-                    rows: 6
-                    columns: 7
+                    Grid {
+                        id: dayGrid
+                        anchors.fill: parent
+                        rows: 6
+                        columns: 7
 
-                    Repeater {
-                        model: 42
-                        delegate: Item {
-                            width: gridWrap.cellW
-                            height: gridWrap.cellH
+                        Repeater {
+                            model: 42
+                            delegate: Item {
+                                width: gridWrap.cellW
+                                height: gridWrap.cellH
 
-                            readonly property int day: root.monthDays[index] || 0
-                            readonly property bool empty: day === 0
-                            readonly property bool isCurrent: !empty && day === root.today.getDate() && root.viewMonth === root.today.getMonth() && root.viewYear === root.today.getFullYear()
-                            readonly property bool isWeekend: root.isWeekendCol(index % 7)
+                                readonly property int day: root.monthDays[index] || 0
+                                readonly property bool empty: day === 0
+                                readonly property bool isCurrent: !empty && day === root.today.getDate() && root.viewMonth === root.today.getMonth() && root.viewYear === root.today.getFullYear()
+                                readonly property bool isWeekend: root.isWeekendCol(index % 7)
 
-                            Text {
-                                anchors.centerIn: parent
-                                visible: !empty && !isCurrent
-                                text: day
-                                color: colors.foreground
-                                opacity: isWeekend ? gridType.quaternary : 1.0
-                                font: gridType.body
-                            }
+                                Text {
+                                    anchors.centerIn: parent
+                                    visible: !empty && !isCurrent
+                                    text: day
+                                    color: colors.foreground
+                                    opacity: isWeekend ? gridType.quaternary : 1.0
+                                    font: gridType.body
+                                }
 
-                            TodayBadge {
-                                anchors.centerIn: parent
-                                width: parent.width + gridWrap.badgeDiameter * 0.30
-                                height: parent.height + gridWrap.badgeDiameter * 0.30
-                                visible: isCurrent
-                                contentRect: Qt.rect((width - parent.width) / 2, (height - parent.height) / 2, parent.width, parent.height)
-                                dayNumber: day
-                                diameter: gridWrap.badgeDiameter
-                                circleXOffset: full.labelSize * 0.04
-                                circleYOffset: -full.labelSize * 0.05
-                                fontPixelSize: full.labelSize
-                                fontFamily: sfRegular.name
-                                badgeColor: colors.todayAccent
-                                textColor: "#ffffff"
-                                punchOutText: colors.punchOutText
+                                TodayBadge {
+                                    anchors.centerIn: parent
+                                    width: parent.width + gridWrap.badgeDiameter * 0.30
+                                    height: parent.height + gridWrap.badgeDiameter * 0.30
+                                    visible: isCurrent
+                                    contentRect: Qt.rect((width - parent.width) / 2, (height - parent.height) / 2, parent.width, parent.height)
+                                    dayNumber: day
+                                    diameter: gridWrap.badgeDiameter
+                                    circleXOffset: full.labelSize * 0.04
+                                    circleYOffset: -full.labelSize * 0.05
+                                    fontPixelSize: full.labelSize
+                                    fontFamily: sfRegular.name
+                                    badgeColor: colors.todayAccent
+                                    textColor: "#ffffff"
+                                    punchOutText: colors.punchOutText
+                                }
                             }
                         }
                     }

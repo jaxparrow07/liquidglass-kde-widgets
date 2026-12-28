@@ -36,6 +36,7 @@ PlasmoidItem {
         id: colors
         styleMode: plasmoid.configuration.styleMode
         autoStyle: plasmoid.configuration.autoStyle
+        dimInactive: plasmoid.configuration.dimInactive
         appearance: plasmoid.configuration.appearance
     }
 
@@ -307,228 +308,233 @@ PlasmoidItem {
             solidColorBottom: colors.solidBackgroundBottom
         }
 
-        // Preset list text (and the weight the pickers use).
-        MacOSType { id: cardType; family: sfRegular.name; base: leftPanel._cardSize }
+        // Everything below is content: it dims while a window has focus (DimLayer).
+        DimLayer {
+            styleColors: colors
+            // Preset list text (and the weight the pickers use).
+            MacOSType { id: cardType; family: sfRegular.name; base: leftPanel._cardSize }
 
-        // ── Left panel: Presets (wide mode only) ──────────────────────────
-        Item {
-            id: leftPanel
-            visible: full.isWide
-            clip: true
-            anchors {
-                top: parent.top
-                left: parent.left
-                bottom: parent.bottom
-                right: rightPanel.left
-                rightMargin: full.wideGap
+            // ── Left panel: Presets (wide mode only) ──────────────────────────
+            Item {
+                id: leftPanel
+                visible: full.isWide
+                clip: true
+                anchors {
+                    top: parent.top
+                    left: parent.left
+                    bottom: parent.bottom
+                    right: rightPanel.left
+                    rightMargin: full.wideGap
+                }
+
+                readonly property real _margin: Math.round(full.height * 0.09)
+                readonly property real _cardSize: Math.max(10, Math.round(full.height * 0.052))
+                readonly property real _cardSpacing: Math.round(full.height * 0.025)
+
+                Text {
+                    id: presetsTitle
+                    anchors {
+                        top: parent.top
+                        left: parent.left
+                        right: parent.right
+                        topMargin: leftPanel._margin
+                        leftMargin: leftPanel._margin
+                    }
+                    text: i18n("Presets")
+                    color: colors.foreground
+                    font: cardType.section
+                    opacity: cardType.tertiary
+                }
+
+                ListView {
+                    id: presetsList
+                    anchors {
+                        top: presetsTitle.bottom
+                        left: parent.left
+                        right: parent.right
+                        bottom: parent.bottom
+                        topMargin: leftPanel._cardSpacing
+                        leftMargin: leftPanel._margin
+                        rightMargin: leftPanel._margin
+                        bottomMargin: leftPanel._margin
+                    }
+                    model: presetsModel
+                    spacing: leftPanel._cardSpacing
+                    clip: true
+
+                    delegate: PresetCard {
+                        width: presetsList.width
+                        label: model.label
+                        pillColor: model.pillColor
+                        hoverActive: colors.showMotion
+                        textColor: colors.foreground
+                        textFont: cardType.body
+                        cardBg: colors.cardBackground
+                        cardBgOpacity: colors.cardBackgroundOpacity
+                        cardHoverOpacity: colors.cardHoverOpacity
+                        cardPressOpacity: colors.cardPressOpacity
+                        active: root.timerState === 0
+                        onClicked: {
+                            minPicker.setIndex(model.mins)
+                            secPicker.setIndex(model.secs)
+                            root.selectedMinutes = model.mins
+                            root.selectedSeconds = model.secs
+                            root.startTimer()
+                        }
+                    }
+                }
+
             }
 
-            readonly property real _margin: Math.round(full.height * 0.09)
-            readonly property real _cardSize: Math.max(10, Math.round(full.height * 0.052))
-            readonly property real _cardSpacing: Math.round(full.height * 0.025)
+            // ── Right panel: Timer content ────────────────────────────────────
+            Item {
+                id: rightPanel
+                width: full.isWide ? full.height : full.width
+                anchors {
+                    top: parent.top
+                    right: parent.right
+                    bottom: parent.bottom
+                }
+            }
 
-            Text {
-                id: presetsTitle
+            // ── Picker (IDLE) ─────────────────────────────────────────────────
+            Item {
+                id: pickerArea
+                parent: rightPanel
                 anchors {
                     top: parent.top
                     left: parent.left
                     right: parent.right
-                    topMargin: leftPanel._margin
-                    leftMargin: leftPanel._margin
+                    bottom: buttonRow.top
                 }
-                text: i18n("Presets")
-                color: colors.foreground
-                font: cardType.section
-                opacity: cardType.tertiary
-            }
+                visible: root.timerState === 0
+                opacity: root.timerState === 0 ? 1.0 : 0.0
+                Behavior on opacity { NumberAnimation { duration: 180 } }
 
-            ListView {
-                id: presetsList
-                anchors {
-                    top: presetsTitle.bottom
-                    left: parent.left
-                    right: parent.right
-                    bottom: parent.bottom
-                    topMargin: leftPanel._cardSpacing
-                    leftMargin: leftPanel._margin
-                    rightMargin: leftPanel._margin
-                    bottomMargin: leftPanel._margin
-                }
-                model: presetsModel
-                spacing: leftPanel._cardSpacing
-                clip: true
+                Row {
+                    anchors.centerIn: parent
+                    // Extra right spacing to account for the label text overflowing picker bounds
+                    spacing: full._minSide * 0.12
 
-                delegate: PresetCard {
-                    width: presetsList.width
-                    label: model.label
-                    pillColor: model.pillColor
-                    textColor: colors.foreground
-                    textFont: cardType.body
-                    cardBg: colors.cardBackground
-                    cardBgOpacity: colors.cardBackgroundOpacity
-                    cardHoverOpacity: colors.cardHoverOpacity
-                    cardPressOpacity: colors.cardPressOpacity
-                    active: root.timerState === 0
-                    onClicked: {
-                        minPicker.setIndex(model.mins)
-                        secPicker.setIndex(model.secs)
-                        root.selectedMinutes = model.mins
-                        root.selectedSeconds = model.secs
-                        root.startTimer()
+                    CylinderPicker {
+                        id: minPicker
+                        count: 100
+                        label: "min"
+                        fontFamily: sfRegular.name
+                        labelFontFamily: sfRegular.name
+                        textColor: colors.foreground
+                        separatorColor: colors.foreground
+                        fontWeight: cardType.medium
+                        fontSizeScale: 0.82
+                        height: pickerArea.height * 0.86
+                        width: full._minSide * 0.22
+                        onCurrentIndexChanged: root.selectedMinutes = currentIndex
+                    }
+
+                    CylinderPicker {
+                        id: secPicker
+                        count: 60
+                        label: "sec"
+                        fontFamily: sfRegular.name
+                        labelFontFamily: sfRegular.name
+                        textColor: colors.foreground
+                        separatorColor: colors.foreground
+                        fontWeight: cardType.medium
+                        fontSizeScale: 0.82
+                        height: pickerArea.height * 0.86
+                        width: full._minSide * 0.22
+                        onCurrentIndexChanged: root.selectedSeconds = currentIndex
                     }
                 }
             }
 
-        }
-
-        // ── Right panel: Timer content ────────────────────────────────────
-        Item {
-            id: rightPanel
-            width: full.isWide ? full.height : full.width
-            anchors {
-                top: parent.top
-                right: parent.right
-                bottom: parent.bottom
-            }
-        }
-
-        // ── Picker (IDLE) ─────────────────────────────────────────────────
-        Item {
-            id: pickerArea
-            parent: rightPanel
-            anchors {
-                top: parent.top
-                left: parent.left
-                right: parent.right
-                bottom: buttonRow.top
-            }
-            visible: root.timerState === 0
-            opacity: root.timerState === 0 ? 1.0 : 0.0
-            Behavior on opacity { NumberAnimation { duration: 180 } }
-
-            Row {
-                anchors.centerIn: parent
-                // Extra right spacing to account for the label text overflowing picker bounds
-                spacing: full._minSide * 0.12
-
-                CylinderPicker {
-                    id: minPicker
-                    count: 100
-                    label: "min"
-                    fontFamily: sfRegular.name
-                    labelFontFamily: sfRegular.name
-                    textColor: colors.foreground
-                    separatorColor: colors.foreground
-                    fontWeight: cardType.medium
-                    fontSizeScale: 0.82
-                    height: pickerArea.height * 0.86
-                    width: full._minSide * 0.22
-                    onCurrentIndexChanged: root.selectedMinutes = currentIndex
+            // ── Countdown (RUNNING / PAUSED / FINISHED) ───────────────────────
+            Item {
+                id: countdownArea
+                parent: rightPanel
+                anchors {
+                    top: parent.top
+                    left: parent.left
+                    right: parent.right
+                    bottom: buttonRow.top
                 }
-
-                CylinderPicker {
-                    id: secPicker
-                    count: 60
-                    label: "sec"
-                    fontFamily: sfRegular.name
-                    labelFontFamily: sfRegular.name
-                    textColor: colors.foreground
-                    separatorColor: colors.foreground
-                    fontWeight: cardType.medium
-                    fontSizeScale: 0.82
-                    height: pickerArea.height * 0.86
-                    width: full._minSide * 0.22
-                    onCurrentIndexChanged: root.selectedSeconds = currentIndex
-                }
-            }
-        }
-
-        // ── Countdown (RUNNING / PAUSED / FINISHED) ───────────────────────
-        Item {
-            id: countdownArea
-            parent: rightPanel
-            anchors {
-                top: parent.top
-                left: parent.left
-                right: parent.right
-                bottom: buttonRow.top
-            }
-            visible: root.timerState !== 0
-            opacity: root.timerState !== 0 ? 1.0 : 0.0
-            Behavior on opacity { NumberAnimation { duration: 180 } }
-
-            CountdownDisplay {
-                anchors.centerIn: parent
-                width: parent.width * 0.92
-                height: parent.height * 0.75
-                minutes: root.displayMinutes
-                seconds: root.displaySeconds
-                fontFamily: sfRegular.name
-                textColor: colors.countdownText
-                digitOpacity: 1.0
-                flashing: root.timerState === 3
-            }
-        }
-
-        // ── Button row ─────────────────────────────────────────────────────
-        Item {
-            id: buttonRow
-            parent: rightPanel
-            anchors {
-                left: parent.left
-                right: parent.right
-                bottom: parent.bottom
-                bottomMargin: full._minSide * 0.08
-            }
-            height: full._btnSize
-
-            // Cancel — left half, visible when timer is active
-            TimerButton {
-                id: cancelBtn
-                diameter: full._btnSize
-                iconSource: Qt.resolvedUrl("widget/icons/cancel.svg")
-                iconColor: colors.buttonIcon
-                backgroundColor: colors.cancelButtonBg
                 visible: root.timerState !== 0
                 opacity: root.timerState !== 0 ? 1.0 : 0.0
-                Behavior on opacity { NumberAnimation { duration: 160 } }
-                anchors.verticalCenter: parent.verticalCenter
-                x: parent.width / 4 - diameter / 2
-                onClicked: root.cancelTimer()
+                Behavior on opacity { NumberAnimation { duration: 180 } }
+
+                CountdownDisplay {
+                    anchors.centerIn: parent
+                    width: parent.width * 0.92
+                    height: parent.height * 0.75
+                    minutes: root.displayMinutes
+                    seconds: root.displaySeconds
+                    fontFamily: sfRegular.name
+                    textColor: colors.countdownText
+                    digitOpacity: 1.0
+                    flashing: root.timerState === 3
+                }
             }
 
-            // Action button — centered when IDLE, right quarter when active
-            TimerButton {
-                id: actionBtn
-                diameter: full._btnSize
+            // ── Button row ─────────────────────────────────────────────────────
+            Item {
+                id: buttonRow
+                parent: rightPanel
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    bottom: parent.bottom
+                    bottomMargin: full._minSide * 0.08
+                }
+                height: full._btnSize
 
-                iconSource: {
-                    if (root.timerState === 1) return Qt.resolvedUrl("widget/icons/pause.svg")
-                    if (root.timerState === 3) return Qt.resolvedUrl("widget/icons/reload.svg")
-                    return Qt.resolvedUrl("widget/icons/play.svg")
+                // Cancel — left half, visible when timer is active
+                TimerButton {
+                    id: cancelBtn
+                    diameter: full._btnSize
+                    iconSource: Qt.resolvedUrl("widget/icons/cancel.svg")
+                    iconColor: colors.buttonIcon
+                    backgroundColor: colors.cancelButtonBg
+                    visible: root.timerState !== 0
+                    opacity: root.timerState !== 0 ? 1.0 : 0.0
+                    Behavior on opacity { NumberAnimation { duration: 160 } }
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: parent.width / 4 - diameter / 2
+                    onClicked: root.cancelTimer()
                 }
 
-                iconColor: colors.isGlass ? "#ffffff" : (root.timerState === 1 ? colors.actionOrange : colors.actionGreen)
-                backgroundColor: root.timerState === 1 ? colors.actionOrangeBg : colors.actionGreenBg
+                // Action button — centered when IDLE, right quarter when active
+                TimerButton {
+                    id: actionBtn
+                    diameter: full._btnSize
 
-                Behavior on iconColor { ColorAnimation { duration: 180 } }
-                Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                    iconSource: {
+                        if (root.timerState === 1) return Qt.resolvedUrl("widget/icons/pause.svg")
+                        if (root.timerState === 3) return Qt.resolvedUrl("widget/icons/reload.svg")
+                        return Qt.resolvedUrl("widget/icons/play.svg")
+                    }
 
-                x: root.timerState === 0
-                    ? (parent.width - diameter) / 2
-                    : parent.width * 3 / 4 - diameter / 2
+                    iconColor: colors.isGlass ? "#ffffff" : (root.timerState === 1 ? colors.actionOrange : colors.actionGreen)
+                    backgroundColor: root.timerState === 1 ? colors.actionOrangeBg : colors.actionGreenBg
 
-                anchors.verticalCenter: parent.verticalCenter
+                    Behavior on iconColor { ColorAnimation { duration: 180 } }
+                    Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
-                enabled: root.timerState !== 0 || (root.selectedMinutes > 0 || root.selectedSeconds > 0)
-                opacity: enabled ? 1.0 : 0.35
-                Behavior on opacity { NumberAnimation { duration: 150 } }
+                    x: root.timerState === 0
+                        ? (parent.width - diameter) / 2
+                        : parent.width * 3 / 4 - diameter / 2
 
-                onClicked: {
-                    if (root.timerState === 0) root.startTimer()
-                    else if (root.timerState === 1) root.pauseTimer()
-                    else if (root.timerState === 2) root.resumeTimer()
-                    else root.cancelTimer()
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    enabled: root.timerState !== 0 || (root.selectedMinutes > 0 || root.selectedSeconds > 0)
+                    opacity: enabled ? 1.0 : 0.35
+                    Behavior on opacity { NumberAnimation { duration: 150 } }
+
+                    onClicked: {
+                        if (root.timerState === 0) root.startTimer()
+                        else if (root.timerState === 1) root.pauseTimer()
+                        else if (root.timerState === 2) root.resumeTimer()
+                        else root.cancelTimer()
+                    }
                 }
             }
         }

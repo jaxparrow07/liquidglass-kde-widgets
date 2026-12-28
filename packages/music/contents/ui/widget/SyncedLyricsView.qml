@@ -144,7 +144,7 @@ Item {
                 width: parent.width
                 height: lineText.implicitHeight + _vPad * 2
                 radius: Math.round(height * 0.22)
-                color: hoverArea.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : "transparent"
+                color: hoverArea.containsMouse && lv.colors.showMotion ? Qt.rgba(1, 1, 1, 0.10) : "transparent"
                 Behavior on color { ColorAnimation { duration: 150 } }
 
                 readonly property real _activeScale: del._isActive ? lv.activeScale : 1.0

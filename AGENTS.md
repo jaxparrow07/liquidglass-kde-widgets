@@ -125,6 +125,15 @@ Right-click entries come from `Plasmoid.contextualActions`. Every `main.qml` ins
 
 **Opening links on Wayland:** "Buy Me a Coffee" in the menu opens a small confirmation window first and only opens the browser from a click inside it. `Qt.openUrlExternally()` asks the compositor for an activation token asynchronously (from the focused window) before launching, and a context menu leaves no focused window. The dialog also must **stay open for a moment after the click** (`closeAfterLaunch`, 2.5 s): closing it immediately cancels the pending token request, and the launch silently never happens while `openUrlExternally` still returns `true`. Links from a config page (`ConfigAbout.qml`) open directly, since the settings window is already focused. All URLs live in `links.js`.
 
+## Focus state (dim when a window is focused)
+
+`dimInactive` (a Bool entry in every `main.xml`, default true, passed as `MacOSColors { dimInactive: ... }`) is independent of `autoStyle`: it dims content and stops decorative motion while a window has focus. It works over Glass or Solid.
+
+- Draw everything that sits on the material inside `DimLayer { styleColors: colors }` (symlinked like the other components), after `LiquidGlass` and `StyleFade`. Its opacity is `colors.contentOpacity`, so every element keeps its ratio to the others; **never scale opacities by hand**. Properties and functions other code reads as `full.xxx` must stay on `full`, outside the layer.
+- Gate decorative motion on `colors.showMotion` and stop its timer rather than only hiding it (see `clock-digital`'s `secondTimer` and `TickRing.animated`, the analog clocks' `showSeconds`). Hover highlights use `hoverEnabled: showMotion` (see `EventCard.hoverActive`). Information (time, countdown, progress) keeps running.
+- `MacOSColors._watchFocus` only runs the window-list model while `autoStyle` or `dimInactive` is on. `focusOverride` is for the settings preview, which fakes the focus with its Out of focus switch (Style tab only); a widget never sets it.
+- `GlassAppearancePage` has the checkbox (`showDim` hook) and `di` in the copy/paste style and `styleCodec.js`. `GlassPreview` imports `DimLayer` and `StyleFade` from the package's `components/`, so every package with an Appearance page needs those symlinks.
+
 ## Timer / power conventions
 
 - Do **not** gate plasmoid Timers on `Qt.application.state === Qt.ApplicationActive`. Desktop plasmoids are not a "focused app" — this condition flips to inactive whenever focus moves to another window, freezing the timer. Gate on `visible` if you want to sleep when hidden, or leave `running: true` for always-on clocks/tickers.

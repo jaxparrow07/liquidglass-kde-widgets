@@ -12,6 +12,10 @@
         <entry name="autoStyle" type="Bool">
             <default>true</default>
         </entry>
+        <entry name="dimInactive" type="Bool">
+            <label>Dim the widget and stop decorative motion while a window has focus</label>
+            <default>true</default>
+        </entry>
         <entry name="styleFadeMs" type="Int">
             <default>150</default>
         </entry>

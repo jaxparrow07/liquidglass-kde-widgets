@@ -37,6 +37,9 @@ Item {
 
     // Room for two lines of title (and the two stacked times), more if the
     // title is longer: it wraps to two lines, then ends in "…".
+    // False while a window has focus (MacOSColors.showMotion): no hover wash.
+    property bool hoverActive: true
+
     readonly property real _vPad: Math.round(fontSize * 0.6)
     implicitHeight: Math.max(Math.round(fontSize * 3.3),
                              Math.ceil(titleText.implicitHeight + 2 * _vPad))
@@ -101,7 +104,7 @@ Item {
     MouseArea {
         id: mouseArea
         anchors.fill: parent
-        hoverEnabled: true
+        hoverEnabled: card.hoverActive
         cursorShape: Qt.PointingHandCursor
         onClicked: card.clicked()
     }

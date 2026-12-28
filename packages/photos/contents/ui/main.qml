@@ -40,6 +40,7 @@ PlasmoidItem {
         id: colors
         styleMode: plasmoid.configuration.styleMode
         autoStyle: plasmoid.configuration.autoStyle
+        dimInactive: plasmoid.configuration.dimInactive
         appearance: plasmoid.configuration.appearance
     }
 
@@ -154,177 +155,182 @@ PlasmoidItem {
             solidColor: colors.photosSolidBackground
         }
 
-        // ── Photo ───────────────────────────────────────────────────────
-        // Two layers cross-fade: the incoming one fades in over the other.
-        Item {
-            id: photoSource
-            anchors.fill: parent
-            visible: false
-            layer.enabled: true
-
-            property bool frontIsA: true
-
-            Image {
-                id: imageA
-                anchors.fill: parent
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                autoTransform: true
-                cache: false
-                sourceSize.width: full.width * Screen.devicePixelRatio
-                sourceSize.height: full.height * Screen.devicePixelRatio
-                opacity: photoSource.frontIsA ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutQuad } }
-            }
-            Image {
-                id: imageB
-                anchors.fill: parent
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                autoTransform: true
-                cache: false
-                sourceSize.width: full.width * Screen.devicePixelRatio
-                sourceSize.height: full.height * Screen.devicePixelRatio
-                opacity: photoSource.frontIsA ? 0 : 1
-                Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutQuad } }
-            }
-
-            // Load the new photo into the hidden layer; swap once it's ready.
-            function show(path) {
-                var back = frontIsA ? imageB : imageA
-                if (path === "") { imageA.source = ""; imageB.source = ""; return }
-                back.source = "file://" + path
-            }
-
-            Connections {
-                target: imageA
-                function onStatusChanged() { if (imageA.status === Image.Ready && !photoSource.frontIsA) photoSource.frontIsA = true }
-            }
-            Connections {
-                target: imageB
-                function onStatusChanged() { if (imageB.status === Image.Ready && photoSource.frontIsA) photoSource.frontIsA = false }
-            }
-        }
-
-        Connections {
-            target: root
-            function onCurrentPhotoChanged() { photoSource.show(root.currentPhoto) }
-        }
-        Component.onCompleted: photoSource.show(root.currentPhoto)
-
-        SquircleMask {
-            id: photoMask
-            anchors.fill: parent
-            cornerRadius: plasmoid.configuration.cornerRadius
-            roundness: plasmoid.configuration.roundnessX10 / 10
-        }
-
-        MultiEffect {
-            anchors.fill: parent
-            source: photoSource
-            maskEnabled: true
-            maskSource: photoMask
-            saturation: colors.photoSaturation
-            opacity: colors.photoOpacity
-            visible: root.currentPhoto !== ""
-            Behavior on opacity { NumberAnimation { duration: 300 } }
-        }
-
-        // ── Empty state (as on macOS Tahoe) ─────────────────────────────
-        Column {
-            anchors.centerIn: parent
-            width: parent.width * 0.66
-            spacing: Math.round(full.labelSize * 0.6)
-            visible: root.currentPhoto === ""
-
-            PhotosIcon {
-                anchors.horizontalCenter: parent.horizontalCenter
-                styleColors: colors
-                size: Math.round(Math.min(full.width, full.height) * 0.43)
-            }
-
-            Text {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.WordWrap
-                color: colors.foreground
-                opacity: colors.photosPlaceholderOpacity
-                font: type.strong
-                lineHeight: 0.95
-                text: i18n("Photos will appear here when they are finished processing")
-            }
-        }
-
-        // ── Open on a second click ──────────────────────────────────────
-        // The first click only blurs the photo and asks for another, so a
-        // stray click on the desktop doesn't launch an image viewer. The
-        // hint goes away by itself after 2.5 s.
         property bool _armed: false
-        Timer {
-            id: disarmTimer
-            interval: 2500
-            onTriggered: full._armed = false
-        }
 
-        MultiEffect {
-            anchors.fill: parent
-            source: photoSource
-            maskEnabled: true
-            maskSource: photoMask
-            saturation: Math.max(-1, colors.photoSaturation + colors.photosHintDesaturate)
-            blurEnabled: true
-            // An 8 px blur: enough to set the note apart, the photo still
-            // recognisable.
-            blur: 1.0
-            blurMax: 8
-            // Keep the blur inside the widget, where the mask can shape it.
-            autoPaddingEnabled: false
-            brightness: colors.photosHintDim
-            visible: opacity > 0 && root.currentPhoto !== ""
-            opacity: full._armed ? colors.photoOpacity : 0
-            Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutQuad } }
-        }
+        // Everything below is content: it dims while a window has focus (DimLayer).
+        DimLayer {
+            styleColors: colors
+            // ── Photo ───────────────────────────────────────────────────────
+            // Two layers cross-fade: the incoming one fades in over the other.
+            Item {
+                id: photoSource
+                anchors.fill: parent
+                visible: false
+                layer.enabled: true
 
-        Column {
-            anchors.centerIn: parent
-            width: parent.width * 0.8
-            spacing: Math.round(full.labelSize * 0.35)
-            visible: opacity > 0 && root.currentPhoto !== ""
-            opacity: full._armed ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutQuad } }
+                property bool frontIsA: true
 
-            Kirigami.Icon {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: Math.round(full.labelSize * 2.2)
-                height: width
-                source: "view-visible"
-                isMask: true
-                color: colors.photosHintIcon
-                opacity: colors.photosHintIconOpacity
+                Image {
+                    id: imageA
+                    anchors.fill: parent
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    autoTransform: true
+                    cache: false
+                    sourceSize.width: full.width * Screen.devicePixelRatio
+                    sourceSize.height: full.height * Screen.devicePixelRatio
+                    opacity: photoSource.frontIsA ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutQuad } }
+                }
+                Image {
+                    id: imageB
+                    anchors.fill: parent
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    autoTransform: true
+                    cache: false
+                    sourceSize.width: full.width * Screen.devicePixelRatio
+                    sourceSize.height: full.height * Screen.devicePixelRatio
+                    opacity: photoSource.frontIsA ? 0 : 1
+                    Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutQuad } }
+                }
+
+                // Load the new photo into the hidden layer; swap once it's ready.
+                function show(path) {
+                    var back = frontIsA ? imageB : imageA
+                    if (path === "") { imageA.source = ""; imageB.source = ""; return }
+                    back.source = "file://" + path
+                }
+
+                Connections {
+                    target: imageA
+                    function onStatusChanged() { if (imageA.status === Image.Ready && !photoSource.frontIsA) photoSource.frontIsA = true }
+                }
+                Connections {
+                    target: imageB
+                    function onStatusChanged() { if (imageB.status === Image.Ready && photoSource.frontIsA) photoSource.frontIsA = false }
+                }
             }
-            Text {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.WordWrap
-                color: colors.photosHintText
-                opacity: colors.photosHintTextOpacity
-                font: type.caption
-                text: i18n("Click again to open")
-            }
-        }
 
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: root.currentPhoto !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor
-            onClicked: {
-                if (root.currentPhoto === "") return
-                if (full._armed) {
-                    full._armed = false
-                    disarmTimer.stop()
-                    root.openCurrent()
-                } else {
-                    full._armed = true
-                    disarmTimer.restart()
+            Connections {
+                target: root
+                function onCurrentPhotoChanged() { photoSource.show(root.currentPhoto) }
+            }
+            Component.onCompleted: photoSource.show(root.currentPhoto)
+
+            SquircleMask {
+                id: photoMask
+                anchors.fill: parent
+                cornerRadius: plasmoid.configuration.cornerRadius
+                roundness: plasmoid.configuration.roundnessX10 / 10
+            }
+
+            MultiEffect {
+                anchors.fill: parent
+                source: photoSource
+                maskEnabled: true
+                maskSource: photoMask
+                saturation: colors.photoSaturation
+                opacity: colors.photoOpacity
+                visible: root.currentPhoto !== ""
+                Behavior on opacity { NumberAnimation { duration: 300 } }
+            }
+
+            // ── Empty state (as on macOS Tahoe) ─────────────────────────────
+            Column {
+                anchors.centerIn: parent
+                width: parent.width * 0.66
+                spacing: Math.round(full.labelSize * 0.6)
+                visible: root.currentPhoto === ""
+
+                PhotosIcon {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    styleColors: colors
+                    size: Math.round(Math.min(full.width, full.height) * 0.43)
+                }
+
+                Text {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    color: colors.foreground
+                    opacity: colors.photosPlaceholderOpacity
+                    font: type.strong
+                    lineHeight: 0.95
+                    text: i18n("Photos will appear here when they are finished processing")
+                }
+            }
+
+            // ── Open on a second click ──────────────────────────────────────
+            // The first click only blurs the photo and asks for another, so a
+            // stray click on the desktop doesn't launch an image viewer. The
+            // hint goes away by itself after 2.5 s.
+            Timer {
+                id: disarmTimer
+                interval: 2500
+                onTriggered: full._armed = false
+            }
+
+            MultiEffect {
+                anchors.fill: parent
+                source: photoSource
+                maskEnabled: true
+                maskSource: photoMask
+                saturation: Math.max(-1, colors.photoSaturation + colors.photosHintDesaturate)
+                blurEnabled: true
+                // An 8 px blur: enough to set the note apart, the photo still
+                // recognisable.
+                blur: 1.0
+                blurMax: 8
+                // Keep the blur inside the widget, where the mask can shape it.
+                autoPaddingEnabled: false
+                brightness: colors.photosHintDim
+                visible: opacity > 0 && root.currentPhoto !== ""
+                opacity: full._armed ? colors.photoOpacity : 0
+                Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutQuad } }
+            }
+
+            Column {
+                anchors.centerIn: parent
+                width: parent.width * 0.8
+                spacing: Math.round(full.labelSize * 0.35)
+                visible: opacity > 0 && root.currentPhoto !== ""
+                opacity: full._armed ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutQuad } }
+
+                Kirigami.Icon {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: Math.round(full.labelSize * 2.2)
+                    height: width
+                    source: "view-visible"
+                    isMask: true
+                    color: colors.photosHintIcon
+                    opacity: colors.photosHintIconOpacity
+                }
+                Text {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    color: colors.photosHintText
+                    opacity: colors.photosHintTextOpacity
+                    font: type.caption
+                    text: i18n("Click again to open")
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: root.currentPhoto !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: {
+                    if (root.currentPhoto === "") return
+                    if (full._armed) {
+                        full._armed = false
+                        disarmTimer.stop()
+                        root.openCurrent()
+                    } else {
+                        full._armed = true
+                        disarmTimer.restart()
+                    }
                 }
             }
         }

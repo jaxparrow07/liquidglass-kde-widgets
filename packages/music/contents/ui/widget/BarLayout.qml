@@ -65,6 +65,8 @@ Item {
             spacing: 1
 
             MarqueeText {
+
+                motion: layout.colors.showMotion
                 width: parent.width
                 height: Math.round(layout._h * 0.26) + 2
                 text: layout.track || "Not Playing"
@@ -74,6 +76,8 @@ Item {
             }
 
             MarqueeText {
+
+                motion: layout.colors.showMotion
                 width: parent.width
                 height: Math.max(8, Math.round(layout._h * 0.15)) + 2
                 text: layout.artist || "—"

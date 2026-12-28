@@ -32,6 +32,37 @@ Every widget must look right in all of these combinations, which the user picks 
 Screenshot all of them before opening a PR. The fallback path (flat tinted rectangle used in
 panels and `plasmoidviewer`) must also stay legible.
 
+## Focus states
+
+macOS widgets go quiet when a window takes focus: the content dims and nothing decorative moves
+(reference: `out of focus.png`). Two independent settings (Appearance → Style) produce it:
+
+| Switch automatically | Dim when a window is focused | Desktop focused → window focused |
+|---|---|---|
+| on | on (default) | Solid → dimmed glass, the macOS behaviour |
+| on | off | Solid → glass |
+| off, Glass | on | Glass → dimmed glass |
+| off, Solid | on | Solid → dimmed solid |
+| off | off | no change |
+
+Dimming is a **state, not a material**, so it isn't a preset and works over either style.
+
+- **Relative.** Content isn't recoloured; it is drawn inside a `DimLayer` (`1-common/components/DimLayer.qml`),
+  whose opacity is `colors.contentOpacity` (0.6 while out of focus, from `inactiveContentOpacity`). Qt multiplies
+  opacity down the tree, so every element keeps its ratio to the others: 0.85 → 0.51, 0.55 → 0.33, 0.20 → 0.12,
+  and the hierarchy built from the opacity tokens survives. Never scale individual opacities by hand.
+- **Outside the layer:** the material (`LiquidGlass`, `StyleFade`) and anything that is only a hidden capture source.
+- **Decorative motion stops** (gate it on `colors.showMotion`, and stop its timer, not just hide it): second
+  hands, the moving tick of the digital clocks, scrolling titles (they elide instead). **Hover highlights switch
+  off** (cards, buttons, the music slider's growth), so interactive elements rest in their idle state.
+- **Information keeps updating**: the time, a countdown and its ring, a progress bar, weather.
+- Not in panels (there is no desktop behind the widget).
+- The settings preview shows it on the Style tab with an **Out of focus** switch. Turned on, the skeleton of a
+  small widget fades in on the glass, with a sheen sweeping across it as the decorative motion, then the focus
+  goes: it dims, the sheen stops, and Switch automatically turns it to Glass. Turned off, the focus comes back
+  first and then the skeleton fades away. The other tabs show plain Glass whatever the style settings, with no
+  switch and no skeleton.
+
 ## Glass material
 
 The glass follows **macOS 27**: a thick slab with a rounded bevel, not a flat sheet.
@@ -101,6 +132,8 @@ Rules:
 - `foreground`: main content color. White on dark glass, near-black on light glass, and
   `solidForeground` in solid.
 - `glassTint`, `glassTintAlpha`, `glassFallbackOpacity`: passed straight to `LiquidGlass`.
+- `inactive`, `contentOpacity`, `showMotion`, `inactiveContentOpacity`: the focus state above. A widget uses
+  `DimLayer` and `showMotion`, and doesn't read `inactive` itself.
 - `todayAccent`: white on dark glass, red otherwise (calendar today badge).
 - `dateWeekday`: the date widget's weekday. `todayAccent`, except solid dark, where Apple's red is a
   muted `#EB534E`.
@@ -263,6 +296,7 @@ What a visual change is reviewed against. The pull request template links here.
 - [ ] Text and spacing scale from the widget size, and resizing doesn't jump.
 - [ ] Wide (2:1) and panel layouts work, if the widget supports them.
 - [ ] Idle CPU/GPU is flat: no always-on animation or polling.
+- [ ] Content is inside a `DimLayer`, decorative motion and hovers follow `colors.showMotion`, and it looks right while a window has focus (use the preview's window button).
 
 ## Contributing
 

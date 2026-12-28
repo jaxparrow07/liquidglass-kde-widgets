@@ -16,10 +16,20 @@ QtObject {
     // autoStyle overrides styleMode: Solid while the desktop has
     // focus, Glass while a window does (macOS Tahoe).
     property bool autoStyle: false
+    // dimInactive: while a window has focus the content dims and decorative
+    // motion stops (macOS's out-of-focus widgets). Independent of the style:
+    // it works over Glass or Solid, and with autoStyle on or off.
+    property bool dimInactive: false
+    // The settings preview fakes the focus: true = the desktop has it, false =
+    // a window does. null (the widget) = follow the real desktop.
+    property var focusOverride: null
     // Not in panels: there is no desktop behind the widget to follow.
-    readonly property bool _auto: autoStyle
-        && Plasmoid.formFactor !== PlasmaCore.Types.Horizontal
-        && Plasmoid.formFactor !== PlasmaCore.Types.Vertical
+    readonly property bool _panel: Plasmoid.formFactor === PlasmaCore.Types.Horizontal
+        || Plasmoid.formFactor === PlasmaCore.Types.Vertical
+    readonly property bool _auto: autoStyle && !_panel
+    // Whether the real focus is watched at all: for the style switch or the
+    // dimming, and not when the preview fakes it.
+    readonly property bool _watchFocus: (autoStyle || dimInactive) && !_panel && focusOverride === null
 
     readonly property bool useSystem: appearance === 2
     readonly property bool systemIsDark: {
@@ -32,7 +42,7 @@ QtObject {
     // differ for the moment a StyleFade (if the widget has one) needs to
     // snapshot the old style before the switch. isGlass must not be bound to
     // wantGlass: the binding would switch the style before the snapshot.
-    readonly property bool wantGlass: _auto ? !desktopFocused : styleMode === 0
+    readonly property bool wantGlass: _auto ? !focusedDesktop : styleMode === 0
     property bool isGlass: false
     Component.onCompleted: isGlass = wantGlass
     readonly property bool isSolid: !isGlass
@@ -46,11 +56,25 @@ QtObject {
     // popups, the launcher and context menus take focus from both, so they
     // leave it as it was instead of flipping the style.
     property bool desktopFocused: true
+    readonly property bool focusedDesktop: focusOverride !== null ? focusOverride : desktopFocused
+
+    // ── Out of focus (dimInactive) ────────────────────────────────────
+    // `contentOpacity` is one factor for everything drawn on the material, so
+    // the hierarchy and the ratios between elements survive: a 0.85 text and a
+    // 0.20 detail become 0.51 and 0.12. Widgets put their content in a DimLayer
+    // (which applies it) instead of scaling each opacity by hand.
+    readonly property real inactiveContentOpacity: 0.6
+    readonly property bool inactive: dimInactive && !_panel && !focusedDesktop
+    readonly property real contentOpacity: inactive ? inactiveContentOpacity : 1.0
+    // Decorative motion (second hands, the moving tick, the spectrum, scrolling
+    // titles) and hover highlights stop while out of focus. Information keeps
+    // updating: the time, a countdown, a progress bar.
+    readonly property bool showMotion: !inactive
 
     // The desktop window behind the widget. The wallpaper item is used to
     // reach it, since a QtObject has no window of its own.
     readonly property bool _desktopActive: {
-        if (!_auto || !Plasmoid.containment) return false
+        if (!_watchFocus || !Plasmoid.containment) return false
         const w = Plasmoid.containment.wallpaperGraphicsObject
         return w instanceof Item && w.Window.active
     }
@@ -70,9 +94,9 @@ QtObject {
     }
 
     // Not filtered by screen: focus is global. The model only exists while
-    // autoStyle is on, so other widgets pay nothing for it.
+    // autoStyle or dimInactive is on, so other widgets pay nothing for it.
     readonly property Loader _windows: Loader {
-        active: macColors._auto
+        active: macColors._watchFocus
         sourceComponent: TaskManager.TasksModel {
             id: tasks
             readonly property TaskManager.VirtualDesktopInfo _desktops: TaskManager.VirtualDesktopInfo {}

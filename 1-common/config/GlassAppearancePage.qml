@@ -42,6 +42,7 @@ KCMUtils.SimpleKCM {
     // config dialog, so these are safe for every package.
     property alias cfg_styleMode: styleCombo.currentIndex
     property alias cfg_autoStyle: autoStyleCheck.checked
+    property alias cfg_dimInactive: dimCheck.checked
     property alias cfg_styleFadeMs: fadeField.value
     property alias cfg_appearance: appearanceCombo.currentIndex
     property alias cfg_cornerRadius: radiusField.value
@@ -77,6 +78,7 @@ KCMUtils.SimpleKCM {
     property int cfg_blurRadiusPxDefault: 12
     property bool cfg_realtimeRefractionDefault: false
     property bool cfg_autoStyleDefault: true
+    property bool cfg_dimInactiveDefault: true
     // Written by the widget (GlassPreviewSync.qml) for the preview; not a
     // setting, so nothing on the page changes it.
     property string cfg_glassPreviewState: ""
@@ -99,6 +101,8 @@ KCMUtils.SimpleKCM {
     property bool showHighlightWidth: !previewText
     // False for widgets that don't offer automatic Glass/Solid switching.
     property bool showAutoStyle: true
+    // False for widgets that never dim while a window has focus.
+    property bool showDim: true
     // False for widgets that switch style without a StyleFade.
     property bool showFade: true
     // Whether the glass backdrop is in use; analog clocks also use it in
@@ -208,6 +212,7 @@ KCMUtils.SimpleKCM {
         const o = {
             s: styleCombo.currentIndex,
             as: autoStyleCheck.checked,
+            di: dimCheck.checked,
             a: appearanceCombo.currentIndex,
             cr: radiusField.value,
             rn: roundnessField.value,
@@ -235,6 +240,7 @@ KCMUtils.SimpleKCM {
             const o = JSON.parse(text)
             if (o.s  !== undefined) styleCombo.currentIndex = o.s
             if (showAutoStyle && o.as !== undefined) autoStyleCheck.checked = o.as
+            if (showDim && o.di !== undefined) dimCheck.checked = o.di
             if (o.a  !== undefined) appearanceCombo.currentIndex = o.a
             if (o.cr !== undefined) radiusField.value = o.cr
             if (o.rn !== undefined) roundnessField.value = o.rn
@@ -301,6 +307,9 @@ KCMUtils.SimpleKCM {
             textConfig: root.previewTextConfig
             shapes: root.previewShapes
             solid: !root.glassBackdropActive
+            styleMode: styleCombo.currentIndex
+            autoStyle: root.showAutoStyle && autoStyleCheck.checked
+            dimInactive: root.showDim && dimCheck.checked
             highlightStyle: highlightField.value
             highlightWidth: highlightWidthField.value / 100
             appearance: appearanceCombo.currentIndex
@@ -318,6 +327,10 @@ KCMUtils.SimpleKCM {
             blurAlgorithm: blurAlgorithmCombo.currentIndex
             realtimeRefraction: realtimeCheck.checked
             blurOnly: tabBar.currentIndex === 3 && blurOnlyCheck.checked
+            // The Out of focus switch belongs with the style settings; the
+            // other tabs show the glass alone, as Glass.
+            focusDemo: tabBar.currentIndex === 0
+            styleFadeMs: fadeField.value
             widgetState: root._previewState
         }
 
@@ -347,6 +360,20 @@ KCMUtils.SimpleKCM {
                 wrapMode: Text.WordWrap
                 opacity: 0.7
                 text: i18n("Solid when the desktop is focused, Glass when a window is focused.")
+            }
+
+            QQC2.CheckBox {
+                id: dimCheck
+                visible: root.showDim
+                text: i18n("Dim when a window is focused")
+            }
+
+            QQC2.Label {
+                Layout.fillWidth: true
+                visible: root.showDim && dimCheck.checked
+                wrapMode: Text.WordWrap
+                opacity: 0.7
+                text: i18n("Content fades and moving parts stop while a window is focused, as on macOS.")
             }
 
             // Collapsed every time the dialog opens.

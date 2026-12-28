@@ -25,6 +25,10 @@ Item {
     // Second-hand angle in degrees (0 = 12 o'clock, CW positive).
     property real secondHandAngle: 0
 
+    // False while a window has focus: the head and its trail stop, and every
+    // tick rests at the base opacity.
+    property bool animated: true
+
     // How far the trailing fade extends behind the head.
     readonly property real trailingArc: 270.0
 
@@ -55,6 +59,7 @@ Item {
 
     onSecondHandAngleChanged: canvas.requestPaint()
     onBaseOpacityChanged: canvas.requestPaint()
+    onAnimatedChanged: canvas.requestPaint()
     onTickColorChanged: canvas.requestPaint()
 
     Canvas {
@@ -97,7 +102,9 @@ Item {
             for (let i = 0; i < 60; i++) {
                 let s = 0;   // base envelope above baseOpacity, in [0, 1]
 
-                if (i === curIdx) {
+                if (!root.animated) {
+                    s = 0;
+                } else if (i === curIdx) {
                     // New head: crossfade in from base to full bright.
                     s = sHead;
                 } else {

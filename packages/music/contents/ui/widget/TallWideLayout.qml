@@ -95,6 +95,8 @@ Item {
                 spacing: 2
 
                 MarqueeText {
+
+                    motion: layout.colors.showMotion
                     width: parent.width
                     height: Math.round(layout._s * 0.08) + 4
                     text: layout.track || "Not Playing"
@@ -103,6 +105,8 @@ Item {
                 }
 
                 MarqueeText {
+
+                    motion: layout.colors.showMotion
                     width: parent.width
                     height: Math.max(10, Math.round(layout._s * 0.055)) + 4
                     text: layout.artist || "—"
@@ -115,6 +119,7 @@ Item {
             // ── Slider ────────────────────────────────────────────────────
             MusicSlider {
                 id: slider
+                hoverEnabled: layout.colors.showMotion
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
@@ -148,6 +153,8 @@ Item {
             Behavior on scale   { NumberAnimation { duration: 280; easing.type: Easing.OutQuart } }
 
             MarqueeText {
+
+                motion: layout.colors.showMotion
                 id: lyricsTitle
                 anchors.top: parent.top
                 anchors.left: parent.left
