@@ -1,0 +1,21 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Email": "zinczorphin@gmail.com",
+        "Name": "Jack Faith"
+      }
+    ],
+    "Category": "Examples",
+    "Description": "What is next in your calendar, with a frosted-glass backdrop: today's events when small, the coming days when wide, and an hour-by-hour view when large.",
+    "EnabledByDefault": true,
+    "Icon": "/icon.png",
+    "Id": "com.jaxparrow07.macoswidgets.up-next",
+    "License": "GPL-3.0",
+    "Name": "macOS Up Next",
+    "Version": "1.0",
+    "Website": "https://github.com/jaxparrow07/liquidglass-kde-widgets"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

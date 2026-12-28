@@ -157,6 +157,15 @@ Rules:
 - `eventCardTintOpacity`: the wash behind an event card, in the event's own colour (0.16 dark, 0.12 light).
 - `eventCardHoverOpacity` / `eventCardPressOpacity`: the same wash hovered and pressed (0.23 / 0.30 dark, 0.18 / 0.24 light).
 
+### Event tokens (Events and Up Next widgets)
+- `eventInk(c)`: an event's bar and text. The calendar's own colour in solid (darkened on white, lightened
+  on black, so it reads), the foreground in glass, where Apple's widgets are monochrome.
+- `eventWash(c)` with `eventRowOpacity` / `eventRowHoverOpacity` (a list row) or `eventBlockOpacity`
+  (a block on the hour timeline): the fill behind an event.
+- `eventIcon(c)` / `eventIconGlyph`: the round icon of an all-day event, and what is drawn on it.
+- `eventStripeOpacity`: the diagonal stripes of an invitation not answered yet.
+- `hourLineOpacity`: the timeline's hour lines, on `foreground`.
+
 ### Action tokens (timer and similar buttons)
 - `countdownText`: white on dark glass, orange `#FF8B00` otherwise.
 - `actionGreen` / `actionOrange`: icon colors for solid-mode buttons.
@@ -216,6 +225,9 @@ Text { font: type.body; opacity: type.tertiary }
 | `overline` | 1.0, tracked | Regular | month name over a grid |
 | `dateHeader` | 1.0 | Semibold (variable SF Pro, `wght` 600) | the date widget's weekday and month |
 | `dayNumber` | 3.75, tight | SF Pro Soft | the date widget's day number |
+| `eventTitle` / `eventTime` / `eventMore` | 1.0, tracked | Bold / Medium / Medium | event widgets (`base` = 10 pt of Apple's 164 pt tile): a title, its times, "3 more events" |
+| `eventDay` | 1.0, tracked | Semibold (variable SF Pro, `eventDayAxes`) | event widgets: the day over its events, the timeline's hours |
+| `eventDate` | 3.4 | Regular | Up Next's day number |
 | `mediaTitle` / `mediaArtist` | 1.37 / 1.0 | Bold / Medium | now playing |
 
 - Hierarchy is weight plus opacity on the same foreground, not extra sizes: `emphasis` 0.85,

@@ -254,6 +254,12 @@ Three files must stay in sync (see `contents/config/main.xml`, `contents/ui/conf
 
 `enabledCalendarPlugins` is a `StringList` kcfg type but QML stores/reads it as a JS array via `plasmoid.configuration.enabledCalendarPlugins`. In `ConfigCalendar.qml` it's bridged with a `cfg_` string property and helper functions that split/join on commas.
 
+### Events and Up Next widgets
+
+`packages/events` and `packages/up-next` only show events, so they share `1-common/components/EventSource.qml`: `days` / `upcoming` (events per day, with colour, times, call link and whether the invitation is unanswered) and `now`, moved by a single-shot timer at the next event boundary (or each minute with `minuteTicks`). The calendar keeps its own loading code, tied to the month it shows; a fix to the plugin handling or `_matchDetails()` belongs in both. `eventFormat.js` writes the times ("4:30 – 4:45PM", or 24 h by locale). Their settings page is `1-common/config/ConfigEventSources.qml`, and `ConfigPimEvents.qml` is shared with the calendar. Each face (`widget/EventsFace.qml`, `widget/UpNextFace.qml`) takes the source as a property, so it can be rendered with fixed data. Clicking an event opens `EventDetails` in place of the content; clicking "2 all-day events" on the timeline lists them first (`EventPicker.qml`). In Events, a row's call line opens the call.
+
+"Unanswered" (the striped rows) and the location come from the details helper below; without it a row has only what the description holds.
+
 ### Optional details helper (participants, location, account)
 
 `EventDataDecorator` has no attendees, organizer, location, conference link or account, and no id to look them up by. Merkuro/KOrganizer keep the whole event, as iCalendar text, in Akonadi's database, so `1-common/helpers/akonadi_events.py` (Python 3 stdlib only, symlinked into `contents/helpers/`) reads it from there:
@@ -286,7 +292,7 @@ If `eventType` is unrecognised, `colors.accent` (#0a84ff) is used. Collection co
 - **"Upcoming"** — beyond this week, within the chosen range, and never past the end of the current month. `timeLabel` = `Qt.formatDateTime(d, "MMM d")` (e.g. "May 15").
 - **Empty state** — when `eventsModel.count === 0`, show `"No upcoming events"` centered in `leftPanel` at 45% opacity.
 - Section headers that are not the first item get extra `topPadding` to visually separate groups.
-- **Clicking an event card** opens a details sheet over the left panel (`full.detail`, a copy of the model row, set by `showEvent(index)`): title, date, time range and `description`. The list fades out while it is open and a tap anywhere closes it. The calendar API gives no event id, so a click cannot open that event in Merkuro or KOrganizer.
+- **Clicking an event card** opens a details sheet over the left panel, the shared `1-common/components/EventDetails.qml` (also used by Events and Up Next; `showEvent(event)` takes an `EventSource`-shaped event, which the calendar's `showEvent(index)` builds from the model row): title, date, time range and `description`. The list fades out while it is open and a tap anywhere closes it. The calendar API gives no event id, so a click cannot open that event in Merkuro or KOrganizer.
 - **Event kinds and meetings** come from the shared `1-common/components/eventInfo.js` (a `.pragma library`, symlinked into `components/` and imported as `EventInfo`), so any widget that shows events classifies them the same way: `findMeeting(description)` finds a Zoom / Google Meet / Teams / Webex / Jitsi / GoTo / Whereby / FaceTime link, `kind(ev)` returns `meeting`, `birthday`, `anniversary`, `holiday`, `task`, `journal` or `event`, and `linkify(text)` turns a description into escaped rich text with clickable http(s) links. The library returns ids only; the calendar translates the labels ("Meeting on %1", "Birthday", …). To support another service or kind, add it there, not in a widget. The sheet shows the kind under the title and a "Join" button for a meeting.
 
 ### Plugin config pages (collection picker)

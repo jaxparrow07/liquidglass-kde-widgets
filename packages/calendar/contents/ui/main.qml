@@ -348,51 +348,6 @@ PlasmoidItem {
         return Qt.formatDateTime(d, "MMM d");
     }
 
-    // The details sheet's "when" line: "All day", "4:30 PM – 4:45 PM", or both
-    // ends with their dates when the event runs past midnight.
-    function _whenLabel(ev) {
-        if (ev.isAllDay) return i18n("All day");
-        var st = ev.startDateTime, en = ev.endDateTime;
-        if (!en || en.getTime() <= st.getTime())
-            return st.toLocaleTimeString(Qt.locale(), Locale.ShortFormat);
-        var sameDay = st.getFullYear() === en.getFullYear() && st.getMonth() === en.getMonth()
-                      && st.getDate() === en.getDate();
-        if (sameDay)
-            return i18nc("time range, from start to end", "%1 – %2",
-                         st.toLocaleTimeString(Qt.locale(), Locale.ShortFormat),
-                         en.toLocaleTimeString(Qt.locale(), Locale.ShortFormat));
-        return i18nc("time range, from start to end", "%1 – %2",
-                     st.toLocaleString(Qt.locale(), Locale.ShortFormat),
-                     en.toLocaleString(Qt.locale(), Locale.ShortFormat));
-    }
-    // What the details sheet calls an event's kind; "" for a plain event.
-    function _kindLabel(kind, meetingName) {
-        switch (kind) {
-        case "meeting": return meetingName !== "" ? i18n("Meeting on %1", meetingName) : i18n("Meeting");
-        case "birthday": return i18n("Birthday");
-        case "anniversary": return i18n("Anniversary");
-        case "holiday": return i18n("Holiday");
-        case "task": return i18n("Task");
-        case "journal": return i18n("Journal entry");
-        }
-        return "";
-    }
-    function _helperErrorLabel(code) {
-        switch (code) {
-        case "python": return i18n("Details need Python 3, which isn't installed.");
-        case "unsupported-backend": return i18n("Details need Akonadi's SQLite database, and yours uses another one.");
-        case "no-database": return i18n("Akonadi's database wasn't found.");
-        }
-        return i18n("Couldn't read the calendar database.");
-    }
-    function _statusMark(status) {
-        switch (status) {
-        case "ACCEPTED": return "✓";
-        case "DECLINED": return "✕";
-        case "TENTATIVE": return "?";
-        }
-        return "–";
-    }
     function _doRebuildEventsModel() {
         eventsModel.clear();
 
@@ -454,7 +409,8 @@ PlasmoidItem {
                 var det = _matchDetails(ev);
                 // The link may be a field of its own (Google's Meet link), not in the text.
                 var meeting = EventInfo.findMeeting((det ? det.meetingUrl + "\n" + det.location + "\n" : "") + ev.description);
-                if (!meeting && det && det.meetingUrl !== "")
+                // http(s) only: the link comes from whoever sent the invitation.
+                if (!meeting && det && /^https?:\/\//i.test(det.meetingUrl))
                     meeting = { id: "link", name: "", url: det.meetingUrl };
                 var entry = {
                     isHeader: false,
@@ -465,8 +421,8 @@ PlasmoidItem {
                     timeSuffix: "",
                     endLabel: "",
                     endSuffix: "",
-                    dateLabel: ev.startDateTime.toLocaleDateString(Qt.locale(), Locale.LongFormat),
-                    whenLabel: _whenLabel(ev),
+                    startMs: ev.startDateTime.getTime(),
+                    endMs: ev.endDateTime ? ev.endDateTime.getTime() : ev.startDateTime.getTime(),
                     description: ev.description || "",
                     kind: EventInfo.kind({ title: ev.title, description: ev.description, eventType: ev.eventType, meeting: meeting }),
                     meetingName: meeting ? meeting.name : "",
@@ -505,15 +461,15 @@ PlasmoidItem {
         }
 
         if (todayEvents.length > 0) {
-            eventsModel.append({ isHeader: true, title: i18n("Events today"), pillColor: "", timeLabel: "", timeSuffix: "", endLabel: "", endSuffix: "", dateLabel: "", whenLabel: "", description: "", kind: "", meetingName: "", meetingUrl: "", detailsJson: "", isAllDay: false });
+            eventsModel.append({ isHeader: true, title: i18n("Events today"), pillColor: "", timeLabel: "", timeSuffix: "", endLabel: "", endSuffix: "", startMs: 0, endMs: 0, description: "", kind: "", meetingName: "", meetingUrl: "", detailsJson: "", isAllDay: false });
             for (var ti = 0; ti < todayEvents.length; ti++) eventsModel.append(todayEvents[ti]);
         }
         if (weekEvents.length > 0) {
-            eventsModel.append({ isHeader: true, title: i18n("This week"), pillColor: "", timeLabel: "", timeSuffix: "", endLabel: "", endSuffix: "", dateLabel: "", whenLabel: "", description: "", kind: "", meetingName: "", meetingUrl: "", detailsJson: "", isAllDay: false });
+            eventsModel.append({ isHeader: true, title: i18n("This week"), pillColor: "", timeLabel: "", timeSuffix: "", endLabel: "", endSuffix: "", startMs: 0, endMs: 0, description: "", kind: "", meetingName: "", meetingUrl: "", detailsJson: "", isAllDay: false });
             for (var wi = 0; wi < weekEvents.length; wi++) eventsModel.append(weekEvents[wi]);
         }
         if (upcomingEvents.length > 0) {
-            eventsModel.append({ isHeader: true, title: i18n("Upcoming"), pillColor: "", timeLabel: "", timeSuffix: "", endLabel: "", endSuffix: "", dateLabel: "", whenLabel: "", description: "", kind: "", meetingName: "", meetingUrl: "", detailsJson: "", isAllDay: false });
+            eventsModel.append({ isHeader: true, title: i18n("Upcoming"), pillColor: "", timeLabel: "", timeSuffix: "", endLabel: "", endSuffix: "", startMs: 0, endMs: 0, description: "", kind: "", meetingName: "", meetingUrl: "", detailsJson: "", isAllDay: false });
             for (var ui = 0; ui < upcomingEvents.length; ui++) eventsModel.append(upcomingEvents[ui]);
         }
 
@@ -528,22 +484,18 @@ PlasmoidItem {
 
         readonly property bool isWide: full.width >= full.height * 2
 
-        // The event whose details are open (a copy of its model row), or null.
-        property var detail: null
         function showEvent(i) {
             if (i < 0 || i >= eventsModel.count) return;
-            var e = eventsModel.get(i);
-            var more = e.detailsJson !== "" ? JSON.parse(e.detailsJson)
-                : { location: "", organizer: null, attendees: [], account: "", calendar: "" };
-            full.detail = { title: e.title, pill: e.pillColor, date: e.dateLabel,
-                            when: e.whenLabel, description: e.description,
-                            kindLabel: root._kindLabel(e.kind, e.meetingName),
-                            meetingName: e.meetingName, meetingUrl: e.meetingUrl,
-                            location: more.location, organizer: more.organizer,
-                            attendees: more.attendees, account: more.account,
-                            calendar: more.calendar };
+            const e = eventsModel.get(i);
+            detailSheet.showEvent({
+                title: e.title, color: e.pillColor, allDay: e.isAllDay,
+                start: new Date(e.startMs), end: new Date(e.endMs),
+                description: e.description, kind: e.kind,
+                meetingName: e.meetingName, meetingUrl: e.meetingUrl,
+                details: e.detailsJson !== "" ? JSON.parse(e.detailsJson) : null
+            });
         }
-        onIsWideChanged: detail = null
+        onIsWideChanged: detailSheet.close()
 
         // Type scale: everything grows with the widget.
         // Grid, dialogs and tooltips.
@@ -630,7 +582,7 @@ PlasmoidItem {
                         bottomMargin: leftPanel._margin
                     }
                     visible: eventsModel.count > 0 && opacity > 0
-                    opacity: full.detail ? 0 : 1
+                    opacity: detailSheet.open ? 0 : 1
                     Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                     model: eventsModel
                     spacing: leftPanel._cardSpacing
@@ -707,227 +659,18 @@ PlasmoidItem {
                 }
 
                 // ── Details of the tapped event: replaces the list; a tap anywhere closes it ──
-                Item {
+                EventDetails {
                     id: detailSheet
                     anchors.fill: parent
-                    opacity: full.detail ? 1 : 0
-                    visible: opacity > 0
-                    Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-
-                    TapHandler { onTapped: full.detail = null }
-
-                    // Kept after the sheet closes, so the text doesn't go blank mid-fade.
-                    property var _d: ({ title: "", pill: "", date: "", when: "", description: "",
-                                        kindLabel: "", meetingName: "", meetingUrl: "", location: "",
-                                        organizer: null, attendees: [], account: "", calendar: "" })
-                    Connections {
-                        target: full
-                        function onDetailChanged() { if (full.detail) detailSheet._d = full.detail }
-                    }
-                    // Where the event is from: the calendar, and the account when there is one.
-                    readonly property string _source: {
-                        var c = _d.calendar, a = _d.account;
-                        if (c !== "" && a !== "" && c !== a) return i18nc("calendar name and account", "%1 · %2", c, a);
-                        return c !== "" ? c : a;
-                    }
-                    readonly property int _shown: Math.min(_d.attendees.length, 8)
-
-                    Rectangle {
-                        id: sheetPill
-                        x: leftPanel._margin
-                        y: leftPanel._margin + Math.round(eventType.base * 0.15)
-                        width: 3
-                        height: sheetTitle.height - Math.round(eventType.base * 0.3)
-                        radius: 1.5
-                        color: detailSheet._d.pill
-                    }
-
-                    Text {
-                        id: sheetTitle
-                        anchors.left: sheetPill.right
-                        anchors.leftMargin: 8
-                        anchors.right: parent.right
-                        anchors.rightMargin: leftPanel._margin
-                        y: leftPanel._margin
-                        text: detailSheet._d.title
-                        color: detailSheet._d.pill
-                        font: eventType.title
-                        wrapMode: Text.WordWrap
-                        maximumLineCount: 3
-                        elide: Text.ElideRight
-                    }
-
-                    // Everything under the title scrolls together.
-                    Flickable {
-                        anchors.left: sheetTitle.left
-                        anchors.right: sheetTitle.right
-                        anchors.top: sheetTitle.bottom
-                        anchors.topMargin: leftPanel._cardSpacing
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: leftPanel._margin
-                        clip: true
-                        contentWidth: width
-                        contentHeight: sheetBody.implicitHeight
-                        interactive: contentHeight > height
-                        boundsBehavior: Flickable.StopAtBounds
-
-                        Column {
-                            id: sheetBody
-                            width: parent.width
-                            spacing: Math.round(eventType.base * 0.25)
-
-                            Text {
-                                width: parent.width
-                                visible: text !== ""
-                                text: detailSheet._d.kindLabel
-                                color: detailSheet._d.pill
-                                opacity: eventType.emphasis
-                                font: eventType.caption
-                                wrapMode: Text.WordWrap
-                            }
-                            Text {
-                                width: parent.width
-                                text: detailSheet._d.date
-                                color: colors.foreground
-                                opacity: eventType.emphasis
-                                font: eventType.label
-                                wrapMode: Text.WordWrap
-                            }
-                            Text {
-                                width: parent.width
-                                text: detailSheet._d.when
-                                color: colors.foreground
-                                opacity: eventType.secondary
-                                font: eventType.body
-                                wrapMode: Text.WordWrap
-                            }
-
-                            // Join: the meeting's own link, as a card-style button.
-                            Item {
-                                visible: detailSheet._d.meetingUrl !== ""
-                                width: parent.width
-                                height: visible ? Math.round(eventType.base * 2.6) + leftPanel._cardSpacing : 0
-
-                                Rectangle {
-                                    id: joinButton
-                                    y: leftPanel._cardSpacing
-                                    width: Math.min(parent.width, joinText.implicitWidth + Math.round(eventType.base * 2))
-                                    height: Math.round(eventType.base * 2.6)
-                                    radius: Math.round(height * 0.3)
-                                    color: detailSheet._d.pill
-                                    opacity: joinArea.pressed ? colors.eventCardPressOpacity
-                                           : joinArea.containsMouse ? colors.eventCardHoverOpacity
-                                           : colors.eventCardTintOpacity
-                                    Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                                }
-                                Text {
-                                    id: joinText
-                                    anchors.centerIn: joinButton
-                                    text: detailSheet._d.meetingName !== ""
-                                        ? i18n("Join %1", detailSheet._d.meetingName) : i18n("Join meeting")
-                                    color: detailSheet._d.pill
-                                    font: eventType.label
-                                    elide: Text.ElideRight
-                                    width: Math.min(implicitWidth, joinButton.width - Math.round(eventType.base))
-                                }
-                                MouseArea {
-                                    id: joinArea
-                                    anchors.fill: joinButton
-                                    hoverEnabled: colors.showMotion
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: Qt.openUrlExternally(detailSheet._d.meetingUrl)
-                                }
-                            }
-
-                            Text {
-                                width: parent.width
-                                visible: detailSheet._d.location !== ""
-                                text: detailSheet._d.location
-                                color: colors.foreground
-                                opacity: eventType.secondary
-                                font: eventType.body
-                                wrapMode: Text.WordWrap
-                            }
-                            Text {
-                                width: parent.width
-                                visible: text !== ""
-                                text: detailSheet._source
-                                color: colors.foreground
-                                opacity: eventType.tertiary
-                                font: eventType.caption
-                                wrapMode: Text.WordWrap
-                            }
-                            Text {
-                                width: parent.width
-                                visible: root.useHelper && root.helperError !== ""
-                                text: root._helperErrorLabel(root.helperError)
-                                color: colors.foreground
-                                opacity: eventType.tertiary
-                                font: eventType.caption
-                                wrapMode: Text.WordWrap
-                            }
-
-                            // Participants: the organizer, then each attendee with their answer.
-                            Text {
-                                width: parent.width
-                                topPadding: leftPanel._cardSpacing
-                                visible: detailSheet._d.attendees.length > 0
-                                text: i18np("%1 participant", "%1 participants", detailSheet._d.attendees.length)
-                                color: colors.foreground
-                                opacity: eventType.emphasis
-                                font: eventType.label
-                            }
-                            Text {
-                                width: parent.width
-                                visible: detailSheet._d.organizer !== null && detailSheet._d.attendees.length > 0
-                                text: detailSheet._d.organizer
-                                    ? i18n("Organized by %1", detailSheet._d.organizer.name || detailSheet._d.organizer.email) : ""
-                                color: colors.foreground
-                                opacity: eventType.tertiary
-                                font: eventType.caption
-                                elide: Text.ElideRight
-                            }
-                            Repeater {
-                                model: detailSheet._shown
-                                Text {
-                                    required property int index
-                                    readonly property var a: detailSheet._d.attendees[index]
-                                    width: sheetBody.width
-                                    text: a ? root._statusMark(a.status) + "  "
-                                              + (a.me ? i18nc("a participant's name, and that it is you", "%1 (you)", a.name || a.email)
-                                                      : (a.name || a.email)) : ""
-                                    color: colors.foreground
-                                    opacity: a && a.status === "DECLINED" ? eventType.quaternary : eventType.secondary
-                                    font: eventType.body
-                                    elide: Text.ElideRight
-                                }
-                            }
-                            Text {
-                                width: parent.width
-                                visible: detailSheet._d.attendees.length > detailSheet._shown
-                                text: i18np("and %1 more", "and %1 more", detailSheet._d.attendees.length - detailSheet._shown)
-                                color: colors.foreground
-                                opacity: eventType.tertiary
-                                font: eventType.caption
-                            }
-
-                            Text {
-                                id: sheetDescription
-                                width: parent.width
-                                topPadding: leftPanel._cardSpacing
-                                visible: detailSheet._d.description !== ""
-                                // The text is escaped; only http(s) addresses become links.
-                                text: EventInfo.linkify(detailSheet._d.description)
-                                textFormat: Text.RichText
-                                linkColor: detailSheet._d.pill
-                                onLinkActivated: link => Qt.openUrlExternally(link)
-                                color: colors.foreground
-                                opacity: eventType.tertiary
-                                font: eventType.body
-                                wrapMode: Text.Wrap
-                            }
-                        }
-                    }
+                    styleColors: colors
+                    margin: leftPanel._margin
+                    spacing: leftPanel._cardSpacing
+                    base: eventType.base
+                    titleFont: eventType.title
+                    labelFont: eventType.label
+                    bodyFont: eventType.body
+                    captionFont: eventType.caption
+                    helperError: root.useHelper ? root.helperError : ""
                 }
             }
 

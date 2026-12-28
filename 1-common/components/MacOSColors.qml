@@ -221,6 +221,31 @@ QtObject {
     readonly property real  eventCardHoverOpacity: _cardLight ? 0.18 : 0.23
     readonly property real  eventCardPressOpacity: _cardLight ? 0.24 : 0.30
 
+    // Events and Up Next widgets. Solid draws an event in its calendar's colour;
+    // glass, like Apple's, is monochrome, so everything takes the foreground.
+    // The calendar's colour is moved towards legible first: a pale one is
+    // darkened on white, a very dark one lightened on black.
+    function eventInk(c) {
+        if (isGlass) return Qt.alpha(foreground, 0.85)
+        const k = Qt.color(c)
+        const lum = 0.299 * k.r + 0.587 * k.g + 0.114 * k.b
+        if (isLight) return lum > 0.45 ? Qt.darker(k, 1 + (lum - 0.45) * 2.2) : k
+        return lum < 0.35 ? Qt.lighter(k, 1 + (0.35 - lum) * 2) : k
+    }
+    // The round icon of an all-day event, and the glyph on it.
+    function eventIcon(c) { return isGlass ? eventInk(c) : Qt.color(c) }
+    readonly property color eventIconGlyph: glassIsLight ? "#ffffff" : opaqueDarkTop
+    // The wash behind an event: a list row, and a block on the hour timeline
+    // (stronger, as the hour lines run behind it). Opacities of eventWash(c).
+    function eventWash(c) { return isGlass ? cardBackground : Qt.color(c) }
+    readonly property real eventRowOpacity:   isGlass ? 0.12 : (isLight ? 0.14 : 0.10)
+    readonly property real eventRowHoverOpacity: isGlass ? 0.18 : (isLight ? 0.20 : 0.16)
+    readonly property real eventBlockOpacity: isGlass ? 0.20 : (isLight ? 0.22 : 0.24)
+    // The diagonal stripes of an invitation not answered yet, over the wash.
+    readonly property real eventStripeOpacity: isGlass ? 0.08 : 0.07
+    // The hour lines of the timeline, on the foreground colour.
+    readonly property real hourLineOpacity: 0.11
+
     // Clock faces: the numerals and digits are slightly see-through on glass,
     // the hands a little less, and the city code and offset more so.
     readonly property real clockNumeralOpacity:    isGlass ? 0.85 : 1.0

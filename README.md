@@ -124,6 +124,8 @@ Available package names:
 | `clock-analog` / `clock-analog-2` / `clock-analog-3` | Analog clocks I / II / III |
 | `clock-digital` | Digital clock |
 | `date` | Date |
+| `events` | Events (upcoming events by day) |
+| `up-next` | Up Next (today, the coming days, or an hour timeline) |
 | `city-1` / `city-2` / `city-3` / `city-digital` | World / City clocks |
 | `music` | Music player |
 | `weather` | Weather |

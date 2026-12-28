@@ -61,10 +61,11 @@ function _escape(s) {
 
 // Plain text to rich text: HTML escaped, line breaks kept, http(s) addresses
 // made links. Safe for Text.RichText, as nothing the event says is kept as markup.
-function linkify(text) {
+// `color` ("#rrggbb") is for the links: Text.linkColor does nothing to RichText.
+function linkify(text, color) {
     if (!text) return ""
     return _escape(text).replace(/https?:\/\/[^\s<]+/g, function (u) {
         const url = _trim(u)
-        return "<a href=\"" + url + "\">" + url + "</a>" + u.slice(url.length)
+        return "<a href=\"" + url + "\"" + (color ? " style=\"color:" + color + "\"" : "") + ">" + url + "</a>" + u.slice(url.length)
     }).replace(/\r?\n/g, "<br>")
 }

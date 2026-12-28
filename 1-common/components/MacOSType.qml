@@ -95,6 +95,30 @@ QtObject {
         letterSpacing: -type.base * 0.11
     })
 
+    // The event widgets (Events, Up Next), whose `base` is 10 pt of Apple's 164 pt
+    // small tile. `trak: 0` turns off SF Pro Display's own tracking table, which
+    // spreads text this small far too wide; the tracking here is fitted to
+    // Apple's widgets instead, so it also scales. Needs Qt 6.6; older only sets it looser.
+    function _eventFont(scale, weight, tracking) {
+        return Qt.font({
+            family: type.family,
+            pixelSize: Math.max(1, Math.round(type.base * scale)),
+            weight: weight,
+            letterSpacing: type.base * (tracking || 0),
+            features: { "trak": 0 }
+        })
+    }
+    readonly property font eventTitle: _eventFont(1.0, bold, 0.053)
+    readonly property font eventTime: _eventFont(1.0, medium, 0.03)
+    // "3 more events".
+    readonly property font eventMore: _eventFont(1.0, medium, 0.06)
+    // A day over its events ("TOMORROW", "SUNDAY, 13 DEC") and the timeline's
+    // hours. From the variable SF Pro: bind `eventDayAxes` as for `dateHeader`.
+    readonly property font eventDay: _eventFont(1.0, Font.DemiBold, 0.037)
+    readonly property var eventDayAxes: ({ "wght": 690, "wdth": 100 })
+    // The big day number over today's events.
+    readonly property font eventDate: _eventFont(3.4, regular)
+
     // Now-playing: a track title above its artist.
     readonly property font mediaTitle: _font(1.37, bold)
     readonly property font mediaArtist: _font(1.0, medium)
