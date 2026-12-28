@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plasma_applet_com.jaxparrow07.macoswidgets.timer 1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/jaxparrow07/macos-widgets/issues\n"
-"POT-Creation-Date: 2026-12-12 13:23+0530\n"
+"POT-Creation-Date: 2026-12-28 21:58+0530\n"
 "PO-Revision-Date: 2026-06-17 19:42+0200\n"
 "Last-Translator: Heimen Stoffels <vistausss@fastmail.com>\n"
 "Language-Team: \n"
@@ -24,319 +24,336 @@ msgstr "Vormgeving"
 msgid "More & Support"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:257
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:263
 msgid "Style applied. Press Apply to keep it."
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:259
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:265
 msgid "The clipboard doesn't contain a copied style."
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:287
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:293
 msgid "Style"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:288
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:334
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:294
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:347
 msgid "Glass"
 msgstr "Glas"
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:289
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:295
 msgid "Edge"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:290
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:296
 msgid "Blur & performance"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:333
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:346
 msgid "Style:"
 msgstr "Stijl:"
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:334
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:347
 msgid "Solid"
 msgstr "Vlakke kleur"
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:341
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:354
 msgid "Switch automatically"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:349
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:362
 msgid "Solid when the desktop is focused, Glass when a window is focused."
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:359
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:501
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:368
+msgid "Dim when a window is focused"
+msgstr ""
+
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:376
+msgid ""
+"Content fades and moving parts stop while a window is focused, as on macOS."
+msgstr ""
+
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:386
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:528
 msgid "Advanced"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:364
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:391
 msgid "Automatic switch fade:"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:367
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:663
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:394
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:690
 msgid "Off"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:367
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:394
 msgctxt "milliseconds"
 msgid "%1 ms"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:372
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:399
 msgid "Appearance:"
 msgstr "Vormgeving:"
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:373
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:400
 msgid "Dark"
 msgstr "Donker thema"
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:373
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:400
 msgid "Light"
 msgstr "Licht thema"
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:373
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:400
 msgid "Follow system"
 msgstr "Systeemthema"
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:378
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:405
 msgid "Shape"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:384
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:411
 msgid "Corner radius:"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:387
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:590
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:663
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:414
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:617
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:690
 msgctxt "pixels"
 msgid "%1 px"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:392
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:419
 msgid "Corner smoothness:"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:411
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:438
 msgid "Share"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:415
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:442
 msgid "Style preset:"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:420
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:447
 msgid "Copy style"
 msgstr "Stijl kopiëren"
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:425
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:452
 msgid "Copied. Paste it into another Liquid Glass widget."
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:431
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:458
 msgid "Paste style"
 msgstr "Stijl plakken"
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:460
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:577
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:650
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:487
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:604
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:677
 msgid "These settings only apply to the Glass style."
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:472
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:499
 msgid "Material Presets:"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:473
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:500
 msgctxt "glass preset"
 msgid "macOS"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:473
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:500
 msgctxt "glass preset"
 msgid "Clear"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:474
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:501
 msgctxt "glass preset"
 msgid "Regular"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:474
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:501
 msgctxt "glass preset"
 msgid "Classic"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:475
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:502
 msgctxt "glass preset"
 msgid "Tinted"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:475
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:502
 msgctxt "glass preset"
 msgid "Frosted"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:476
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:503
 msgctxt "glass preset"
 msgid "Custom"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:488
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:515
 msgid "Glass tint:"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:491
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:509
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:525
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:533
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:611
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:619
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:628
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:518
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:536
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:552
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:560
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:638
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:646
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:655
 #, javascript-format
 msgctxt "percentage"
 msgid "%1%"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:507
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:534
 msgid "Refraction strength:"
 msgstr "Weerspiegelingssterkte:"
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:515
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:542
 msgid "Refraction index:"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:523
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:550
 msgid "Color fringing:"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:531
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:558
 msgid "Vibrancy:"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:540
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:567
 msgid "Reset glass settings"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:562
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:589
 msgid "The macOS preset comes closest to the macOS 27 widgets."
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:588
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:615
 msgid "Edge thickness:"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:595
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:622
 msgid "Highlight"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:602
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:629
 msgid "Highlight style:"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:603
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:630
 msgctxt "glass edge highlight"
 msgid "Light from above"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:604
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:631
 msgctxt "glass edge highlight"
 msgid "Follows the cursor"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:609
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:636
 msgid "Highlight strength:"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:617
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:644
 msgid "Highlight width:"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:626
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:653
 msgid "Edge depth:"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:633
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:660
 msgid "Reset edge settings"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:661
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:688
 msgid "Blur radius:"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:668
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:695
 msgid "Preview:"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:669
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:696
 msgid "Show only the blur"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:674
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:701
 msgid "Blur quality:"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:675
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:702
 msgid "Performance (Dual Kawase)"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:675
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:702
 msgid "Quality (Gaussian)"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:683
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:710
 msgid "Smoother blur, but uses more GPU."
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:688
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:715
 msgid "Animated wallpapers:"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:689
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:716
 msgid "Update the glass every frame"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:697
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:724
 msgid ""
 "Runs at about 60 FPS and can noticeably increase CPU/GPU usage. Only needed "
 "for video or animated wallpapers."
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:698
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:725
 msgid ""
 "Only needed for video or animated wallpapers. Static wallpapers and "
 "slideshows update automatically."
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassAppearancePage.qml:703
+#: packages/timer/contents/ui/config/GlassAppearancePage.qml:730
 msgid "Reset blur settings"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassPreview.qml:355
+#: packages/timer/contents/ui/config/GlassPreview.qml:509
+msgid "Out of focus"
+msgstr ""
+
+#: packages/timer/contents/ui/config/GlassPreview.qml:512
+msgid "Show how the widget looks while a window has focus"
+msgstr ""
+
+#: packages/timer/contents/ui/config/GlassPreview.qml:546
 msgctxt "preview shape"
 msgid "Rectangle"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassPreview.qml:356
+#: packages/timer/contents/ui/config/GlassPreview.qml:547
 msgctxt "preview shape"
 msgid "Square"
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassPreview.qml:405
+#: packages/timer/contents/ui/config/GlassPreview.qml:596
 msgid ""
 "Actual size, on your wallpaper where the widget is. Drag to move the glass. "
 "Changes show before you apply them."
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassPreview.qml:406
+#: packages/timer/contents/ui/config/GlassPreview.qml:597
 msgid ""
 "Drag the glass to move it. The preview follows your changes before you apply "
 "them."
 msgstr ""
 
-#: packages/timer/contents/ui/config/GlassPreview.qml:411
+#: packages/timer/contents/ui/config/GlassPreview.qml:602
 msgid "Reset the glass position"
 msgstr ""
 
@@ -353,7 +370,7 @@ msgid "World Clock"
 msgstr ""
 
 #: packages/timer/contents/ui/config/ConfigAbout.qml:42
-#: packages/timer/contents/ui/main.qml:87
+#: packages/timer/contents/ui/main.qml:88
 msgid "Timer"
 msgstr "Tijdklok"
 
@@ -424,11 +441,11 @@ msgstr ""
 msgid "Reset"
 msgstr ""
 
-#: packages/timer/contents/ui/main.qml:88
+#: packages/timer/contents/ui/main.qml:89
 msgid "Time's up!"
 msgstr "Het zit erop!"
 
-#: packages/timer/contents/ui/main.qml:339
+#: packages/timer/contents/ui/main.qml:343
 msgid "Presets"
 msgstr "Voorinstellingen"
 

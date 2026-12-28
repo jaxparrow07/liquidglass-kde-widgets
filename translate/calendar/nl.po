@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plasma_applet_com.jaxparrow07.macoswidgets.calendar 1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/jaxparrow07/macos-widgets/issues\n"
-"POT-Creation-Date: 2026-12-12 13:23+0530\n"
+"POT-Creation-Date: 2026-12-28 21:58+0530\n"
 "PO-Revision-Date: 2026-06-17 18:27+0200\n"
 "Last-Translator: Heimen Stoffels <vistausss@fastmail.com>\n"
 "Language-Team: \n"
@@ -58,7 +58,7 @@ msgid "Show events for:"
 msgstr "Afspraken tonen van de aankomende:"
 
 #: packages/calendar/contents/ui/config/ConfigCalendar.qml:100
-#: packages/calendar/contents/ui/main.qml:511
+#: packages/calendar/contents/ui/main.qml:512
 msgid "This week"
 msgstr "Deze week"
 
@@ -127,319 +127,336 @@ msgid ""
 "(Akonadi)."
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:257
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:263
 msgid "Style applied. Press Apply to keep it."
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:259
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:265
 msgid "The clipboard doesn't contain a copied style."
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:287
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:293
 msgid "Style"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:288
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:334
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:294
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:347
 msgid "Glass"
 msgstr "Glas"
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:289
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:295
 msgid "Edge"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:290
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:296
 msgid "Blur & performance"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:333
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:346
 msgid "Style:"
 msgstr "Stijl:"
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:334
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:347
 msgid "Solid"
 msgstr "Vlakke kleur"
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:341
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:354
 msgid "Switch automatically"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:349
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:362
 msgid "Solid when the desktop is focused, Glass when a window is focused."
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:359
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:501
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:368
+msgid "Dim when a window is focused"
+msgstr ""
+
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:376
+msgid ""
+"Content fades and moving parts stop while a window is focused, as on macOS."
+msgstr ""
+
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:386
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:528
 msgid "Advanced"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:364
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:391
 msgid "Automatic switch fade:"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:367
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:663
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:394
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:690
 msgid "Off"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:367
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:394
 msgctxt "milliseconds"
 msgid "%1 ms"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:372
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:399
 msgid "Appearance:"
 msgstr "Vormgeving:"
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:373
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:400
 msgid "Dark"
 msgstr "Donker thema"
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:373
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:400
 msgid "Light"
 msgstr "Licht thema"
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:373
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:400
 msgid "Follow system"
 msgstr "Systeemthema"
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:378
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:405
 msgid "Shape"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:384
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:411
 msgid "Corner radius:"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:387
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:590
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:663
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:414
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:617
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:690
 msgctxt "pixels"
 msgid "%1 px"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:392
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:419
 msgid "Corner smoothness:"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:411
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:438
 msgid "Share"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:415
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:442
 msgid "Style preset:"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:420
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:447
 msgid "Copy style"
 msgstr "Stijl kopiëren"
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:425
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:452
 msgid "Copied. Paste it into another Liquid Glass widget."
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:431
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:458
 msgid "Paste style"
 msgstr "Stijl plakken"
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:460
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:577
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:650
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:487
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:604
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:677
 msgid "These settings only apply to the Glass style."
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:472
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:499
 msgid "Material Presets:"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:473
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:500
 msgctxt "glass preset"
 msgid "macOS"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:473
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:500
 msgctxt "glass preset"
 msgid "Clear"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:474
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:501
 msgctxt "glass preset"
 msgid "Regular"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:474
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:501
 msgctxt "glass preset"
 msgid "Classic"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:475
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:502
 msgctxt "glass preset"
 msgid "Tinted"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:475
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:502
 msgctxt "glass preset"
 msgid "Frosted"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:476
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:503
 msgctxt "glass preset"
 msgid "Custom"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:488
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:515
 msgid "Glass tint:"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:491
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:509
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:525
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:533
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:611
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:619
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:628
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:518
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:536
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:552
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:560
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:638
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:646
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:655
 #, javascript-format
 msgctxt "percentage"
 msgid "%1%"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:507
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:534
 msgid "Refraction strength:"
 msgstr "Weerspiegelingssterkte:"
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:515
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:542
 msgid "Refraction index:"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:523
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:550
 msgid "Color fringing:"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:531
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:558
 msgid "Vibrancy:"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:540
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:567
 msgid "Reset glass settings"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:562
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:589
 msgid "The macOS preset comes closest to the macOS 27 widgets."
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:588
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:615
 msgid "Edge thickness:"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:595
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:622
 msgid "Highlight"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:602
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:629
 msgid "Highlight style:"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:603
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:630
 msgctxt "glass edge highlight"
 msgid "Light from above"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:604
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:631
 msgctxt "glass edge highlight"
 msgid "Follows the cursor"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:609
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:636
 msgid "Highlight strength:"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:617
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:644
 msgid "Highlight width:"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:626
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:653
 msgid "Edge depth:"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:633
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:660
 msgid "Reset edge settings"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:661
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:688
 msgid "Blur radius:"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:668
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:695
 msgid "Preview:"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:669
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:696
 msgid "Show only the blur"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:674
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:701
 msgid "Blur quality:"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:675
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:702
 msgid "Performance (Dual Kawase)"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:675
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:702
 msgid "Quality (Gaussian)"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:683
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:710
 msgid "Smoother blur, but uses more GPU."
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:688
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:715
 msgid "Animated wallpapers:"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:689
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:716
 msgid "Update the glass every frame"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:697
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:724
 msgid ""
 "Runs at about 60 FPS and can noticeably increase CPU/GPU usage. Only needed "
 "for video or animated wallpapers."
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:698
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:725
 msgid ""
 "Only needed for video or animated wallpapers. Static wallpapers and "
 "slideshows update automatically."
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:703
+#: packages/calendar/contents/ui/config/GlassAppearancePage.qml:730
 msgid "Reset blur settings"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassPreview.qml:355
+#: packages/calendar/contents/ui/config/GlassPreview.qml:509
+msgid "Out of focus"
+msgstr ""
+
+#: packages/calendar/contents/ui/config/GlassPreview.qml:512
+msgid "Show how the widget looks while a window has focus"
+msgstr ""
+
+#: packages/calendar/contents/ui/config/GlassPreview.qml:546
 msgctxt "preview shape"
 msgid "Rectangle"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassPreview.qml:356
+#: packages/calendar/contents/ui/config/GlassPreview.qml:547
 msgctxt "preview shape"
 msgid "Square"
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassPreview.qml:405
+#: packages/calendar/contents/ui/config/GlassPreview.qml:596
 msgid ""
 "Actual size, on your wallpaper where the widget is. Drag to move the glass. "
 "Changes show before you apply them."
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassPreview.qml:406
+#: packages/calendar/contents/ui/config/GlassPreview.qml:597
 msgid ""
 "Drag the glass to move it. The preview follows your changes before you apply "
 "them."
 msgstr ""
 
-#: packages/calendar/contents/ui/config/GlassPreview.qml:411
+#: packages/calendar/contents/ui/config/GlassPreview.qml:602
 msgid "Reset the glass position"
 msgstr ""
 
@@ -518,102 +535,102 @@ msgstr ""
 msgid "Manage Calendars…"
 msgstr ""
 
-#: packages/calendar/contents/ui/main.qml:353
-#: packages/calendar/contents/ui/main.qml:483
+#: packages/calendar/contents/ui/main.qml:354
+#: packages/calendar/contents/ui/main.qml:484
 msgid "All day"
 msgstr "Gehele dag"
 
-#: packages/calendar/contents/ui/main.qml:360
-#: packages/calendar/contents/ui/main.qml:363
+#: packages/calendar/contents/ui/main.qml:361
+#: packages/calendar/contents/ui/main.qml:364
 msgctxt "time range, from start to end"
 msgid "%1 – %2"
 msgstr ""
 
-#: packages/calendar/contents/ui/main.qml:370
+#: packages/calendar/contents/ui/main.qml:371
 msgid "Meeting on %1"
 msgstr ""
 
-#: packages/calendar/contents/ui/main.qml:370
+#: packages/calendar/contents/ui/main.qml:371
 msgid "Meeting"
 msgstr ""
 
-#: packages/calendar/contents/ui/main.qml:371
+#: packages/calendar/contents/ui/main.qml:372
 msgid "Birthday"
 msgstr ""
 
-#: packages/calendar/contents/ui/main.qml:372
+#: packages/calendar/contents/ui/main.qml:373
 msgid "Anniversary"
 msgstr ""
 
-#: packages/calendar/contents/ui/main.qml:373
+#: packages/calendar/contents/ui/main.qml:374
 msgid "Holiday"
 msgstr ""
 
-#: packages/calendar/contents/ui/main.qml:374
+#: packages/calendar/contents/ui/main.qml:375
 msgid "Task"
 msgstr ""
 
-#: packages/calendar/contents/ui/main.qml:375
+#: packages/calendar/contents/ui/main.qml:376
 msgid "Journal entry"
 msgstr ""
 
-#: packages/calendar/contents/ui/main.qml:381
+#: packages/calendar/contents/ui/main.qml:382
 msgid "Details need Python 3, which isn't installed."
 msgstr ""
 
-#: packages/calendar/contents/ui/main.qml:382
+#: packages/calendar/contents/ui/main.qml:383
 msgid "Details need Akonadi's SQLite database, and yours uses another one."
 msgstr ""
 
-#: packages/calendar/contents/ui/main.qml:383
+#: packages/calendar/contents/ui/main.qml:384
 msgid "Akonadi's database wasn't found."
 msgstr ""
 
-#: packages/calendar/contents/ui/main.qml:385
+#: packages/calendar/contents/ui/main.qml:386
 msgid "Couldn't read the calendar database."
 msgstr ""
 
-#: packages/calendar/contents/ui/main.qml:507
+#: packages/calendar/contents/ui/main.qml:508
 msgid "Events today"
 msgstr "Afspraken van vandaag"
 
-#: packages/calendar/contents/ui/main.qml:515
+#: packages/calendar/contents/ui/main.qml:516
 msgid "Upcoming"
 msgstr "Eerstvolgende"
 
-#: packages/calendar/contents/ui/main.qml:608
+#: packages/calendar/contents/ui/main.qml:612
 msgid "No upcoming events"
 msgstr "Er zijn voorlopig geen afspraken"
 
-#: packages/calendar/contents/ui/main.qml:725
+#: packages/calendar/contents/ui/main.qml:730
 msgctxt "calendar name and account"
 msgid "%1 · %2"
 msgstr ""
 
-#: packages/calendar/contents/ui/main.qml:822
+#: packages/calendar/contents/ui/main.qml:827
 msgid "Join %1"
 msgstr ""
 
-#: packages/calendar/contents/ui/main.qml:822
+#: packages/calendar/contents/ui/main.qml:827
 msgid "Join meeting"
 msgstr ""
 
-#: packages/calendar/contents/ui/main.qml:870
+#: packages/calendar/contents/ui/main.qml:875
 msgid "%1 participant"
 msgid_plural "%1 participants"
 msgstr[0] ""
 msgstr[1] ""
 
-#: packages/calendar/contents/ui/main.qml:879
+#: packages/calendar/contents/ui/main.qml:884
 msgid "Organized by %1"
 msgstr ""
 
-#: packages/calendar/contents/ui/main.qml:892
+#: packages/calendar/contents/ui/main.qml:897
 msgctxt "a participant's name, and that it is you"
 msgid "%1 (you)"
 msgstr ""
 
-#: packages/calendar/contents/ui/main.qml:903
+#: packages/calendar/contents/ui/main.qml:908
 msgid "and %1 more"
 msgid_plural "and %1 more"
 msgstr[0] ""
