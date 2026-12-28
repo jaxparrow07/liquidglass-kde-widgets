@@ -62,20 +62,19 @@ KCMUtils.SimpleKCM {
     property alias cfg_realtimeRefraction: realtimeCheck.checked
 
     // Per-widget defaults, injected by the config dialog. The fallbacks
-    // match the most common main.xml values. They make up the Regular preset
-    // and are used by the Reset buttons.
-    property int cfg_tintAlphaPctDefault: 15
+    // match the main.xml values (the macOS preset). The blur Reset button uses them.
+    property int cfg_tintAlphaPctDefault: 10
     property int cfg_refractThicknessDefault: 29
     property int cfg_refractIORx100Default: 205
     property int cfg_refractScaleDefault: 130
-    property int cfg_chromaStrengthPctDefault: 29
+    property int cfg_chromaStrengthPctDefault: 55
     property int cfg_specStrengthPctDefault: 65
     property int cfg_rimDepthPctDefault: 50
-    property int cfg_vibrancyPctDefault: 25
+    property int cfg_vibrancyPctDefault: 35
     property int cfg_highlightStyleDefault: 0
     property int cfg_highlightWidthPctDefault: 100
     property int cfg_blurAlgorithmDefault: 0
-    property int cfg_blurRadiusPxDefault: 12
+    property int cfg_blurRadiusPxDefault: 6
     property bool cfg_realtimeRefractionDefault: false
     property bool cfg_autoStyleDefault: true
     property bool cfg_dimInactiveDefault: true
@@ -143,8 +142,9 @@ KCMUtils.SimpleKCM {
     // ── Material presets ──────────────────────────────────────────────────
     // A preset is nothing but a set of slider values, and it isn't stored: the
     // combo shows whichever preset the current values match, else "Custom".
-    // So it can't disagree with a hand-tuned or pasted style. "Regular" is the
-    // widget's own defaults (music blurs more, the glass-text clock less).
+    // So it can't disagree with a hand-tuned or pasted style. The macOS
+    // preset is the default: every main.xml has its values, so change both
+    // together. Regular differs in two widgets (regularOverrides).
     // Order matches the combo.
     readonly property var _presets: [
         // Tuned by eye against the macOS 27 widgets: less tint, more colour
@@ -155,12 +155,10 @@ KCMUtils.SimpleKCM {
         { tint: 25, thickness: 29, scale: 130, ior: 205, chroma: 29,
           spec: 65, rim: 50, vibrancy: 25, blur: 2,
           light: 0, width: 100 },
-        { tint: cfg_tintAlphaPctDefault, thickness: cfg_refractThicknessDefault,
-          scale: cfg_refractScaleDefault, ior: cfg_refractIORx100Default,
-          chroma: cfg_chromaStrengthPctDefault, spec: cfg_specStrengthPctDefault,
-          rim: cfg_rimDepthPctDefault, vibrancy: cfg_vibrancyPctDefault,
-          blur: cfg_blurRadiusPxDefault, light: cfg_highlightStyleDefault,
-          width: cfg_highlightWidthPctDefault },
+        // The default before macOS: Clear with a soft blur.
+        Object.assign({ tint: 15, thickness: 29, scale: 130, ior: 205, chroma: 29,
+          spec: 65, rim: 50, vibrancy: 25, blur: 12,
+          light: 0, width: 100 }, regularOverrides),
         // The look before macOS 27: an edge that mirrors the middle of the
         // glass, plain colours and a highlight that follows the cursor.
         { tint: 15, thickness: 29, scale: 300, ior: 205, chroma: 29,
@@ -173,7 +171,12 @@ KCMUtils.SimpleKCM {
           spec: 70, rim: 60, vibrancy: 55, blur: 32,
           light: 0, width: 100 }
     ]
-    readonly property int _regularPreset: 2
+    // What the Reset buttons go back to.
+    readonly property int _defaultPreset: 0
+    // Music's Regular blurs more, under the lyrics; the glass-text clock's not at
+    // all, with a thinner edge, to suit its strokes.
+    readonly property var regularOverrides: previewText ? { thickness: 20, blur: 0 }
+        : _widgetName() === "music" ? { blur: 30 } : ({})
 
     readonly property var _presetFields: ({
         tint: tintField, thickness: thicknessField, scale: scaleField,
@@ -565,7 +568,7 @@ KCMUtils.SimpleKCM {
                 QQC2.Button {
                     icon.name: "edit-reset"
                     text: i18n("Reset glass settings")
-                    onClicked: root._applyPreset(root._regularPreset)
+                    onClicked: root._applyPreset(root._defaultPreset)
                 }
             }
 
@@ -658,7 +661,7 @@ KCMUtils.SimpleKCM {
                 QQC2.Button {
                     icon.name: "edit-reset"
                     text: i18n("Reset edge settings")
-                    onClicked: root._applyPreset(root._regularPreset,
+                    onClicked: root._applyPreset(root._defaultPreset,
                                                  ["thickness", "light", "spec", "width", "rim"])
                 }
             }

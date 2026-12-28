@@ -76,8 +76,8 @@ The glass follows **macOS 27**: a thick slab with a rounded bevel, not a flat sh
   weaker outline and a stronger highlight). Don't pass per-appearance rim values from widgets.
 - **Presets** (Appearance → Glass → Material Presets), in this order: macOS, Clear, Regular, Classic,
   Tinted, Frosted, Custom. The order is deliberate, not alphabetical: macOS first, as the closest match
-  to Apple. Regular is the widget's own `main.xml` defaults: Clear's glass
-  with the widget's blur on top. Any other combination shows as Custom.
+  to Apple. It is the default: every `main.xml` holds its values. Regular, the default before it, is
+  Clear's glass with a blur on top (more in Music, none in the glass-text clock). Any other combination shows as Custom.
   A new glass setting must be added to the presets.
 - **Classic** (Appearance → Glass → Material Presets) is close to the look before macOS 27: an edge
   that mirrors the middle of the glass, and a highlight that follows the cursor. It is a preset of
@@ -86,7 +86,7 @@ The glass follows **macOS 27**: a thick slab with a rounded bevel, not a flat sh
   (Appearance → Edge). Design for the defaults.
 - **Closest to macOS 27:** the macOS preset (tint 10 %, refraction 130 %, index 2.05, colour fringing
   55 %, vibrancy 35 %, blur 6 px; the rest as Regular) is the nearest match to the macOS 27 widgets,
-  tuned by eye. It is the first preset and is not a default. Use it when comparing against
+  tuned by eye. It is the first preset and the default. Use it when comparing against
   Apple's screenshots.
 
 ## Color tokens
@@ -257,9 +257,9 @@ Text { font: type.body; opacity: type.tertiary }
   glass and solid.
   Clicking one opens a details sheet in place of the list (title, date, time range and the event's
   description); a tap anywhere on it closes it.
-- Glass defaults (calendar's `main.xml`, the **Regular** preset): corner radius 36, roundness
-  3.0, tint 15 %, edge thickness 29, refraction 130 %, index 2.05, colour fringing 29 %, edge
-  highlight 65 %, edge depth 50 %, vibrancy 25 %, blur radius 12. Keep these unless the macOS
+- Glass defaults (every `main.xml`, the **macOS** preset): corner radius 36, roundness
+  3.0, tint 10 %, edge thickness 29, refraction 130 %, index 2.05, colour fringing 55 %, edge
+  highlight 65 %, edge depth 50 %, vibrancy 35 %, blur radius 6. Keep these unless the macOS
   original clearly differs.
 - In panels, use a compact representation and cap the popup corner radius at 20. See
   [AGENTS.md](AGENTS.md#compact-panel-representation).
