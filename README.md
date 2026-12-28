@@ -6,7 +6,7 @@
 
 # Liquid Glass — macOS Widgets for KDE
 
-<i>v1.4</i><br>
+<i>v2.0</i><br>
 macOS&nbsp;Tahoe / iOS-style liquid-glass widgets for KDE Plasma 6.<br><br>
 
 <a href="https://github.com/jaxparrow07/liquidglass-kde-widgets/releases/latest">
@@ -123,11 +123,13 @@ Available package names:
 | `calendar` | Calendar |
 | `clock-analog` / `clock-analog-2` / `clock-analog-3` | Analog clocks I / II / III |
 | `clock-digital` | Digital clock |
+| `clock-glass-text` | Glass-text clock (the digits are the glass) |
 | `date` | Date |
 | `events` | Events (upcoming events by day) |
 | `up-next` | Up Next (today, the coming days, or an hour timeline) |
 | `city-1` / `city-2` / `city-3` / `city-digital` | World / City clocks |
 | `music` | Music player |
+| `photos` | Photos |
 | `weather` | Weather |
 | `weather-panel` | Weather (panel) |
 | `timer` | Timer |
