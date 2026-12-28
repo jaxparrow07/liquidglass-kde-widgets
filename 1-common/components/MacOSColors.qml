@@ -16,10 +16,20 @@ QtObject {
     // autoStyle overrides styleMode: Solid while the desktop has
     // focus, Glass while a window does (macOS Tahoe).
     property bool autoStyle: false
+    // dimInactive: while a window has focus the content dims and decorative
+    // motion stops (macOS's out-of-focus widgets). Independent of the style:
+    // it works over Glass or Solid, and with autoStyle on or off.
+    property bool dimInactive: false
+    // The settings preview fakes the focus: true = the desktop has it, false =
+    // a window does. null (the widget) = follow the real desktop.
+    property var focusOverride: null
     // Not in panels: there is no desktop behind the widget to follow.
-    readonly property bool _auto: autoStyle
-        && Plasmoid.formFactor !== PlasmaCore.Types.Horizontal
-        && Plasmoid.formFactor !== PlasmaCore.Types.Vertical
+    readonly property bool _panel: Plasmoid.formFactor === PlasmaCore.Types.Horizontal
+        || Plasmoid.formFactor === PlasmaCore.Types.Vertical
+    readonly property bool _auto: autoStyle && !_panel
+    // Whether the real focus is watched at all: for the style switch or the
+    // dimming, and not when the preview fakes it.
+    readonly property bool _watchFocus: (autoStyle || dimInactive) && !_panel && focusOverride === null
 
     readonly property bool useSystem: appearance === 2
     readonly property bool systemIsDark: {
@@ -32,7 +42,7 @@ QtObject {
     // differ for the moment a StyleFade (if the widget has one) needs to
     // snapshot the old style before the switch. isGlass must not be bound to
     // wantGlass: the binding would switch the style before the snapshot.
-    readonly property bool wantGlass: _auto ? !desktopFocused : styleMode === 0
+    readonly property bool wantGlass: _auto ? !focusedDesktop : styleMode === 0
     property bool isGlass: false
     Component.onCompleted: isGlass = wantGlass
     readonly property bool isSolid: !isGlass
@@ -46,11 +56,25 @@ QtObject {
     // popups, the launcher and context menus take focus from both, so they
     // leave it as it was instead of flipping the style.
     property bool desktopFocused: true
+    readonly property bool focusedDesktop: focusOverride !== null ? focusOverride : desktopFocused
+
+    // ── Out of focus (dimInactive) ────────────────────────────────────
+    // `contentOpacity` is one factor for everything drawn on the material, so
+    // the hierarchy and the ratios between elements survive: a 0.85 text and a
+    // 0.20 detail become 0.51 and 0.12. Widgets put their content in a DimLayer
+    // (which applies it) instead of scaling each opacity by hand.
+    readonly property real inactiveContentOpacity: 0.6
+    readonly property bool inactive: dimInactive && !_panel && !focusedDesktop
+    readonly property real contentOpacity: inactive ? inactiveContentOpacity : 1.0
+    // Decorative motion (second hands, the moving tick, the spectrum, scrolling
+    // titles) and hover highlights stop while out of focus. Information keeps
+    // updating: the time, a countdown, a progress bar.
+    readonly property bool showMotion: !inactive
 
     // The desktop window behind the widget. The wallpaper item is used to
     // reach it, since a QtObject has no window of its own.
     readonly property bool _desktopActive: {
-        if (!_auto || !Plasmoid.containment) return false
+        if (!_watchFocus || !Plasmoid.containment) return false
         const w = Plasmoid.containment.wallpaperGraphicsObject
         return w instanceof Item && w.Window.active
     }
@@ -70,9 +94,9 @@ QtObject {
     }
 
     // Not filtered by screen: focus is global. The model only exists while
-    // autoStyle is on, so other widgets pay nothing for it.
+    // autoStyle or dimInactive is on, so other widgets pay nothing for it.
     readonly property Loader _windows: Loader {
-        active: macColors._auto
+        active: macColors._watchFocus
         sourceComponent: TaskManager.TasksModel {
             id: tasks
             readonly property TaskManager.VirtualDesktopInfo _desktops: TaskManager.VirtualDesktopInfo {}
@@ -125,7 +149,13 @@ QtObject {
     readonly property real  glassFallbackOpacity: glassIsLight ? 0.72 : 0.55
 
     // Solid mode palette — opaque fill plus contrasting foreground.
-    readonly property color solidBackground: isLight ? "#ffffff" : "#1A1B1E"
+    // Solid dark is a vertical gradient, sampled from macOS: lighter at the top,
+    // nearly black at the bottom. Light is flat white (no bottom colour).
+    readonly property color solidBackground: isLight ? "#ffffff" : "#1E1F1F"
+    readonly property color solidBackgroundBottom: isLight ? "transparent" : "#0D0D0C"
+    // The same dark fill for cards that stay dark in light mode too.
+    readonly property color opaqueDarkTop: "#1E1F1F"
+    readonly property color opaqueDarkBottom: "#0D0D0C"
     readonly property color solidForeground: isLight ? "#1A1B1E" : "#ffffff"
 
     // Tuned reds for the today badge in Solid mode (Glass keeps it white).
@@ -157,9 +187,24 @@ QtObject {
     readonly property color photosIconTileBottom: isGlass ? Qt.rgba(1, 1, 1, 0.10) : "#1e1e1e"
     readonly property color photosIconTileBorder: isGlass ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(1, 1, 1, 0.12)
     readonly property real photosPlaceholderOpacity: isGlass ? 0.4 : 0.58
+    // "Click again to open" hint over the blurred photo. It sits on the
+    // photo, not the glass, so it is light on a slightly darkened image in
+    // every style: the icon in white, the note in the dark-mode secondary
+    // label color.
+    // Darker and less colorful than the photo under it, so the note reads.
+    readonly property real photosHintDim: -0.28
+    readonly property real photosHintDesaturate: -0.35
+    readonly property color photosHintIcon: "#ffffff"
+    readonly property real photosHintIconOpacity: 0.9
+    readonly property color photosHintText: "#ebebf5"
+    readonly property real photosHintTextOpacity: 0.7
 
     // Today/highlight accent: white on dark glass, red otherwise.
     readonly property color todayAccent: isGlass ? (glassIsLight ? accentRed : "#ffffff") : accentRed
+
+    // The date widget's weekday: the today accent, but in solid dark Apple's
+    // red is a muted one (sampled from its widget).
+    readonly property color dateWeekday: (isGlass || isLight) ? todayAccent : "#EB534E"
 
     // Badge punch-out: glass uses destination-out compositing, solid uses normal text.
     readonly property bool punchOutText: isGlass
@@ -171,6 +216,41 @@ QtObject {
     readonly property real  cardBackgroundOpacity: _cardLight ? 0.08 : 0.10
     readonly property real  cardHoverOpacity:      _cardLight ? 0.14 : 0.17
     readonly property real  cardPressOpacity:      _cardLight ? 0.20 : 0.22
+    // Event cards: the event's own colour, made this transparent, is the card.
+    readonly property real  eventCardTintOpacity:  _cardLight ? 0.12 : 0.16
+    readonly property real  eventCardHoverOpacity: _cardLight ? 0.18 : 0.23
+    readonly property real  eventCardPressOpacity: _cardLight ? 0.24 : 0.30
+
+    // Events and Up Next widgets. Solid draws an event in its calendar's colour;
+    // glass, like Apple's, is monochrome, so everything takes the foreground.
+    // The calendar's colour is moved towards legible first: a pale one is
+    // darkened on white, a very dark one lightened on black.
+    function eventInk(c) {
+        if (isGlass) return Qt.alpha(foreground, 0.85)
+        const k = Qt.color(c)
+        const lum = 0.299 * k.r + 0.587 * k.g + 0.114 * k.b
+        if (isLight) return lum > 0.45 ? Qt.darker(k, 1 + (lum - 0.45) * 2.2) : k
+        return lum < 0.35 ? Qt.lighter(k, 1 + (0.35 - lum) * 2) : k
+    }
+    // The round icon of an all-day event, and the glyph on it.
+    function eventIcon(c) { return isGlass ? eventInk(c) : Qt.color(c) }
+    readonly property color eventIconGlyph: glassIsLight ? "#ffffff" : opaqueDarkTop
+    // The wash behind an event: a list row, and a block on the hour timeline
+    // (stronger, as the hour lines run behind it). Opacities of eventWash(c).
+    function eventWash(c) { return isGlass ? cardBackground : Qt.color(c) }
+    readonly property real eventRowOpacity:   isGlass ? 0.12 : (isLight ? 0.14 : 0.10)
+    readonly property real eventRowHoverOpacity: isGlass ? 0.18 : (isLight ? 0.20 : 0.16)
+    readonly property real eventBlockOpacity: isGlass ? 0.20 : (isLight ? 0.22 : 0.24)
+    // The diagonal stripes of an invitation not answered yet, over the wash.
+    readonly property real eventStripeOpacity: isGlass ? 0.08 : 0.07
+    // The hour lines of the timeline, on the foreground colour.
+    readonly property real hourLineOpacity: 0.11
+
+    // Clock faces: the numerals and digits are slightly see-through on glass,
+    // the hands a little less, and the city code and offset more so.
+    readonly property real clockNumeralOpacity:    isGlass ? 0.85 : 1.0
+    readonly property real clockHandOpacity:       isGlass ? 0.92 : 1.0
+    readonly property real clockAnnotationOpacity: (isGlass ? 0.55 : 1.0) * 0.55
 
     // Timer action colors — solid-filled in glass, tinted in solid.
     readonly property color countdownText:  isGlass ? (glassIsLight ? "#FF8B00" : "#ffffff") : "#FF8B00"
@@ -195,8 +275,8 @@ QtObject {
         if (cat === "storm")       return "#3A3A4A"
         if (cat === "snow")        return "#B0C4DE"
         if (cat === "fog")         return "#9CA3AF"
-        if (cat === "nightclear")  return "#1A1A3E"
-        if (cat === "nightcloudy") return "#2C3040"
+        if (cat === "nightclear")  return "#080C2B"
+        if (cat === "nightcloudy") return "#171C2B"
         return "#5188BD"
     }
 
@@ -209,9 +289,20 @@ QtObject {
         if (cat === "storm")       return "#1A1A2E"
         if (cat === "snow")        return "#708090"
         if (cat === "fog")         return "#6B7280"
-        if (cat === "nightclear")  return "#0D0D2B"
-        if (cat === "nightcloudy") return "#1A1E2A"
+        if (cat === "nightclear")  return "#1C2C72"
+        if (cat === "nightcloudy") return "#2E394F"
         return "#194E84"
+    }
+
+    // A lighter variant of the night sky glowing up from the bottom centre,
+    // so the dark backgrounds aren't flat. The alpha is the glow's strength;
+    // daytime skies have none.
+    readonly property color weatherHalo: {
+        if (isGlass) return "transparent"
+        var cat = weatherGradientCategory
+        if (cat === "nightclear")  return Qt.rgba(0.29, 0.40, 0.84, 0.60)
+        if (cat === "nightcloudy") return Qt.rgba(0.40, 0.46, 0.60, 0.55)
+        return "transparent"
     }
 
     // Music widget — secondary text (artist name, time labels)

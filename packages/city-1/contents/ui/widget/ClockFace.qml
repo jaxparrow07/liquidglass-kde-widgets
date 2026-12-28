@@ -1,4 +1,5 @@
 import QtQuick
+import "../components"
 
 // City I clock face — the analog dial extracted from clock-analog's main.qml,
 // parameterized so it can render at any size and in two ring styles:
@@ -120,6 +121,8 @@ Item {
     // --- Hour numbers ---
     // Perimeter mode: dist 0.72r (original). Numerals-only: pushed near the
     // disc edge (where perimeter ticks would have been) at 0.80r.
+    ClockType { id: faceType; family: face.fontFamily; radius: face.r }
+
     Repeater {
         model: 12
         delegate: Text {
@@ -130,9 +133,7 @@ Item {
             x: face.cx + Math.sin(angle) * dist - width  / 2
             y: face.cy - Math.cos(angle) * dist - height / 2
             text: num.toString()
-            font.family: face.fontFamily
-            font.pixelSize: Math.max(8, face.r * 0.17)
-            font.weight: Font.Medium
+            font: faceType.numeral
             color: face.markColor
             opacity: face.numeralOpacity
         }

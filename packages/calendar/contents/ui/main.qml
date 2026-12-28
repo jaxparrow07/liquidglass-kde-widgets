@@ -5,6 +5,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.workspace.calendar 2.0 as PlasmaCalendar
 import org.kde.plasma.plasma5support as P5Support
 import "components"
+import "components/eventInfo.js" as EventInfo
 import "widget"
 
 PlasmoidItem {
@@ -22,6 +23,86 @@ PlasmoidItem {
         connectedSources: []
         onNewData: (source, data) => disconnectSource(source)
         function run(cmd) { connectSource(cmd) }
+    }
+
+    // ── Optional details (participants, location, account) ────────────────
+    // Plasma's calendar API doesn't pass these on, so when the user turns it
+    // on, a small Python script (1-common/helpers/akonadi_events.py) reads
+    // them from Akonadi's database. Its events are matched to the ones the
+    // plugin gives us by title and time; nothing changes when it is off.
+    readonly property bool useHelper: plasmoid.configuration.useAkonadiHelper
+    // "" when it works (or is off); else why not: "python", "unsupported-backend",
+    // "no-database" or "failed".
+    property string helperError: ""
+    property var _helperByTitle: ({})
+    property int _helperRun: 0
+    readonly property string _helperPath:
+        Qt.resolvedUrl("../helpers/akonadi_events.py").toString().replace(/^file:\/\//, "")
+
+    P5Support.DataSource {
+        id: helperSource
+        engine: "executable"
+        connectedSources: []
+        onNewData: (source, data) => {
+            disconnectSource(source);
+            root._helperDone(data);
+        }
+    }
+
+    onUseHelperChanged: {
+        _refreshHelper();
+        _scheduleRebuildEvents();
+    }
+
+    function _refreshHelper() {
+        if (!useHelper) {
+            helperError = "";
+            _helperByTitle = ({});
+            return;
+        }
+        var from = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+        // The counter keeps each run a new command, so the engine runs it again.
+        helperSource.connectSource("python3 '" + _helperPath.replace(/'/g, "'\\''")
+            + "' --from " + from + " --to " + (from + 45 * 86400000) + " #" + (++_helperRun));
+    }
+
+    function _helperDone(data) {
+        var res = null;
+        try { res = JSON.parse(data["stdout"] || ""); } catch (e) { res = null; }
+        var byTitle = {};
+        if (!res) {
+            helperError = data["exit code"] === 127 ? "python" : "failed";
+        } else if (!res.ok) {
+            helperError = res.error;
+        } else {
+            helperError = "";
+            for (var i = 0; i < res.events.length; i++) {
+                var k = res.events[i].title.trim().toLowerCase();
+                (byTitle[k] = byTitle[k] || []).push(res.events[i]);
+            }
+        }
+        _helperByTitle = byTitle;
+        _doRebuildEventsModel();
+    }
+
+    // The helper's record for one of the plugin's events: the same title and
+    // the same start, or, for a repeating event, the same time of day.
+    function _matchDetails(ev) {
+        var list = _helperByTitle[(ev.title || "").trim().toLowerCase()];
+        if (!list) return null;
+        var t = ev.startDateTime.getTime();
+        var recurring = null;
+        for (var i = 0; i < list.length; i++) {
+            var r = list[i];
+            if (r.start === t) return r;
+            if (r.recurring && !recurring) {
+                var a = new Date(r.start), b = ev.startDateTime;
+                if (r.allDay ? ev.isAllDay
+                             : (a.getHours() === b.getHours() && a.getMinutes() === b.getMinutes()))
+                    recurring = r;
+            }
+        }
+        return recurring;
     }
 
     PlasmaCore.Action {
@@ -49,6 +130,7 @@ PlasmoidItem {
         id: colors
         styleMode: plasmoid.configuration.styleMode
         autoStyle: plasmoid.configuration.autoStyle
+        dimInactive: plasmoid.configuration.dimInactive
         appearance: plasmoid.configuration.appearance
     }
 
@@ -78,6 +160,14 @@ PlasmoidItem {
 
     // Precomputed day-of-month per grid slot [0..41]; 0 means empty.
     property var monthDays: []
+    // Week rows the shown month really uses (4 to 6); the layout is sized to
+    // these, so a short month keeps the same border as a long one.
+    readonly property int weekRows: {
+        let last = 0
+        for (let i = 0; i < monthDays.length; i++)
+            if (monthDays[i] > 0) last = i
+        return Math.floor(last / 7) + 1
+    }
     function rebuildMonthDays() {
         const firstOfMonth = new Date(viewYear, viewMonth, 1);
         let offset = firstOfMonth.getDay() - firstDow;
@@ -139,13 +229,15 @@ PlasmoidItem {
         midnightTimer.start();
     }
 
-    // --- Event lookahead preset ---
-    readonly property var _lookaheadPresets: [7, 14, 30, 60]
-    readonly property int effectiveLookahead: {
+    // --- How far the event list reaches ---
+    // 0 = this week, 1 = 2 weeks, 2 = the current month. The entry used to be
+    // 7 / 14 / 30 / 60 days at the same indexes, so a saved choice keeps its
+    // meaning; anything else (the old 60 days) is the month.
+    readonly property int eventRange: {
         var idx = plasmoid.configuration.eventLookaheadDays;
-        return (idx >= 0 && idx < _lookaheadPresets.length) ? _lookaheadPresets[idx] : 30;
+        return (idx >= 0 && idx <= 2) ? idx : 2;
     }
-    onEffectiveLookaheadChanged: _scheduleRebuildEvents()
+    onEventRangeChanged: _scheduleRebuildEvents()
 
     // --- Plasma Calendar backends ---
     PlasmaCalendar.EventPluginsManager {
@@ -170,7 +262,7 @@ PlasmoidItem {
         }
     }
 
-    // Next-month backend for lookahead spanning the month boundary
+    // Next-month backend, for a week that runs over the month boundary
     PlasmaCalendar.Calendar {
         id: nextMonthBackend
         days: 7
@@ -184,25 +276,9 @@ PlasmoidItem {
         }
     }
 
-    // Third backend: covers the month after next (for 60-day lookahead starting late in a month)
-    PlasmaCalendar.Calendar {
-        id: thirdMonthBackend
-        days: 7
-        weeks: 6
-        firstDayOfWeek: root.firstDow
-        today: root.today
-        Component.onCompleted: {
-            daysModel.setPluginsManager(eventPluginsManager);
-            var d = new Date(root.viewYear, root.viewMonth + 2, 1);
-            goToYearAndMonth(d.getFullYear(), d.getMonth() + 1);
-        }
-    }
-
     function _syncCalendarBackends() {
         var d1 = new Date(viewYear, viewMonth + 1, 1);
         nextMonthBackend.goToYearAndMonth(d1.getFullYear(), d1.getMonth() + 1);
-        var d2 = new Date(viewYear, viewMonth + 2, 1);
-        thirdMonthBackend.goToYearAndMonth(d2.getFullYear(), d2.getMonth() + 1);
     }
 
     // Pick the right DaysModel for a given date
@@ -212,7 +288,7 @@ PlasmoidItem {
         if (y === viewYear && m === viewMonth) return calendarBackend.daysModel;
         var nextD = new Date(viewYear, viewMonth + 1, 1);
         if (y === nextD.getFullYear() && m === nextD.getMonth()) return nextMonthBackend.daysModel;
-        return thirdMonthBackend.daysModel;
+        return null;
     }
 
     Connections {
@@ -223,17 +299,16 @@ PlasmoidItem {
         target: nextMonthBackend.daysModel
         function onAgendaUpdated() { root._scheduleRebuildEvents(); }
     }
-    Connections {
-        target: thirdMonthBackend.daysModel
-        function onAgendaUpdated() { root._scheduleRebuildEvents(); }
-    }
 
     // Debounce rapid re-build signals
     Timer {
         id: rebuildDebounce
         interval: 80
         repeat: false
-        onTriggered: root._doRebuildEventsModel()
+        onTriggered: {
+            root._doRebuildEventsModel();
+            root._refreshHelper();
+        }
     }
     function _scheduleRebuildEvents() {
         rebuildDebounce.restart();
@@ -260,9 +335,9 @@ PlasmoidItem {
         return tc ? tc : "#0a84ff";
     }
 
-    function _formatTime(ev) {
-        if (ev.isAllDay) return i18n("All day");
-        return Qt.formatDateTime(ev.startDateTime, "h:mm AP");
+    // A time as the card draws it: "4:30" and a small "PM" after it.
+    function _clock(dt) {
+        return { time: Qt.formatDateTime(dt, "h:mm"), suffix: Qt.formatDateTime(dt, "AP") };
     }
 
     function _formatWeekDate(d) {
@@ -293,7 +368,15 @@ PlasmoidItem {
         }
         var weekEnd = new Date(todayStart.getTime() + daysUntilNextWeek * 86400000);
 
-        var lookaheadEnd = new Date(todayStart.getTime() + effectiveLookahead * 86400000);
+        // The list's end. "This week" stops at the week's end; "2 weeks" at 14
+        // days. Upcoming (past this week) never goes beyond this month, so the
+        // month caps the other two; only the rest of this week may run into
+        // the next month (late in the month, the week can).
+        var monthEnd = new Date(todayStart.getFullYear(), todayStart.getMonth() + 1, 1);
+        var rangeEnd = eventRange === 0 ? weekEnd
+            : eventRange === 1 ? new Date(todayStart.getTime() + 14 * 86400000)
+            : monthEnd;
+        var lookaheadEnd = new Date(Math.max(weekEnd.getTime(), Math.min(rangeEnd.getTime(), monthEnd.getTime())));
 
         var todayEvents = [];
         var weekEvents = [];
@@ -302,6 +385,7 @@ PlasmoidItem {
 
         for (var d = new Date(todayStart); d < lookaheadEnd; d = new Date(d.getTime() + 86400000)) {
             var dm = _daysModelForDate(d);
+            if (!dm) continue;
             var rawEvents = dm.eventsForDate(d);
             if (!rawEvents || rawEvents.length === 0) continue;
 
@@ -322,19 +406,49 @@ PlasmoidItem {
                 if (seen[key]) continue;
                 seen[key] = true;
 
+                var det = _matchDetails(ev);
+                // The link may be a field of its own (Google's Meet link), not in the text.
+                var meeting = EventInfo.findMeeting((det ? det.meetingUrl + "\n" + det.location + "\n" : "") + ev.description);
+                // http(s) only: the link comes from whoever sent the invitation.
+                if (!meeting && det && /^https?:\/\//i.test(det.meetingUrl))
+                    meeting = { id: "link", name: "", url: det.meetingUrl };
                 var entry = {
                     isHeader: false,
                     title: ev.title,
                     pillColor: _pillColorFor(ev),
                     isAllDay: ev.isAllDay,
-                    timeLabel: ""
+                    timeLabel: "",
+                    timeSuffix: "",
+                    endLabel: "",
+                    endSuffix: "",
+                    startMs: ev.startDateTime.getTime(),
+                    endMs: ev.endDateTime ? ev.endDateTime.getTime() : ev.startDateTime.getTime(),
+                    description: ev.description || "",
+                    kind: EventInfo.kind({ title: ev.title, description: ev.description, eventType: ev.eventType, meeting: meeting }),
+                    meetingName: meeting ? meeting.name : "",
+                    meetingUrl: meeting ? meeting.url : "",
+                    detailsJson: det ? JSON.stringify({ location: det.location, organizer: det.organizer,
+                                                        attendees: det.attendees, account: det.account,
+                                                        calendar: det.calendar }) : ""
                 };
 
                 var dTime = d.getTime();
                 var todayTime = todayStart.getTime();
 
                 if (dTime === todayTime) {
-                    entry.timeLabel = _formatTime(ev);
+                    if (ev.isAllDay) {
+                        entry.timeLabel = i18n("All day");
+                    } else {
+                        var st = _clock(ev.startDateTime);
+                        entry.timeLabel = st.time;
+                        entry.timeSuffix = st.suffix;
+                        // The end under the start, when the event has one.
+                        if (ev.endDateTime && ev.endDateTime.getTime() > ev.startDateTime.getTime()) {
+                            var en = _clock(ev.endDateTime);
+                            entry.endLabel = en.time;
+                            entry.endSuffix = en.suffix;
+                        }
+                    }
                     todayEvents.push(entry);
                 } else if (d < weekEnd) {
                     entry.timeLabel = _formatWeekDate(d);
@@ -347,15 +461,15 @@ PlasmoidItem {
         }
 
         if (todayEvents.length > 0) {
-            eventsModel.append({ isHeader: true, title: i18n("Events today"), pillColor: "", timeLabel: "", isAllDay: false });
+            eventsModel.append({ isHeader: true, title: i18n("Events today"), pillColor: "", timeLabel: "", timeSuffix: "", endLabel: "", endSuffix: "", startMs: 0, endMs: 0, description: "", kind: "", meetingName: "", meetingUrl: "", detailsJson: "", isAllDay: false });
             for (var ti = 0; ti < todayEvents.length; ti++) eventsModel.append(todayEvents[ti]);
         }
         if (weekEvents.length > 0) {
-            eventsModel.append({ isHeader: true, title: i18n("This week"), pillColor: "", timeLabel: "", isAllDay: false });
+            eventsModel.append({ isHeader: true, title: i18n("This week"), pillColor: "", timeLabel: "", timeSuffix: "", endLabel: "", endSuffix: "", startMs: 0, endMs: 0, description: "", kind: "", meetingName: "", meetingUrl: "", detailsJson: "", isAllDay: false });
             for (var wi = 0; wi < weekEvents.length; wi++) eventsModel.append(weekEvents[wi]);
         }
         if (upcomingEvents.length > 0) {
-            eventsModel.append({ isHeader: true, title: i18n("Upcoming"), pillColor: "", timeLabel: "", isAllDay: false });
+            eventsModel.append({ isHeader: true, title: i18n("Upcoming"), pillColor: "", timeLabel: "", timeSuffix: "", endLabel: "", endSuffix: "", startMs: 0, endMs: 0, description: "", kind: "", meetingName: "", meetingUrl: "", detailsJson: "", isAllDay: false });
             for (var ui = 0; ui < upcomingEvents.length; ui++) eventsModel.append(upcomingEvents[ui]);
         }
 
@@ -370,33 +484,32 @@ PlasmoidItem {
 
         readonly property bool isWide: full.width >= full.height * 2
 
-        // Type scale. Either everything grows with the widget (the original
-        // behaviour, kept as the default) or the sizes are pinned to what the
-        // user configured.
-        //
-        // Pinning is the point of the option: the event list is a ListView
-        // filling the left panel, so once its text stops growing with the
-        // widget, making the widget taller fits *more* cards instead of the
-        // same few, larger. The paddings below have to be pinned along with
-        // the text or they eat the space the extra cards would have used.
-        readonly property bool autoFont: plasmoid.configuration.autoFontSize
+        function showEvent(i) {
+            if (i < 0 || i >= eventsModel.count) return;
+            const e = eventsModel.get(i);
+            detailSheet.showEvent({
+                title: e.title, color: e.pillColor, allDay: e.isAllDay,
+                start: new Date(e.startMs), end: new Date(e.endMs),
+                description: e.description, kind: e.kind,
+                meetingName: e.meetingName, meetingUrl: e.meetingUrl,
+                details: e.detailsJson !== "" ? JSON.parse(e.detailsJson) : null
+            });
+        }
+        onIsWideChanged: detailSheet.close()
 
+        // Type scale: everything grows with the widget.
         // Grid, dialogs and tooltips.
-        readonly property real labelSize: autoFont
-            ? Math.max(10, Math.round(full.height * 0.058))
-            : plasmoid.configuration.gridFontSize
+        readonly property real labelSize: Math.max(10, Math.round(full.height * 0.062))
         // Event card text.
-        readonly property real eventSize: autoFont
-            ? Math.max(10, Math.round(full.height * 0.052))
-            : plasmoid.configuration.eventFontSize
-        // Section headers sit a touch above the card text. The 1.12 ratio
-        // reproduces the old 0.058/0.052 relationship, so auto mode renders
-        // as it always did.
+        readonly property real eventSize: Math.max(10, Math.round(full.height * 0.055))
+        // Section headers sit a touch above the card text.
         readonly property real eventHeaderSize: Math.round(full.eventSize * 1.12)
 
-        readonly property real wideGap: autoFont
-            ? Math.round(full.height * 0.04)
-            : Math.round(full.labelSize * 0.69)
+        readonly property real wideGap: Math.round(full.height * 0.04)
+
+        // Type scales: the grid's, and the event list's.
+        MacOSType { id: gridType;  family: sfRegular.name; base: full.labelSize }
+        MacOSType { id: eventType; family: sfRegular.name; base: full.eventSize }
 
         StyleFade { styleColors: colors; duration: plasmoid.configuration.styleFadeMs }
 
@@ -412,247 +525,304 @@ PlasmoidItem {
             tintAlpha: plasmoid.configuration.tintAlphaPct / 100
             chromaStrength: plasmoid.configuration.chromaStrengthPct / 100
             specStrength: plasmoid.configuration.specStrengthPct / 100
+            rimDepth: plasmoid.configuration.rimDepthPct / 100
+            vibrancy: plasmoid.configuration.vibrancyPct / 100
             blurRadius: plasmoid.configuration.blurRadiusPx
             blurAlgorithm: plasmoid.configuration.blurAlgorithm
             realtimeRefraction: plasmoid.configuration.realtimeRefraction
+            highlightStyle: plasmoid.configuration.highlightStyle
+            highlightWidth: plasmoid.configuration.highlightWidthPct / 100
             fallbackOpacity: colors.glassFallbackOpacity
             solidMode: colors.isSolid
             solidColor: colors.solidBackground
+            solidColorBottom: colors.solidBackgroundBottom
         }
 
-        // ── Left panel: Events (wide mode only) ───────────────────────────
-        Item {
-            id: leftPanel
-            visible: full.isWide
-            anchors {
-                top: parent.top
-                left: parent.left
-                bottom: parent.bottom
-                right: rightPanel.left
-                rightMargin: full.wideGap
-            }
-
-            readonly property real _cardSize: full.eventSize
-            readonly property real _margin: full.autoFont
-                ? Math.round(full.height * 0.09)
-                : Math.round(full.eventSize * 1.73)
-            readonly property real _cardSpacing: full.autoFont
-                ? Math.round(full.height * 0.025)
-                : Math.round(full.eventSize * 0.48)
-
-            // Empty state
-            Text {
-                anchors.centerIn: parent
-                visible: eventsModel.count === 0
-                text: i18n("No upcoming events")
-                color: colors.foreground
-                font.family: sfRegular.name
-                font.pixelSize: full.eventHeaderSize
-                font.weight: Font.Regular
-                opacity: 0.45
-                horizontalAlignment: Text.AlignHCenter
-            }
-
-            // Section headers + event cards
-            ListView {
-                id: eventsList
+        // Everything below is content: it dims while a window has focus (DimLayer).
+        DimLayer {
+            styleColors: colors
+            // ── Left panel: Events (wide mode only) ───────────────────────────
+            Item {
+                id: leftPanel
+                visible: full.isWide
                 anchors {
                     top: parent.top
                     left: parent.left
+                    bottom: parent.bottom
+                    right: rightPanel.left
+                    rightMargin: full.wideGap
+                }
+
+                readonly property real _cardSize: full.eventSize
+                readonly property real _margin: Math.round(full.height * 0.09)
+                readonly property real _cardSpacing: Math.round(full.height * 0.025)
+
+                // Empty state
+                Text {
+                    anchors.centerIn: parent
+                    visible: eventsModel.count === 0
+                    text: i18n("No upcoming events")
+                    color: colors.foreground
+                    font: eventType.section
+                    opacity: eventType.quaternary
+                    horizontalAlignment: Text.AlignHCenter
+                }
+
+                // Section headers + event cards
+                ListView {
+                    id: eventsList
+                    anchors {
+                        top: parent.top
+                        left: parent.left
+                        right: parent.right
+                        bottom: parent.bottom
+                        topMargin: leftPanel._margin
+                        leftMargin: leftPanel._margin
+                        rightMargin: leftPanel._margin
+                        bottomMargin: leftPanel._margin
+                    }
+                    visible: eventsModel.count > 0 && opacity > 0
+                    opacity: detailSheet.open ? 0 : 1
+                    Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                    model: eventsModel
+                    spacing: leftPanel._cardSpacing
+                    clip: true
+                    interactive: contentHeight > height
+
+                    delegate: Item {
+                        width: eventsList.width
+                        height: loader.height
+
+                        Loader {
+                            id: loader
+                            width: parent.width
+                            sourceComponent: model.isHeader ? sectionHeaderComponent : eventCardComponent
+                            onLoaded: {
+                                if (model.isHeader) {
+                                    item.headerTitle = model.title;
+                                    item.isFirstHeader = (index === 0);
+                                } else {
+                                    item.cardTitle = model.title;
+                                    item.cardTime = model.timeLabel;
+                                    item.cardTimeSuffix = model.timeSuffix;
+                                    item.cardEnd = model.endLabel;
+                                    item.cardIndex = index;
+                                    item.cardEndSuffix = model.endSuffix;
+                                    item.cardPill = model.pillColor;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Component {
+                    id: sectionHeaderComponent
+                    Text {
+                        property string headerTitle: ""
+                        property bool isFirstHeader: false
+
+                        text: headerTitle
+                        color: colors.foreground
+                        font: eventType.section
+                        opacity: eventType.tertiary
+                        topPadding: isFirstHeader ? 0 : leftPanel._cardSpacing
+                        height: Math.round(font.pixelSize * 1.4) + topPadding
+                    }
+                }
+
+                Component {
+                    id: eventCardComponent
+                    EventCard {
+                        property string cardTitle: ""
+                        property string cardTime: ""
+                        property string cardTimeSuffix: ""
+                        property string cardEnd: ""
+                        property string cardEndSuffix: ""
+                        property string cardPill: ""
+                        property int cardIndex: -1
+
+                        hoverActive: colors.showMotion
+                        width: parent ? parent.width : 0
+                        title: cardTitle
+                        timeLabel: cardTime
+                        timeSuffix: cardTimeSuffix
+                        endLabel: cardEnd
+                        endSuffix: cardEndSuffix
+                        pillColor: cardPill
+                        titleFont: eventType.label
+                        timeFont: eventType.body
+                        tintOpacity: colors.eventCardTintOpacity
+                        tintHoverOpacity: colors.eventCardHoverOpacity
+                        tintPressOpacity: colors.eventCardPressOpacity
+                        onClicked: full.showEvent(cardIndex)
+                    }
+                }
+
+                // ── Details of the tapped event: replaces the list; a tap anywhere closes it ──
+                EventDetails {
+                    id: detailSheet
+                    anchors.fill: parent
+                    styleColors: colors
+                    margin: leftPanel._margin
+                    spacing: leftPanel._cardSpacing
+                    base: eventType.base
+                    titleFont: eventType.title
+                    labelFont: eventType.label
+                    bodyFont: eventType.body
+                    captionFont: eventType.caption
+                    helperError: root.useHelper ? root.helperError : ""
+                }
+            }
+
+            // ── Right panel: Calendar grid ────────────────────────────────────
+            Item {
+                id: rightPanel
+                width: full.isWide ? full.height : full.width
+                anchors {
+                    top: parent.top
                     right: parent.right
                     bottom: parent.bottom
-                    topMargin: leftPanel._margin
-                    leftMargin: leftPanel._margin
-                    rightMargin: leftPanel._margin
-                    bottomMargin: leftPanel._margin
-                }
-                visible: eventsModel.count > 0
-                model: eventsModel
-                spacing: leftPanel._cardSpacing
-                clip: true
-                interactive: contentHeight > height
-
-                delegate: Item {
-                    width: eventsList.width
-                    height: loader.height
-
-                    Loader {
-                        id: loader
-                        width: parent.width
-                        sourceComponent: model.isHeader ? sectionHeaderComponent : eventCardComponent
-                        onLoaded: {
-                            if (model.isHeader) {
-                                item.headerTitle = model.title;
-                                item.isFirstHeader = (index === 0);
-                            } else {
-                                item.cardTitle = model.title;
-                                item.cardTime = model.timeLabel;
-                                item.cardPill = model.pillColor;
-                            }
-                        }
-                    }
                 }
             }
 
-            Component {
-                id: sectionHeaderComponent
-                Text {
-                    property string headerTitle: ""
-                    property bool isFirstHeader: false
+            ColumnLayout {
+                id: calColumn
+                parent: rightPanel
+                anchors.fill: parent
 
-                    text: headerTitle
-                    color: colors.foreground
-                    font.family: sfRegular.name
-                    font.pixelSize: full.eventHeaderSize
-                    font.weight: Font.Regular
-                    opacity: 0.55
-                    font.letterSpacing: 0.5
-                    topPadding: isFirstHeader ? 0 : leftPanel._cardSpacing
-                    height: Math.round(font.pixelSize * 1.4) + topPadding
-                }
-            }
+                // The month name, the weekday letters and the date rows (4 to 6, as
+                // the month needs) are one group. The rows are all the same
+                // distance apart (rowGap), and the same border (border) is left
+                // around the group on the left, right and bottom. The top gets a
+                // little more, as the month name sits up in the rounded corner.
+                // Gaps are measured to the figures, not to their text boxes:
+                //   height = (weeks + 2) * figure + (weeks + 1) * rowGap
+                //            + topBorder + border
+                //   width  = 6 * colPitch + dateInk + 2 * border
+                // The digits are 0.76 em tall (measured on the bundled font).
+                readonly property real _figure: full.labelSize * 0.76
+                readonly property real _borderPerGap: 1.3     // border = 1.3 * rowGap
+                readonly property real _topExtra: 1.12        // top border = 1.12 * border
+                // Week rows, eased so changing month doesn't jump.
+                property real _weeks: root.weekRows
+                Behavior on _weeks { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                readonly property real _rowGap: (parent.height - (_weeks + 2) * _figure)
+                    / (_weeks + 1 + _borderPerGap * (1 + _topExtra))
+                readonly property real _rowPitch: _figure + _rowGap
+                readonly property real _border: _rowGap * _borderPerGap
+                readonly property real _colPitch: (parent.width - 2 * _border - numMetrics.tightBoundingRect.width) / 6
+                // A row's cell has half a row gap above and below its figure.
+                anchors.leftMargin: _border - (_colPitch - numMetrics.tightBoundingRect.width) / 2
+                anchors.rightMargin: anchors.leftMargin
+                anchors.topMargin: _border * _topExtra - _rowGap / 2
+                anchors.bottomMargin: _border - _rowGap / 2
 
-            Component {
-                id: eventCardComponent
-                EventCard {
-                    property string cardTitle: ""
-                    property string cardTime: ""
-                    property string cardPill: ""
-
-                    width: parent ? parent.width : 0
-                    title: cardTitle
-                    timeLabel: cardTime
-                    pillColor: cardPill
-                    textColor: colors.foreground
-                    fontFamily: sfRegular.name
-                    fontSize: leftPanel._cardSize
-                    cardBg: colors.cardBackground
-                    cardBgOpacity: colors.cardBackgroundOpacity
-                }
-            }
-        }
-
-        // ── Right panel: Calendar grid ────────────────────────────────────
-        Item {
-            id: rightPanel
-            width: full.isWide ? full.height : full.width
-            anchors {
-                top: parent.top
-                right: parent.right
-                bottom: parent.bottom
-            }
-        }
-
-        ColumnLayout {
-            parent: rightPanel
-            anchors.fill: parent
-            anchors.margins: Math.round(full.height * 0.09)
-            anchors.topMargin: Math.round(full.height * 0.14)
-            spacing: Math.round(full.height * 0.02)
-
-            // --- Month header ---
-            Item {
-                Layout.fillWidth: true
-                Layout.preferredHeight: full.labelSize * 1.4
-
+                // A two-digit date's ink (not its advance, which has side space
+                // around it), which sets where the left and right border falls.
                 TextMetrics {
-                    id: sMetrics
-                    font.family: sfRegular.name
-                    font.pixelSize: full.labelSize
-                    text: root.weekdayShort[0]
+                    id: numMetrics
+                    font: gridType.body
+                    text: "20"
                 }
 
-                Text {
-                    x: parent.width / 7 / 2 - sMetrics.width / 2
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: root.monthNames[root.viewMonth].toUpperCase()
-                    color: colors.todayAccent
-                    font.family: sfRegular.name
-                    font.pixelSize: full.labelSize
-                    font.weight: Font.Regular
-                    font.letterSpacing: 1
+                spacing: 0
+
+                // --- Month header ---
+                Item {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: calColumn._rowPitch
+
+                    TextMetrics {
+                        id: sMetrics
+                        font: gridType.body
+                        text: root.weekdayShort[0]
+                    }
+
+                    Text {
+                        x: parent.width / 7 / 2 - sMetrics.width / 2
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.monthNames[root.viewMonth].toUpperCase()
+                        color: colors.todayAccent
+                        font: gridType.overline
+                    }
                 }
-            }
 
-            // --- Weekday header (S M T W T F S) ---
-            Item {
-                Layout.fillWidth: true
-                Layout.preferredHeight: full.labelSize * 1.4
+                // --- Weekday header (S M T W T F S) ---
+                Item {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: calColumn._rowPitch
 
-                Row {
-                    anchors.fill: parent
-                    Repeater {
-                        model: 7
-                        delegate: Item {
-                            width: parent.width / 7
-                            height: parent.height
-                            Text {
-                                anchors.centerIn: parent
-                                text: root.weekdayShort[index]
-                                color: colors.foreground
-                                opacity: root.isWeekendCol(index) ? 0.45 : 0.75
-                                font.family: sfRegular.name
-                                font.pixelSize: full.labelSize
-                                font.weight: Font.Regular
+                    Row {
+                        anchors.fill: parent
+                        Repeater {
+                            model: 7
+                            delegate: Item {
+                                width: parent.width / 7
+                                height: parent.height
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: root.weekdayShort[index]
+                                    color: colors.foreground
+                                    opacity: root.isWeekendCol(index) ? gridType.quaternary : gridType.secondary
+                                    font: gridType.body
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            // --- Day grid: 6 rows × 7 columns ---
-            Item {
-                id: gridWrap
-                Layout.fillWidth: true
-                Layout.fillHeight: true
+                // --- Day grid: 6 rows × 7 columns ---
+                Item {
+                    id: gridWrap
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
 
-                readonly property real cellW: width / 7
-                readonly property real cellH: height / 6
-                readonly property real badgeDiameter: Math.min(cellW, cellH) * 1.02
+                    readonly property real cellW: width / 7
+                    readonly property real cellH: height / calColumn._weeks
+                    readonly property real badgeDiameter: Math.min(cellW, cellH) * 1.02
 
-                Grid {
-                    id: dayGrid
-                    anchors.fill: parent
-                    rows: 6
-                    columns: 7
+                    Grid {
+                        id: dayGrid
+                        anchors.fill: parent
+                        rows: 6
+                        columns: 7
 
-                    Repeater {
-                        model: 42
-                        delegate: Item {
-                            width: gridWrap.cellW
-                            height: gridWrap.cellH
+                        Repeater {
+                            model: 42
+                            delegate: Item {
+                                width: gridWrap.cellW
+                                height: gridWrap.cellH
 
-                            readonly property int day: root.monthDays[index] || 0
-                            readonly property bool empty: day === 0
-                            readonly property bool isCurrent: !empty && day === root.today.getDate() && root.viewMonth === root.today.getMonth() && root.viewYear === root.today.getFullYear()
-                            readonly property bool isWeekend: root.isWeekendCol(index % 7)
+                                readonly property int day: root.monthDays[index] || 0
+                                readonly property bool empty: day === 0
+                                readonly property bool isCurrent: !empty && day === root.today.getDate() && root.viewMonth === root.today.getMonth() && root.viewYear === root.today.getFullYear()
+                                readonly property bool isWeekend: root.isWeekendCol(index % 7)
 
-                            Text {
-                                anchors.centerIn: parent
-                                visible: !empty && !isCurrent
-                                text: day
-                                color: colors.foreground
-                                opacity: isWeekend ? 0.45 : 1.0
-                                font.family: sfRegular.name
-                                font.pixelSize: full.labelSize
-                                font.weight: Font.Regular
-                            }
+                                Text {
+                                    anchors.centerIn: parent
+                                    visible: !empty && !isCurrent
+                                    text: day
+                                    color: colors.foreground
+                                    opacity: isWeekend ? gridType.quaternary : 1.0
+                                    font: gridType.body
+                                }
 
-                            TodayBadge {
-                                anchors.centerIn: parent
-                                width: parent.width + gridWrap.badgeDiameter * 0.30
-                                height: parent.height + gridWrap.badgeDiameter * 0.30
-                                visible: isCurrent
-                                contentRect: Qt.rect((width - parent.width) / 2, (height - parent.height) / 2, parent.width, parent.height)
-                                dayNumber: day
-                                diameter: gridWrap.badgeDiameter
-                                circleXOffset: full.labelSize * 0.04
-                                circleYOffset: -full.labelSize * 0.05
-                                fontPixelSize: full.labelSize
-                                fontFamily: sfRegular.name
-                                badgeColor: colors.todayAccent
-                                textColor: "#ffffff"
-                                punchOutText: colors.punchOutText
+                                TodayBadge {
+                                    anchors.centerIn: parent
+                                    width: parent.width + gridWrap.badgeDiameter * 0.30
+                                    height: parent.height + gridWrap.badgeDiameter * 0.30
+                                    visible: isCurrent
+                                    contentRect: Qt.rect((width - parent.width) / 2, (height - parent.height) / 2, parent.width, parent.height)
+                                    dayNumber: day
+                                    diameter: gridWrap.badgeDiameter
+                                    circleXOffset: full.labelSize * 0.04
+                                    circleYOffset: -full.labelSize * 0.05
+                                    fontPixelSize: full.labelSize
+                                    fontFamily: sfRegular.name
+                                    badgeColor: colors.todayAccent
+                                    textColor: "#ffffff"
+                                    punchOutText: colors.punchOutText
+                                }
                             }
                         }
                     }

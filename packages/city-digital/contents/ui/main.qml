@@ -27,25 +27,21 @@ PlasmoidItem {
         id: colors
         styleMode: plasmoid.configuration.styleMode
         autoStyle: plasmoid.configuration.autoStyle
+        dimInactive: plasmoid.configuration.dimInactive
         appearance: plasmoid.configuration.appearance
     }
 
+    // SF Pro with a width axis, bundled (see 1-common/fonts/README.md), so
+    // the system's SF Pro isn't needed.
     FontLoader {
-        id: barlowSemiBold
-        source: Qt.resolvedUrl("../fonts/barlow_semibold.ttf")
+        id: clockFont
+        source: Qt.resolvedUrl("../fonts/sf_pro_clock.ttf")
     }
-    FontLoader {
-        id: barlowMedium
-        source: Qt.resolvedUrl("../fonts/barlow_medium.ttf")
-    }
-    FontLoader {
-        id: sfProRounded
-        source: Qt.resolvedUrl("../fonts/sf_pro_rounded.otf")
-    }
+    readonly property string timeFontFamily: clockFont.name
 
     // --- Time state ---
     // City Digital shows a single configured city (1x1 only). The digital
-    // readout reads hour12/minute from the world-clock model (updated once a
+    // readout reads hour/minute from the world-clock model (updated once a
     // second); the second-hand sweep below reads Date.now() directly.
     WorldClock {
         id: world
@@ -53,7 +49,9 @@ PlasmoidItem {
         needsSeconds: false
     }
     readonly property var _e: world.entries.length ? world.entries[0] : null
-    readonly property int hour12: _e ? _e.hour12 : ((new Date().getHours() + 11) % 12) + 1
+    readonly property bool use24Hour: plasmoid.configuration.use24Hour
+    readonly property int hour24: _e ? _e.hour : new Date().getHours()
+    readonly property int hourDisplay: use24Hour ? hour24 : ((hour24 + 11) % 12) + 1
     readonly property int minute: _e ? _e.minute : new Date().getMinutes()
 
     fullRepresentation: Item {
@@ -62,6 +60,8 @@ PlasmoidItem {
         Layout.preferredHeight: full.height > 0 ? full.height : 300
         Layout.minimumWidth: 160
         Layout.minimumHeight: 160
+
+        ClockType { id: clockType }
 
         StyleFade { styleColors: colors; duration: plasmoid.configuration.styleFadeMs }
 
@@ -77,84 +77,112 @@ PlasmoidItem {
             tintAlpha: plasmoid.configuration.tintAlphaPct / 100
             chromaStrength: plasmoid.configuration.chromaStrengthPct / 100
             specStrength: plasmoid.configuration.specStrengthPct / 100
+            rimDepth: plasmoid.configuration.rimDepthPct / 100
+            vibrancy: plasmoid.configuration.vibrancyPct / 100
             blurRadius: plasmoid.configuration.blurRadiusPx
             blurAlgorithm: plasmoid.configuration.blurAlgorithm
             realtimeRefraction: plasmoid.configuration.realtimeRefraction
+            highlightStyle: plasmoid.configuration.highlightStyle
+            highlightWidth: plasmoid.configuration.highlightWidthPct / 100
             fallbackOpacity: colors.glassFallbackOpacity
             solidMode: colors.isSolid
             solidColor: colors.solidBackground
+            solidColorBottom: colors.solidBackgroundBottom
         }
 
-        TickRing {
-            id: ticks
-            anchors.fill: parent
-            cornerRadius: glass.radius
-            roundness: glass.roundness
-            outerInset: 0.05
-            tickLength: 0.026
-            cornerOuterExtension: 0.012
-            tickWidthPx: 2.2
-            baseOpacity: colors.isGlass ? 0.18 : 0.30
-            tickColor: colors.foreground
-        }
+        readonly property real _annoSide: Math.min(full.width, full.height)
+        readonly property real _annoFont: Math.max(8, _annoSide * clockType.annotationCap / 0.7046)
+        readonly property real _annoTop: _annoSide * 0.135 - _annoFont * (0.9521 - 0.7046)
+        readonly property real _annoBottom: _annoSide * 0.132 - _annoFont * 0.2412
+        readonly property real _annoOpacity: colors.clockAnnotationOpacity
 
-        // Smoothly advance the second hand at ~60fps while visible.
-        // Don't gate on application state — Plasma desktop widgets must
-        // keep ticking even when no Qt window has keyboard focus.
-        Timer {
-            interval: 16
-            repeat: true
-            running: full.visible
-            onTriggered: {
-                const ms = Date.now() % 60000;
-                ticks.secondHandAngle = (ms / 60000) * 360;
+        // Everything below is content: it dims while a window has focus (DimLayer).
+        DimLayer {
+            styleColors: colors
+            TickRing {
+                id: ticks
+                anchors.fill: parent
+                cornerRadius: glass.radius
+                roundness: glass.roundness
+                baseOpacity: colors.isGlass ? 0.18 : 0.30
+                tickColor: colors.foreground
+                animated: colors.showMotion
             }
-        }
 
-        DigitalTime {
-            anchors.centerIn: parent
-            fontFamily: barlowMedium.name
-            // Generous target size; the component auto-shrinks if the
-            // content would overflow `availableWidth`.
-            fontPixelSize: Math.min(full.width, full.height) * 0.60
-            // Usable interior: widget width minus the same visual gap
-            // on both sides that the ticks leave to the edge (5% inset
-            // + 5% tick length + 5% pad = 15% each side).
-            availableWidth: Math.max(40, full.width - 2 * Math.min(full.width, full.height) * 0.15)
-            hour12: root.hour12
-            minute: root.minute
-            digitOpacity: colors.isGlass ? 0.55 : 1.0
-            textColor: colors.foreground
-        }
+            // Smoothly advance the second hand at ~60fps while visible.
+            // Don't gate on application state — Plasma desktop widgets must
+            // keep ticking even when no Qt window has keyboard focus.
+            Timer {
+                interval: 16
+                repeat: true
+                running: full.visible && colors.showMotion
+                onTriggered: {
+                    const ms = Date.now() % 60000;
+                    ticks.secondHandAngle = (ms / 60000) * 360;
+                }
+            }
 
-        // City code near the top edge, hour-diff near the bottom edge, with
-        // equal margins so the two gaps are even. Smaller than the clock text,
-        // and 15% lower opacity than the clock's digitOpacity (in both modes).
-        readonly property real _annoFont:   Math.max(8, Math.min(full.width, full.height) * 0.085)
-        readonly property real _annoMargin: Math.min(full.width, full.height) * 0.13
-        readonly property real _annoOpacity: (colors.isGlass ? 0.55 : 1.0) * 0.55
+            DigitalTime {
+                anchors.centerIn: parent
+                fontFamily: root.timeFontFamily
+                // Digits 0.434 of the widget tall, as in Apple's widget (the
+                // digits are 0.7206 em). A two-digit hour shrinks to fit: sized
+                // for the widest digits, the time stays inside the ticks (which
+                // end 0.08 in from the edge); "21:22" comes out 0.36 tall, near
+                // Apple's 0.37.
+                fontPixelSize: Math.min(full.width, full.height) * clockType.timeHeight / 0.7206
+                availableWidth: Math.max(40, full.width - 2 * Math.min(full.width, full.height) * 0.075)
+                hour: root.hourDisplay
+                use24Hour: root.use24Hour
+                minute: root.minute
+                digitOpacity: colors.clockNumeralOpacity
+                textColor: colors.foreground
+            }
 
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: parent.top
-            anchors.topMargin: full._annoMargin
-            text: root._e ? root._e.code : ""
-            font.family: sfProRounded.name
-            font.pixelSize: full._annoFont
-            font.weight: Font.Medium
-            color: colors.foreground
-            opacity: full._annoOpacity
-        }
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: full._annoMargin
-            text: root._e ? root._e.offsetLabel : ""
-            font.family: sfProRounded.name
-            font.pixelSize: full._annoFont
-            font.weight: Font.Medium
-            color: colors.foreground
-            opacity: full._annoOpacity
+            // City code above the time, offset below, as in Apple's widget
+            // (measured on a screenshot, as fractions of the widget's smaller
+            // side): regular-width SF Pro Medium, their ink 0.135 from the top
+            // and bottom edges. Caps are 0.064 tall, 10% under Apple's 0.071,
+            // and the opacity is the one the other world clocks use for their
+            // code and offset (city-1's single view, city-3).
+            // sf_pro_clock.ttf: caps are 0.7046 em, the ascent 0.9521 em and the
+            // descent 0.2412 em, which turn those into Text anchors.
+
+            Text {
+                id: codeLabel
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: parent.top
+                anchors.topMargin: full._annoTop
+                text: root._e ? root._e.code : ""
+                font.family: root.timeFontFamily
+                font.pixelSize: full._annoFont
+                font.weight: clockType.weight
+                color: colors.foreground
+                opacity: full._annoOpacity
+            }
+            Text {
+                id: offsetLabel
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: full._annoBottom
+                text: root._e ? root._e.offsetLabel : ""
+                font.family: root.timeFontFamily
+                font.pixelSize: full._annoFont
+                font.weight: clockType.weight
+                color: colors.foreground
+                opacity: full._annoOpacity
+            }
+            // Normal width, Medium. Through Bindings so Qt < 6.7 only warns.
+            Binding {
+                target: codeLabel
+                property: "font.variableAxes"
+                value: ({ "wght": clockType.annotationWeight, "wdth": clockType.annotationWidth })
+            }
+            Binding {
+                target: offsetLabel
+                property: "font.variableAxes"
+                value: ({ "wght": clockType.annotationWeight, "wdth": clockType.annotationWidth })
+            }
         }
     }
 }

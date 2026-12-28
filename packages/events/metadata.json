@@ -1,0 +1,21 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Email": "zinczorphin@gmail.com",
+        "Name": "Jack Faith"
+      }
+    ],
+    "Category": "Examples",
+    "Description": "Your upcoming events, grouped by day, with a frosted-glass backdrop. Make it taller to see more days.",
+    "EnabledByDefault": true,
+    "Icon": "/icon.png",
+    "Id": "com.jaxparrow07.macoswidgets.events",
+    "License": "GPL-3.0",
+    "Name": "macOS Events",
+    "Version": "2.0",
+    "Website": "https://github.com/jaxparrow07/liquidglass-kde-widgets"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

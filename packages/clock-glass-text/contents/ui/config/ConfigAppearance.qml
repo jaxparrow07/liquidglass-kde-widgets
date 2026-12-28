@@ -20,7 +20,14 @@ GlassAppearancePage {
 
     showShape: false
     showTint: false
+    showAutoStyle: false
     showFade: false
+    previewText: true
+    previewTextConfig: ({
+        glyphFont: fontCombo.currentIndex,
+        textTint: textTintField.value / 100,
+        textColor: page.cfg_textColor
+    })
 
     styleExtras: [
         QQC2.ComboBox {

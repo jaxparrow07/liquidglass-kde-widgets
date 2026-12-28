@@ -9,7 +9,8 @@ import QtQuick
 Item {
     id: root
 
-    property int hour12: 12       // 1..12
+    property int hour: 12         // 1..12, or 0..23 in 24-hour mode
+    property bool use24Hour: false
     property int minute: 0        // 0..59
     property string dayText: ""   // e.g. "MONDAY"
 
@@ -25,6 +26,9 @@ Item {
     property string dayFontFamily: ""
     readonly property string _dayFont: dayFontFamily.length > 0 ? dayFontFamily : fontFamily
 
+    readonly property string _hourString:
+        use24Hour && hour < 10 ? "0" + hour : String(hour)
+
     // Day label is a fraction of the big digits.
     readonly property real _dayFontSize: _effectiveFontSize * 0.22
     readonly property real _letterSpacing: -_effectiveFontSize * 0.02
@@ -36,7 +40,7 @@ Item {
         font.family: root.fontFamily
         font.pixelSize: root.fontPixelSize
         font.letterSpacing: -root.fontPixelSize * 0.02
-        text: String(root.hour12)
+        text: root._hourString
     }
     TextMetrics {
         id: minMetrics
@@ -87,7 +91,7 @@ Item {
             Text {
                 id: hourText
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.hour12
+                text: root._hourString
                 color: root.glyphColor
                 opacity: root.glyphOpacity
                 font.family: root.fontFamily

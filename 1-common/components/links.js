@@ -7,3 +7,7 @@ const nothing = "https://github.com/jaxparrow07/nothing-kde-widgets"
 const bmc = "https://buymeacoffee.com/jaxparrow07"
 const site = "https://jackfaithweb.com"
 const reddit = "https://reddit.com/user/zinxyzcool"
+
+// The optional calendar details helper (what it reads is stated in the
+// calendar's settings, which link here so anyone can check it).
+const akonadiHelper = repo + "/blob/master/1-common/helpers/akonadi_events.py"

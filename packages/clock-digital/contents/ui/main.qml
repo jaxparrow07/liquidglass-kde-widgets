@@ -27,17 +27,18 @@ PlasmoidItem {
         id: colors
         styleMode: plasmoid.configuration.styleMode
         autoStyle: plasmoid.configuration.autoStyle
+        dimInactive: plasmoid.configuration.dimInactive
         appearance: plasmoid.configuration.appearance
     }
 
+
+    // SF Pro with a width axis, bundled (see 1-common/fonts/README.md), so
+    // the system's SF Pro isn't needed.
     FontLoader {
-        id: barlowSemiBold
-        source: Qt.resolvedUrl("../fonts/barlow_semibold.ttf")
+        id: clockFont
+        source: Qt.resolvedUrl("../fonts/sf_pro_clock.ttf")
     }
-    FontLoader {
-        id: barlowMedium
-        source: Qt.resolvedUrl("../fonts/barlow_medium.ttf")
-    }
+    readonly property string timeFontFamily: clockFont.name
 
     // --- Time state ---
     // `now` is the minute-level clock used to drive digital display +
@@ -71,6 +72,8 @@ PlasmoidItem {
         Layout.minimumWidth: 160
         Layout.minimumHeight: 160
 
+        ClockType { id: clockType }
+
         StyleFade { styleColors: colors; duration: plasmoid.configuration.styleFadeMs }
 
         LiquidGlass {
@@ -85,71 +88,77 @@ PlasmoidItem {
             tintAlpha: plasmoid.configuration.tintAlphaPct / 100
             chromaStrength: plasmoid.configuration.chromaStrengthPct / 100
             specStrength: plasmoid.configuration.specStrengthPct / 100
+            rimDepth: plasmoid.configuration.rimDepthPct / 100
+            vibrancy: plasmoid.configuration.vibrancyPct / 100
             blurRadius: plasmoid.configuration.blurRadiusPx
             blurAlgorithm: plasmoid.configuration.blurAlgorithm
             realtimeRefraction: plasmoid.configuration.realtimeRefraction
+            highlightStyle: plasmoid.configuration.highlightStyle
+            highlightWidth: plasmoid.configuration.highlightWidthPct / 100
             fallbackOpacity: colors.glassFallbackOpacity
             solidMode: colors.isSolid
             solidColor: colors.solidBackground
+            solidColorBottom: colors.solidBackgroundBottom
         }
 
-        TickRing {
-            id: ticks
-            anchors.fill: parent
-            cornerRadius: glass.radius
-            roundness: glass.roundness
-            outerInset: 0.05
-            tickLength: 0.026
-            cornerOuterExtension: 0.012
-            tickWidthPx: 2.2
-            baseOpacity: colors.isGlass ? 0.18 : 0.30
-            tickColor: colors.foreground
-        }
-
-        // Advance the second hand while visible; smooth mode is an explicit opt-in.
-        // Don't gate on application state — Plasma desktop widgets must
-        // keep ticking even when no Qt window has keyboard focus.
-        Timer {
-            id: secondTimer
-            interval: plasmoid.configuration.smoothSeconds
-                ? 16 : Math.max(1, 1000 - (Date.now() % 1000))
-            repeat: true
-            running: full.visible
-            onTriggered: {
-                const ms = Date.now() % 60000;
-                ticks.secondHandAngle = plasmoid.configuration.smoothSeconds
-                    ? (ms / 60000) * 360 : Math.floor(ms / 1000) * 6;
-                // Keep stepped updates aligned to the next wall-clock second.
-                if (!plasmoid.configuration.smoothSeconds)
-                    secondTimer.interval = Math.max(1, 1000 - (Date.now() % 1000));
+        // Everything below is content: it dims while a window has focus (DimLayer).
+        DimLayer {
+            styleColors: colors
+            TickRing {
+                id: ticks
+                anchors.fill: parent
+                cornerRadius: glass.radius
+                roundness: glass.roundness
+                baseOpacity: colors.isGlass ? 0.18 : 0.30
+                tickColor: colors.foreground
+                animated: colors.showMotion
             }
-        }
 
-        Connections {
-            target: plasmoid.configuration
-            function onSmoothSecondsChanged() {
-                secondTimer.stop()
-                secondTimer.interval = plasmoid.configuration.smoothSeconds
+            // Advance the second hand while visible; smooth mode is an explicit opt-in.
+            // Don't gate on application state — Plasma desktop widgets must
+            // keep ticking even when no Qt window has keyboard focus.
+            Timer {
+                id: secondTimer
+                interval: plasmoid.configuration.smoothSeconds
                     ? 16 : Math.max(1, 1000 - (Date.now() % 1000))
-                secondTimer.start()
+                repeat: true
+                running: full.visible && colors.showMotion
+                onTriggered: {
+                    const ms = Date.now() % 60000;
+                    ticks.secondHandAngle = plasmoid.configuration.smoothSeconds
+                        ? (ms / 60000) * 360 : Math.floor(ms / 1000) * 6;
+                    // Keep stepped updates aligned to the next wall-clock second.
+                    if (!plasmoid.configuration.smoothSeconds)
+                        secondTimer.interval = Math.max(1, 1000 - (Date.now() % 1000));
+                }
             }
-        }
 
-        DigitalTime {
-            anchors.centerIn: parent
-            fontFamily: barlowMedium.name
-            // Generous target size; the component auto-shrinks if the
-            // content would overflow `availableWidth`.
-            fontPixelSize: Math.min(full.width, full.height) * 0.60
-            // Usable interior: widget width minus the same visual gap
-            // on both sides that the ticks leave to the edge (5% inset
-            // + 5% tick length + 5% pad = 15% each side).
-            availableWidth: Math.max(40, full.width - 2 * Math.min(full.width, full.height) * 0.15)
-            hour: root.hourDisplay
-            use24Hour: root.use24Hour
-            minute: root.minute
-            digitOpacity: colors.isGlass ? 0.55 : 1.0
-            textColor: colors.foreground
+            Connections {
+                target: plasmoid.configuration
+                function onSmoothSecondsChanged() {
+                    secondTimer.stop()
+                    secondTimer.interval = plasmoid.configuration.smoothSeconds
+                        ? 16 : Math.max(1, 1000 - (Date.now() % 1000))
+                    secondTimer.running = Qt.binding(() => full.visible && colors.showMotion)
+                }
+            }
+
+            DigitalTime {
+                anchors.centerIn: parent
+                fontFamily: root.timeFontFamily
+                // Digits 0.434 of the widget tall, as in Apple's widget (the
+                // digits are 0.7206 em). A two-digit hour shrinks to fit: sized
+                // for the widest digits, the time stays inside the ticks (which
+                // end 0.08 in from the edge); "21:22" comes out 0.36 tall, near
+                // Apple's 0.37.
+                fontPixelSize: Math.min(full.width, full.height) * clockType.timeHeight / 0.7206
+                availableWidth: Math.max(40, full.width - 2 * Math.min(full.width, full.height) * 0.075)
+                hour: root.hourDisplay
+                use24Hour: root.use24Hour
+                minute: root.minute
+                digitOpacity: colors.clockNumeralOpacity
+                textColor: colors.foreground
+            }
         }
     }
 }

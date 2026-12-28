@@ -1,0 +1,1 @@
+../../../../../1-common/config/ConfigPimEvents.qml

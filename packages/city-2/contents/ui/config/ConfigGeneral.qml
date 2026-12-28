@@ -27,6 +27,7 @@ ColumnLayout {
     // `clocks` is a String kcfg: comma-joined "Zone|Label" items. A plain
     // string dirties reliably on every edit, so Apply enables correctly.
     property string cfg_clocks: ""
+    property alias cfg_showSeconds: showSecondsCheck.checked
 
     // Full IANA zone list for the pickers (sorted). Falls back to the bundled
     // cities table keys if Intl.supportedValuesOf isn't available.
@@ -231,6 +232,11 @@ ColumnLayout {
         text: i18n("Add city")
         enabled: page._rows.length < page.maxClocks
         onClicked: page._addRow()
+    }
+
+    CheckBox {
+        id: showSecondsCheck
+        text: i18n("Show the second hand")
     }
 
     Item { Layout.fillHeight: true }

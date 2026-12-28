@@ -6,13 +6,16 @@ Item {
     property string label: ""
     property color pillColor: "#4ECDC4"
     property color textColor: "#ffffff"
-    property string fontFamily: ""
-    property real fontSize: 11
+    // The widget's MacOSType `body` font.
+    property font textFont
+    readonly property real fontSize: textFont.pixelSize
     property color cardBg: "#ffffff"
     property real cardBgOpacity: 0.10
     property real cardHoverOpacity: 0.17
     property real cardPressOpacity: 0.22
     property bool active: true
+    // False while a window has focus (MacOSColors.showMotion): no hover wash.
+    property bool hoverActive: true
 
     signal clicked()
 
@@ -40,15 +43,14 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: card.label
         color: card.textColor
-        font.family: card.fontFamily
-        font.pixelSize: card.fontSize
+        font: card.textFont
     }
 
     MouseArea {
         id: mouseArea
         anchors.fill: parent
         enabled: card.active
-        hoverEnabled: true
+        hoverEnabled: card.hoverActive
         onClicked: card.clicked()
     }
 }

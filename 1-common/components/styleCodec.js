@@ -5,6 +5,7 @@
 const KEYS = {
     s: "styleMode",
     as: "autoStyle",
+    di: "dimInactive",
     a: "appearance",
     cr: "cornerRadius",
     rn: "roundnessX10",
@@ -14,6 +15,10 @@ const KEYS = {
     rs: "refractScale",
     ca: "chromaStrengthPct",
     ss: "specStrengthPct",
+    rd: "rimDepthPct",
+    vb: "vibrancyPct",
+    hs: "highlightStyle",
+    hw: "highlightWidthPct",
     ba: "blurAlgorithm",
     br: "blurRadiusPx",
     rr: "realtimeRefraction",

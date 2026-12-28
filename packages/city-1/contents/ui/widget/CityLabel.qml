@@ -22,11 +22,12 @@ Item {
     property string dayWord: ""
     property string offsetLabel: ""
 
-    property string fontFamily: ""
+    // From the widget's ClockType: the name (or code) and the lines under it.
+    property font nameFont
+    property font detailFont
     property color  textColor: "#ffffff"
     property real   primaryOpacity: 1.0      // name (full) / code
     property real   secondaryOpacity: 0.85   // diff / day word
-    property real   baseFontSize: 14
 
     // For "single": vertical distance of code/diff from center.
     property real centerInset: 0
@@ -37,9 +38,7 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         y: parent.height / 2 - root.centerInset - height / 2
         text: root.code
-        font.family: root.fontFamily
-        font.pixelSize: root.baseFontSize
-        font.weight: Font.Medium
+        font: root.nameFont
         color: root.textColor
         opacity: root.primaryOpacity
     }
@@ -48,9 +47,7 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         y: parent.height / 2 + root.centerInset - height / 2
         text: root.offsetLabel
-        font.family: root.fontFamily
-        font.pixelSize: root.baseFontSize
-        font.weight: Font.Medium
+        font: root.nameFont
         color: root.textColor
         opacity: root.secondaryOpacity
     }
@@ -60,9 +57,7 @@ Item {
         visible: root.mode === "code"
         anchors.centerIn: parent
         text: root.code
-        font.family: root.fontFamily
-        font.pixelSize: root.baseFontSize
-        font.weight: Font.Medium
+        font: root.nameFont
         color: root.textColor
         opacity: root.primaryOpacity
         elide: Text.ElideRight
@@ -80,16 +75,14 @@ Item {
         visible: root.mode === "full"
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        spacing: Math.round(root.baseFontSize * 0.15)
+        spacing: Math.round(root.nameFont.pixelSize * 0.15)
         width: parent.width
 
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: root.name
-            font.family: root.fontFamily
-            font.pixelSize: root.baseFontSize
-            font.weight: Font.Medium
+            font: root.nameFont
             color: root.textColor
             opacity: root.primaryOpacity
             elide: Text.ElideRight
@@ -98,9 +91,7 @@ Item {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: root.dayWord
-            font.family: root.fontFamily
-            font.pixelSize: Math.round(root.baseFontSize * 0.85)
-            font.weight: Font.Medium
+            font: root.detailFont
             color: root.textColor
             opacity: root.secondaryOpacity
         }
@@ -108,9 +99,7 @@ Item {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: root.offsetLabel
-            font.family: root.fontFamily
-            font.pixelSize: Math.round(root.baseFontSize * 0.85)
-            font.weight: Font.Medium
+            font: root.detailFont
             color: root.textColor
             opacity: root.secondaryOpacity
         }

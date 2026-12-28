@@ -12,6 +12,10 @@
         <entry name="autoStyle" type="Bool">
             <default>true</default>
         </entry>
+        <entry name="dimInactive" type="Bool">
+            <label>Dim the widget and stop decorative motion while a window has focus</label>
+            <default>true</default>
+        </entry>
         <entry name="styleFadeMs" type="Int">
             <default>150</default>
         </entry>
@@ -19,28 +23,46 @@
             <default>0</default>
         </entry>
         <entry name="cornerRadius" type="Int">
-            <default>100</default>
+            <default>36</default>
         </entry>
         <entry name="roundnessX10" type="Int">
-            <default>75</default>
+            <default>30</default>
         </entry>
         <entry name="refractThickness" type="Int">
-            <default>35</default>
+            <default>29</default>
         </entry>
         <entry name="refractIORx100" type="Int">
-            <default>170</default>
+            <default>205</default>
         </entry>
         <entry name="refractScale" type="Int">
-            <default>65</default>
+            <default>130</default>
         </entry>
         <entry name="tintAlphaPct" type="Int">
             <default>10</default>
         </entry>
         <entry name="chromaStrengthPct" type="Int">
-            <default>30</default>
+            <default>55</default>
         </entry>
         <entry name="specStrengthPct" type="Int">
-            <default>70</default>
+            <default>65</default>
+        </entry>
+        <entry name="rimDepthPct" type="Int">
+            <default>50</default>
+        </entry>
+        <entry name="vibrancyPct" type="Int">
+            <default>35</default>
+        </entry>
+        <entry name="highlightStyle" type="Int">
+            <label>Edge highlight: 0 = light from above, 1 = follows the cursor</label>
+            <default>0</default>
+        </entry>
+        <entry name="highlightWidthPct" type="Int">
+            <label>Edge highlight width, percent of the normal width</label>
+            <default>100</default>
+        </entry>
+        <!-- Written by the widget for the settings preview, not a setting. -->
+        <entry name="glassPreviewState" type="String">
+            <default></default>
         </entry>
         <entry name="blurRadiusPx" type="Int">
             <default>6</default>
@@ -60,14 +82,8 @@
         <entry name="enabledCalendarPlugins" type="StringList">
             <default>pimevents,holidaysevents</default>
         </entry>
-        <entry name="autoFontSize" type="Bool">
-            <default>true</default>
-        </entry>
-        <entry name="gridFontSize" type="Int">
-            <default>16</default>
-        </entry>
-        <entry name="eventFontSize" type="Int">
-            <default>14</default>
+        <entry name="useAkonadiHelper" type="Bool">
+            <default>false</default>
         </entry>
     </group>
 </kcfg>

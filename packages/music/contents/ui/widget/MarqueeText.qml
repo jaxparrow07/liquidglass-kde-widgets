@@ -4,17 +4,18 @@ Item {
     id: marquee
 
     property string text: ""
-    property real fontSize: 14
-    property bool bold: false
-    property int fontWeight: bold ? Font.DemiBold : Font.Regular
+    // From the widget's MacOSType (mediaTitle, mediaArtist, strong).
+    property font textFont
     property color textColor: "#ffffff"
-    property string fontFamily: ""
     property real textOpacity: 1.0
     property int scrollSpeed: 45
     property int initialPause: 5000
     property int endPause: 3000
     property int maxLoops: 2
     property bool scrollEnabled: true
+    // False while a window has focus (MacOSColors.showMotion): a long title
+    // shows elided instead of scrolling.
+    property bool motion: true
     property int horizontalAlignment: Text.AlignLeft
 
     clip: true
@@ -32,9 +33,7 @@ Item {
         id: label
         text: marquee.text
         textFormat: Text.PlainText
-        font.pixelSize: marquee.fontSize
-        font.weight: marquee.fontWeight
-        font.family: marquee.fontFamily
+        font: marquee.textFont
         color: marquee.textColor
         opacity: marquee.textOpacity
         elide: needsScrolling ? Text.ElideNone : Text.ElideRight
@@ -42,7 +41,7 @@ Item {
         // Alignment only applies when the text fits; while scrolling, x is animated.
         horizontalAlignment: needsScrolling ? Text.AlignLeft : marquee.horizontalAlignment
 
-        property bool needsScrolling: marquee.scrollEnabled && implicitWidth > marquee.width
+        property bool needsScrolling: marquee.scrollEnabled && marquee.motion && implicitWidth > marquee.width
 
         x: 0
 
@@ -50,6 +49,7 @@ Item {
             id: scrollAnim
             running: marquee.effectivelyVisible && label.needsScrolling
             loops: marquee.maxLoops
+            onRunningChanged: if (!running) label.x = 0
 
             PauseAnimation { duration: marquee.initialPause }
 

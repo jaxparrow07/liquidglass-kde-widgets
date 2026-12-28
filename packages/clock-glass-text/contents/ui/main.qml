@@ -26,7 +26,7 @@ PlasmoidItem {
     MacOSColors {
         id: colors
         styleMode: plasmoid.configuration.styleMode
-        autoStyle: plasmoid.configuration.autoStyle
+        dimInactive: plasmoid.configuration.dimInactive
         appearance: plasmoid.configuration.appearance
     }
 
@@ -49,7 +49,10 @@ PlasmoidItem {
 
     // --- Time state (minute resolution; bumped once per minute) ---
     property date now: new Date()
-    readonly property int hour12: ((now.getHours() + 11) % 12) + 1
+    readonly property bool use24Hour: plasmoid.configuration.use24Hour
+    readonly property int hourDisplay: use24Hour
+        ? now.getHours()
+        : ((now.getHours() + 11) % 12) + 1
     readonly property int minute: now.getMinutes()
     // "Date Day", e.g. "17 Wednesday" (no comma — the soft font's comma glyph
     // renders like a raised apostrophe, so a plain space separates them).
@@ -94,55 +97,65 @@ PlasmoidItem {
             dayFontFamily: root.dayFontName
             fontPixelSize: full._bigFont
             availableWidth: full._avail
-            hour12: root.hour12
+            hour: root.hourDisplay
+            use24Hour: root.use24Hour
             minute: root.minute
             dayText: root.dayName
             glyphColor: "#ffffff"
             glyphOpacity: 1.0
         }
 
-        // 2. The liquid glass, shaped by the mask's alpha. The SDF chain is
-        //    fully live, so the digits' glass shape updates automatically.
-        TextGlass {
-            id: glass
-            anchors.fill: parent
-            maskSource: glyphMask
-            refractThickness: plasmoid.configuration.refractThickness
-            refractIOR: plasmoid.configuration.refractIORx100 / 100
-            refractScale: plasmoid.configuration.refractScale
-            // Glass material is pure refraction; appearance/tint is driven by
-            // the optional text overlay (textTint/textColor), not a glass tint.
-            tint: colors.glassTint
-            tintAlpha: 0
-            chromaStrength: plasmoid.configuration.chromaStrengthPct / 100
-            specStrength: plasmoid.configuration.specStrengthPct / 100
-            blurRadius: plasmoid.configuration.blurRadiusPx
-            blurAlgorithm: plasmoid.configuration.blurAlgorithm
-            realtimeRefraction: plasmoid.configuration.realtimeRefraction
-            fallbackOpacity: colors.glassFallbackOpacity
-            solidMode: colors.isSolid
-            solidColor: colors.solidBackground
-        }
+        // 2 and 3 are the content: they dim while a window has focus. The
+        // mask (1) is only a hidden capture source, so it stays outside.
+        DimLayer {
+            styleColors: colors
+            // 2. The liquid glass, shaped by the mask's alpha. The SDF chain is
+            //    fully live, so the digits' glass shape updates automatically.
+            TextGlass {
+                id: glass
+                anchors.fill: parent
+                maskSource: glyphMask
+                refractThickness: plasmoid.configuration.refractThickness
+                refractIOR: plasmoid.configuration.refractIORx100 / 100
+                refractScale: plasmoid.configuration.refractScale
+                // Glass material is pure refraction; appearance/tint is driven by
+                // the optional text overlay (textTint/textColor), not a glass tint.
+                tint: colors.glassTint
+                tintAlpha: 0
+                chromaStrength: plasmoid.configuration.chromaStrengthPct / 100
+                specStrength: plasmoid.configuration.specStrengthPct / 100
+                rimDepth: plasmoid.configuration.rimDepthPct / 100
+                vibrancy: plasmoid.configuration.vibrancyPct / 100
+                blurRadius: plasmoid.configuration.blurRadiusPx
+                blurAlgorithm: plasmoid.configuration.blurAlgorithm
+                realtimeRefraction: plasmoid.configuration.realtimeRefraction
+                highlightStyle: plasmoid.configuration.highlightStyle
+                fallbackOpacity: colors.glassFallbackOpacity
+                solidMode: colors.isSolid
+                solidColor: colors.solidBackground
+            }
 
-        // 3. Optional tinted text on top, aligned to the glass glyphs.
-        //    textTintPct: 0 = fully transparent (refraction-only glass), 100 =
-        //    solid colored text. Color from the config picker. Hidden entirely
-        //    at 0% so the glass digits read as pure refraction.
-        GlassClockText {
-            id: overlay
-            visible: colors.isGlass && plasmoid.configuration.textTintPct > 0
-            anchors.centerIn: parent
-            width: full.width
-            height: full.height
-            fontFamily: root.glyphFontName
-            dayFontFamily: root.dayFontName
-            fontPixelSize: full._bigFont
-            availableWidth: full._avail
-            hour12: root.hour12
-            minute: root.minute
-            dayText: root.dayName
-            glyphColor: plasmoid.configuration.textColor
-            glyphOpacity: plasmoid.configuration.textTintPct / 100
+            // 3. Optional tinted text on top, aligned to the glass glyphs.
+            //    textTintPct: 0 = fully transparent (refraction-only glass), 100 =
+            //    solid colored text. Color from the config picker. Hidden entirely
+            //    at 0% so the glass digits read as pure refraction.
+            GlassClockText {
+                id: overlay
+                visible: colors.isGlass && plasmoid.configuration.textTintPct > 0
+                anchors.centerIn: parent
+                width: full.width
+                height: full.height
+                fontFamily: root.glyphFontName
+                dayFontFamily: root.dayFontName
+                fontPixelSize: full._bigFont
+                availableWidth: full._avail
+                hour: root.hourDisplay
+                use24Hour: root.use24Hour
+                minute: root.minute
+                dayText: root.dayName
+                glyphColor: plasmoid.configuration.textColor
+                glyphOpacity: plasmoid.configuration.textTintPct / 100
+            }
         }
     }
 }

@@ -12,7 +12,7 @@ import "cities.js" as Cities
 // `clocks` config is a list of "tz|label" strings. Each entry resolves to:
 //   tz, label, code, name,
 //   hourAngle, minuteAngle, secondAngle  (degrees, for analog hands)
-//   hour12, minute, second, ampm         (for digital readout)
+//   hour, hour12, minute, second, ampm   (for digital readout)
 //   offsetLabel  ("+9HRS" / "-8HRS" / "0HRS", vs. local)
 //   dayWord      ("Yesterday" / "Today" / "Tomorrow", vs. local date)
 //   isDay        (true when 06:00 <= local hour < 18:00)
@@ -147,6 +147,7 @@ Item {
                 hourAngle:   hr  / 12 * 360,
                 minuteAngle: min / 60 * 360,
                 secondAngle: (s / 60) * 360,
+                hour: h,
                 hour12: h12,
                 minute: m,
                 second: s,
